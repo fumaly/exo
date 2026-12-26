@@ -100,7 +100,12 @@ describe('consumer install', () => {
       appDir,
     );
     expect(output).not.toMatch(/ERR/i);
-    expect(existsSync(path.join(appDir, 'node_modules', 'exo.js', 'dist', 'cli.js'))).toBe(true);
+    const cli = path.join(appDir, 'node_modules', 'exo.js', 'dist', 'cli.js');
+    expect(existsSync(cli)).toBe(true);
+    const installed = JSON.parse(
+      await readFile(path.join(appDir, 'node_modules', 'exo.js', 'package.json'), 'utf8'),
+    );
+    expect(installed.name).toBe('exo.js');
   }, 300_000);
 
   it('type-checks the generated project against the published types', async () => {

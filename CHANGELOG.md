@@ -47,6 +47,7 @@ Initial release.
 ### Tooling
 
 - CI and release workflows install the pnpm version pinned in `package.json`, build before typechecking the examples, and pass lint/format checks
+- The npm package is published as `exo.js`; the publish job refuses to run if `package.json` names a different package
 
 ### Known limitations
 
