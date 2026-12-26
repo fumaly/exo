@@ -1,5 +1,5 @@
 /**
- * exo.js/jsx-dev-runtime — the automatic JSX runtime used by development
+ * @fumaly/exo/jsx-dev-runtime — the automatic JSX runtime used by development
  * builds; adds source-aware validation warnings.
  */
 

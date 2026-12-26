@@ -25,7 +25,7 @@ function resolveTemplateDir(): string {
     return shipped;
   }
   throw new Error(
-    '[exo] The default project template is missing from this installation. This is a bug in the exo.js package.',
+    '[exo] The default project template is missing from this installation. This is a bug in the @fumaly/exo package.',
   );
 }
 
@@ -74,7 +74,9 @@ export async function createProject(
   // Fill placeholders in text files.
   await replaceInTextFiles(target, new Map([['__EXO_APP_NAME__', name]]));
 
-  console.log(`Created a new exo.js project in ${path.relative(process.cwd(), target) || target}`);
+  console.log(
+    `Created a new @fumaly/exo project in ${path.relative(process.cwd(), target) || target}`,
+  );
   console.log('');
   console.log('Next steps:');
   console.log(`  cd ${name}`);

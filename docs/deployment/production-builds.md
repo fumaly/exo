@@ -26,7 +26,7 @@ Key properties:
 
 - **No dev dependencies at runtime.** `dist/server/entry.js` bundles the app, its modules and the exo server runtime. Run it with plain `node`.
 - **Content-hashed client output** served with `Cache-Control: public, max-age=31536000, immutable`.
-- **Server-only code excluded from the browser**: API routes, `exo.js/server` and Node builtins fail the build when imported from client-reachable code.
+- **Server-only code excluded from the browser**: API routes, `@fumaly/exo/server` and Node builtins fail the build when imported from client-reachable code.
 - **Source maps** for client and server (toggle with `build.sourcemap`).
 - **Minification** on by default (`build.minify`).
 
@@ -74,5 +74,5 @@ CMD ["node", "dist/server/entry.js"]
 
 ## Platform notes
 
-- exo.js v0.1.0 targets Node.js (no edge runtimes).
+- @fumaly/exo v0.1.0 targets Node.js (no edge runtimes).
 - Bind `EXO_HOST=0.0.0.0` behind a reverse proxy, and proxy `X-Forwarded-*` headers at your proxy if needed.

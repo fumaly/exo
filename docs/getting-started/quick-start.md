@@ -5,7 +5,7 @@ This guide builds a small full-stack app from scratch and exercises every part o
 ## 1. Create the project
 
 ```bash
-npx exo.js create my-app
+npx @fumaly/exo create my-app
 cd my-app
 npm install
 npm run dev
@@ -40,7 +40,7 @@ The browser reloads automatically; open `/hello`. The optional `metadata` export
 Create `src/pages/ticker.tsx`:
 
 ```tsx
-import { state } from 'exo.js';
+import { state } from '@fumaly/exo';
 
 export default function Ticker() {
   const count = state(0);

@@ -1,4 +1,4 @@
-import { computed, state } from 'exo.js';
+import { computed, state } from '@fumaly/exo';
 
 export const metadata = { description: 'Reactive state, memo and events.' };
 

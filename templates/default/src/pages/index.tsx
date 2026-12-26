@@ -1,14 +1,14 @@
 import Counter from '../components/Counter';
 
 export const metadata = {
-  description: 'A new exo.js application — welcome aboard.',
+  description: 'A new @fumaly/exo application — welcome aboard.',
 };
 
 export default function Home() {
   return (
     <section>
       <h1>
-        Welcome to <span class="exo-accent">exo.js</span>
+        Welcome to <span class="exo-accent">@fumaly/exo</span>
       </h1>
       <p class="exo-lead">
         A full-stack JavaScript framework with JSX components, reactive state, file-based routing,

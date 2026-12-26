@@ -1,4 +1,4 @@
-/** @jsxImportSource exo.js */
+/** @jsxImportSource @fumaly/exo */
 
 import { component, Fragment, h } from '@exo-js/core';
 import { renderToString } from '@exo-js/server';
@@ -51,10 +51,12 @@ describe('renderToString: elements', () => {
     const html = renderToString(
       <div class="app">
         <h1>Hello from exo!</h1>
-        <p>Built with exo.js.</p>
+        <p>Built with @fumaly/exo.</p>
       </div>,
     );
-    expect(html).toBe('<div class="app"><h1>Hello from exo!</h1><p>Built with exo.js.</p></div>');
+    expect(html).toBe(
+      '<div class="app"><h1>Hello from exo!</h1><p>Built with @fumaly/exo.</p></div>',
+    );
   });
 });
 
@@ -194,7 +196,7 @@ describe('renderToString: components', () => {
 
   it('rejects async components with a clear error', () => {
     const Async = component((async () => h('p')) as unknown as () => ReturnType<typeof h>);
-    expect(() => renderToString(h(Async))).toThrowError(/not supported in exo\.js v0\.1\.0/);
+    expect(() => renderToString(h(Async))).toThrowError(/not supported in @fumaly\/exo v0\.1\.0/);
   });
 
   it('is deterministic', () => {

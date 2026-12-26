@@ -1,6 +1,6 @@
 # SSR and hydration
 
-exo.js renders pages on the server and hydrates them in the browser.
+@fumaly/exo renders pages on the server and hydrates them in the browser.
 
 ## The pipeline
 
@@ -17,7 +17,7 @@ browser:      hydrate(...) attaches listeners + reactive effects to the same nod
 
 ## Hydration behavior (v0.1.0)
 
-exo.js v0.1.0 implements a clearly scoped hydration:
+@fumaly/exo v0.1.0 implements a clearly scoped hydration:
 
 - Event listeners are attached to the server-rendered nodes.
 - Reactive cells are re-created on the client from the same **initial values** and components re-render to register effects — state is **not** transferred from the server. If your initial state is deterministic (the normal case), the client render matches the server output exactly.
@@ -49,7 +49,7 @@ export default function Ticker() {
 If a page needs no server rendering, you can use the client API directly (for example inside custom tooling):
 
 ```ts
-import { mount, unmount } from 'exo.js';
+import { mount, unmount } from '@fumaly/exo';
 
 const handle = mount(App, document.getElementById('app')!);
 // later

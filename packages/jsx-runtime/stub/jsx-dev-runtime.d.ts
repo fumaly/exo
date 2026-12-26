@@ -1,5 +1,5 @@
 /**
- * Repository typecheck entry for the "exo.js/jsx-dev-runtime" subpath.
+ * Repository typecheck entry for the "@fumaly/exo/jsx-dev-runtime" subpath.
  */
 export { Fragment, type JsxDevSource, jsxDEV } from '../src/dev';
 export type { ElementType } from '../src/index';

@@ -35,7 +35,7 @@ export async function runDev(options: DevCommandOptions): Promise<void> {
   try {
     const info = await engine.start();
     const configNote = file !== null ? '' : ' (no exo.config.ts found, using defaults)';
-    console.log(`\n  exo.js dev server${configNote}`);
+    console.log(`\n  @fumaly/exo dev server${configNote}`);
     console.log(`  ${'-'.repeat(40)}`);
     console.log(`  ➜  ${info.url}  (ready in ${info.buildMs}ms)`);
     console.log('  ➜  watching for file changes (full page reload on rebuild)');

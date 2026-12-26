@@ -1,9 +1,9 @@
-import { defineConfig } from 'exo.js';
+import { defineConfig } from '@fumaly/exo';
 
 export default defineConfig({
   app: {
     name: '__EXO_APP_NAME__',
-    description: 'A new exo.js application.',
+    description: 'A new @fumaly/exo application.',
   },
   server: {
     port: 3000,

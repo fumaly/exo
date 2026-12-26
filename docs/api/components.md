@@ -1,6 +1,6 @@
 # API reference: components and VNodes
 
-Import from `exo.js`:
+Import from `@fumaly/exo`:
 
 ```ts
 import {
@@ -11,7 +11,7 @@ import {
   isValidElement,
   isExoComponent,
   getComponentName,
-} from 'exo.js';
+} from '@fumaly/exo';
 ```
 
 ## `component(fn, options?)`

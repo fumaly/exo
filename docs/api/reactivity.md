@@ -1,9 +1,9 @@
 # API reference: reactivity
 
-Import from `exo.js`:
+Import from `@fumaly/exo`:
 
 ```ts
-import { state, effect, memo, computed, cleanup, flushEffects } from 'exo.js';
+import { state, effect, memo, computed, cleanup, flushEffects } from '@fumaly/exo';
 ```
 
 ## `state(initial): State<T>`

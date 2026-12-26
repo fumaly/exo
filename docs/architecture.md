@@ -1,6 +1,6 @@
 # Architecture
 
-exo.js is a pnpm monorepo. The published `exo.js` package is built from these workspace packages; internal names never leak into published metadata because the release build bundles everything.
+@fumaly/exo is a pnpm monorepo. The published `@fumaly/exo` package is built from these workspace packages; internal names never leak into published metadata because the release build bundles everything.
 
 ```
 packages/
@@ -41,12 +41,12 @@ Response (standard web) → Node
 
 ## Build system (`compiler` + `bundler`)
 
-All compilation goes through esbuild with exo's JSX configuration (`jsx: automatic`, `jsxImportSource: "exo.js"`, `jsxDev` in development). The bundler generates a virtual client entry per page (imports app + page, rebuilds route props from `location`, calls `hydrate`) and a virtual server entry (imports `createRequestHandler`, all route modules and the asset map).
+All compilation goes through esbuild with exo's JSX configuration (`jsx: automatic`, `jsxImportSource: "@fumaly/exo"`, `jsxDev` in development). The bundler generates a virtual client entry per page (imports app + page, rebuilds route props from `location`, calls `hydrate`) and a virtual server entry (imports `createRequestHandler`, all route modules and the asset map).
 
 - **Production**: one split client build (shared runtime chunks, hashed names) plus a self-contained server bundle; public files are copied; manifests are written.
 - **Development**: the client build stays in memory and is served by the dev server; the SSR bundle is rebuilt into `.exo/dev/server-<n>.js` and hot-imported — the process never restarts on change. A dependency-free WebSocket pushes reload/error messages to a small injected dev client. Rebuilds are full page reloads (no in-place HMR) — stated plainly wherever the dev server is documented.
 
-Guards ensure server-only modules (Node builtins, `exo.js/server`, API routes) can never enter the browser bundle.
+Guards ensure server-only modules (Node builtins, `@fumaly/exo/server`, API routes) can never enter the browser bundle.
 
 ## Release build (`scripts/build.mjs`)
 

@@ -1,6 +1,6 @@
 # Project structure
 
-A standard exo.js project looks like this:
+A standard @fumaly/exo project looks like this:
 
 ```
 my-app/
@@ -59,4 +59,4 @@ Public files are copied into `dist/client/` at build time.
 ## Configuration files
 
 - `exo.config.ts` — typed configuration ([see configuration](../concepts/configuration.md)).
-- `tsconfig.json` — uses `jsx: "react-jsx"` and `jsxImportSource: "exo.js"` so TSX compiles against the exo runtime.
+- `tsconfig.json` — uses `jsx: "react-jsx"` and `jsxImportSource: "@fumaly/exo"` so TSX compiles against the exo runtime.

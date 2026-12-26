@@ -1,7 +1,7 @@
 {
-  "name": "exo.js",
+  "name": "@fumaly/exo",
   "version": "0.1.0",
-  "description": "exo.js — an independent full-stack JavaScript web framework: JSX components, fine-grained reactivity, file-based routing, SSR, hydration, API routes and a production build system.",
+  "description": "@fumaly/exo — an independent full-stack JavaScript web framework: JSX components, fine-grained reactivity, file-based routing, SSR, hydration, API routes and a production build system.",
   "type": "module",
   "license": "MIT",
   "author": "fumaly",
@@ -23,16 +23,18 @@
     "router",
     "web",
     "exo",
-    "exo.js"
+    "fumaly"
   ],
   "engines": {
     "node": ">=22"
   },
   "packageManager": "pnpm@10.34.10",
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": false,
   "bin": {
-    "exo": "./dist/cli.js",
-    "exo.js": "./dist/cli.js"
+    "exo": "./dist/cli.js"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",

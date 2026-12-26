@@ -1,9 +1,9 @@
 # API reference: CLI
 
-The `exo` binary (package `exo.js`):
+The `exo` binary (package `@fumaly/exo`):
 
 ```bash
-npx exo.js <command>     # or, inside a project: npm exec -- exo <command>
+npx @fumaly/exo <command>     # or, inside a project: npm exec -- exo <command>
 ```
 
 ## Commands

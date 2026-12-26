@@ -1,6 +1,6 @@
 export const metadata = {
   title: 'About',
-  description: 'What this exo.js application is made of.',
+  description: 'What this @fumaly/exo application is made of.',
 };
 
 export default function About() {

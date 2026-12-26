@@ -1,9 +1,9 @@
 /**
- * exo.js — public runtime entry.
+ * @fumaly/exo — public runtime entry.
  *
- * This module is the import surface of the "exo.js" package: components,
+ * This module is the import surface of the "@fumaly/exo" package: components,
  * the JSX runtime, reactivity primitives and the client renderer.
- * Server APIs live in "exo.js/server".
+ * Server APIs live in "@fumaly/exo/server".
  */
 
 export { hydrate, type MountHandle, mount, render, unmount } from '@exo-js/client';
@@ -35,7 +35,7 @@ export {
   Text,
 } from '@exo-js/core';
 // The automatic JSX runtime resolves against the main entry when users
-// compile with jsxImportSource "exo.js".
+// compile with jsxImportSource "@fumaly/exo".
 export { jsx, jsxs } from '@exo-js/jsx-runtime';
 export { jsxDEV } from '@exo-js/jsx-runtime/dev';
 export type {

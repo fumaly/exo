@@ -2,7 +2,7 @@
 export function GET() {
   return Response.json({
     hello: 'world',
-    framework: 'exo.js',
+    framework: '@fumaly/exo',
     time: new Date().toISOString(),
   });
 }

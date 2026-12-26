@@ -19,7 +19,7 @@ exo dev --open         # open a browser
 
 ## Honest HMR statement
 
-**exo.js v0.1.0 performs full page reloads, not in-place HMR.** Application state is not preserved across edits. The infrastructure (WebSocket, reload and error messages, module swapping on the server) is in place for finer-grained HMR later.
+**@fumaly/exo v0.1.0 performs full page reloads, not in-place HMR.** Application state is not preserved across edits. The infrastructure (WebSocket, reload and error messages, module swapping on the server) is in place for finer-grained HMR later.
 
 ## Changing routes
 

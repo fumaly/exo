@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "exo.js": "^0.1.0"
+    "@fumaly/exo": "^0.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.20.0",

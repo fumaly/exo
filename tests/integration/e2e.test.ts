@@ -1,13 +1,13 @@
 /**
- * End-to-end full-stack test against the packed exo.js tarball:
+ * End-to-end full-stack test against the packed @fumaly/exo tarball:
  *
  * 1. `exo create` a fresh project in a temp directory
- * 2. install the packed tarball as the exo.js dependency (real npm install)
+ * 2. install the packed tarball as the @fumaly/exo dependency (real npm install)
  * 3. type-check the generated project against the published types
  * 4. run `exo dev`, verify SSR pages, API routes, static files, 404
  * 5. run `exo build`, verify the production output
  * 6. run `exo start`, verify the production server over HTTP
- * 7. verify `npx exo.js` / `npm exec -- exo` work
+ * 7. verify `npx @fumaly/exo` / `npm exec -- exo` work
  */
 import { execFile, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -59,7 +59,7 @@ describe('exo create', () => {
       [path.join(root, 'dist', 'cli.js'), 'create', 'my-app'],
       workDir,
     );
-    expect(output).toContain('Created a new exo.js project');
+    expect(output).toContain('Created a new @fumaly/exo project');
 
     const expected = [
       'package.json',
@@ -100,12 +100,12 @@ describe('consumer install', () => {
       appDir,
     );
     expect(output).not.toMatch(/ERR/i);
-    const cli = path.join(appDir, 'node_modules', 'exo.js', 'dist', 'cli.js');
+    const cli = path.join(appDir, 'node_modules', '@fumaly/exo', 'dist', 'cli.js');
     expect(existsSync(cli)).toBe(true);
     const installed = JSON.parse(
-      await readFile(path.join(appDir, 'node_modules', 'exo.js', 'package.json'), 'utf8'),
+      await readFile(path.join(appDir, 'node_modules', '@fumaly/exo', 'package.json'), 'utf8'),
     );
-    expect(installed.name).toBe('exo.js');
+    expect(installed.name).toBe('@fumaly/exo');
   }, 300_000);
 
   it('type-checks the generated project against the published types', async () => {
@@ -118,8 +118,8 @@ describe('consumer install', () => {
     expect(output).toBe('');
   }, 300_000);
 
-  it('runs the CLI through npx exo.js and npm exec -- exo', async () => {
-    const viaNpx = await run('npx', ['--no-install', 'exo.js', '--version'], appDir);
+  it('runs the CLI through npx @fumaly/exo and npm exec -- exo', async () => {
+    const viaNpx = await run('npx', ['--no-install', '@fumaly/exo', '--version'], appDir);
     expect(viaNpx.trim().endsWith('0.1.0')).toBe(true);
     const viaExec = await run('npm', ['exec', '--', 'exo', '--version'], appDir);
     expect(viaExec.trim().endsWith('0.1.0')).toBe(true);
@@ -131,7 +131,7 @@ describe('exo dev', () => {
   const port = 4310;
 
   beforeAll(async () => {
-    dev = spawn('node', ['node_modules/exo.js/dist/cli.js', 'dev', '--port', String(port)], {
+    dev = spawn('node', ['node_modules/@fumaly/exo/dist/cli.js', 'dev', '--port', String(port)], {
       cwd: appDir,
       env: { ...process.env, NO_COLOR: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -179,7 +179,7 @@ describe('exo dev', () => {
     expect(response.status).toBe(200);
     const js = await response.text();
     expect(js).toContain('hydrate');
-    expect(js).not.toContain('exo.js/server');
+    expect(js).not.toContain('@fumaly/exo/server');
     expect(js).not.toContain('node:http');
   });
 
@@ -197,7 +197,7 @@ describe('exo dev', () => {
     expect(response.status).toBe(200);
     const json = (await response.json()) as { hello: string; framework: string };
     expect(json.hello).toBe('world');
-    expect(json.framework).toBe('exo.js');
+    expect(json.framework).toBe('@fumaly/exo');
   });
 
   it('serves public/ files', async () => {
@@ -238,7 +238,7 @@ describe('exo dev', () => {
 
 describe('exo build', () => {
   it('produces a runnable production build', async () => {
-    const output = await run('node', ['node_modules/exo.js/dist/cli.js', 'build'], appDir);
+    const output = await run('node', ['node_modules/@fumaly/exo/dist/cli.js', 'build'], appDir);
     expect(output).not.toMatch(/Build failed/);
     expect(existsSync(path.join(appDir, 'dist', 'server', 'entry.js'))).toBe(true);
     expect(existsSync(path.join(appDir, 'dist', 'client', 'manifest.json'))).toBe(true);
@@ -255,11 +255,15 @@ describe('exo start (production server)', () => {
   let prod: ReturnType<typeof spawn> | null = null;
 
   beforeAll(async () => {
-    prod = spawn('node', ['node_modules/exo.js/dist/cli.js', 'start', '--port', String(port)], {
-      cwd: appDir,
-      env: { ...process.env, NO_COLOR: '1' },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    prod = spawn(
+      'node',
+      ['node_modules/@fumaly/exo/dist/cli.js', 'start', '--port', String(port)],
+      {
+        cwd: appDir,
+        env: { ...process.env, NO_COLOR: '1' },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      },
+    );
     prod.stderr?.on('data', (chunk: Buffer) => {
       if (process.env.EXO_DEBUG === '1') {
         console.error(chunk.toString());
@@ -296,7 +300,7 @@ describe('exo start (production server)', () => {
     const json = (await (await fetch(`http://localhost:${port}/api/hello`)).json()) as {
       framework: string;
     };
-    expect(json.framework).toBe('exo.js');
+    expect(json.framework).toBe('@fumaly/exo');
   });
 
   it('answers HEAD requests without a body', async () => {

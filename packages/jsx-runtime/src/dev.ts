@@ -1,5 +1,5 @@
 /**
- * exo.js automatic JSX dev runtime: adds development-time validation with
+ * @fumaly/exo automatic JSX dev runtime: adds development-time validation with
  * source locations on top of the production runtime.
  */
 

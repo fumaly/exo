@@ -37,7 +37,7 @@ export async function main(argv: string[]): Promise<void> {
         const name = parsed.positionals[0];
         if (name === undefined) {
           console.error('Usage: exo create <project-name>');
-          console.error('Creates a new exo.js project from the default template.');
+          console.error('Creates a new @fumaly/exo project from the default template.');
           process.exitCode = 2;
           return;
         }
@@ -117,7 +117,7 @@ function printHelp(command: string | null): void {
   if (command === 'create') {
     console.log(`exo create <project-name> [--install]
 
-Create a new exo.js project.
+Create a new @fumaly/exo project.
 
 Options:
   --install    Install dependencies after creating the project
@@ -151,17 +151,17 @@ Requires a prior "exo build".
 `);
     return;
   }
-  console.log(`exo.js v${VERSION} — the exo.js full-stack web framework
+  console.log(`@fumaly/exo v${VERSION} — full-stack web framework
 
 Usage:
-  exo create <name>   Create a new exo.js project
+  exo create <name>   Create a new @fumaly/exo project
   exo dev             Start the development server
   exo build           Build the project for production
   exo start           Start the production server
   exo routes          List the routes discovered for this project
 
 Options:
-  --version           Print the exo.js version
+  --version           Print the @fumaly/exo version
   --help              Show this help
 
 Learn more: ${HOMEPAGE}

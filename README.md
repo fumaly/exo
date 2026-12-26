@@ -1,10 +1,10 @@
-# exo.js
+# @fumaly/exo
 
-exo.js is a full-stack JavaScript web framework with JSX components, fine-grained reactivity, file-based routing, server-side rendering (SSR) and API routes. It has its own runtime, renderer, router, dev server and build system, and does not depend on React, Vue, Svelte, Next.js, Nuxt, Remix or Vite.
+Exo is a full-stack JavaScript web framework, published as the `@fumaly/exo` package. It has JSX components, fine-grained reactivity, file-based routing, server-side rendering (SSR) and API routes, with its own runtime, renderer, router, dev server and build system. It does not depend on React, Vue, Svelte, Next.js, Nuxt, Remix or Vite.
 
 ```tsx
 // src/pages/index.tsx
-import { state } from 'exo.js';
+import { state } from '@fumaly/exo';
 
 export default function Home() {
   const count = state(0);
@@ -23,7 +23,7 @@ This page is rendered on the server and hydrated in the browser, with no configu
 ## Quick start
 
 ```bash
-npx exo.js create my-app
+npx @fumaly/exo create my-app
 cd my-app
 npm install
 npm run dev
@@ -31,11 +31,11 @@ npm run dev
 
 Open the printed URL (`http://localhost:3000` by default). The generated app includes pages, a reactive component, CSS and an API route.
 
-The package is named `exo.js` and its command is `exo`:
+The package is named `@fumaly/exo` and its command is `exo`:
 
 ```bash
 npm exec -- exo --version   # inside a project
-npx exo.js --version
+npx @fumaly/exo --version
 ```
 
 ## Features
@@ -89,7 +89,7 @@ export function GET() {
 
 ```ts
 // exo.config.ts
-import { defineConfig } from 'exo.js';
+import { defineConfig } from '@fumaly/exo';
 
 export default defineConfig({
   app: { name: 'My exo Application' },

@@ -1,4 +1,4 @@
-import { component, type Props } from 'exo.js';
+import { component, type Props } from '@fumaly/exo';
 import './app.css';
 import './app.css';
 
@@ -6,7 +6,7 @@ export default component(function App({ children }: Props) {
   return (
     <div class="page">
       <header>
-        <h1>exo.js — basic example</h1>
+        <h1>@fumaly/exo — basic example</h1>
         <nav>
           <a href="/">Home</a>
           <a href="/about">About</a>

@@ -4,7 +4,7 @@
  */
 
 export interface AppConfig {
-  /** Document title. Defaults to "<name> — exo.js". */
+  /** Document title. Defaults to "<name> — @fumaly/exo". */
   name?: string;
   /** Meta description. */
   description?: string;

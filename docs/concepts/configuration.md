@@ -3,7 +3,7 @@
 Configuration lives in `exo.config.ts` at the project root.
 
 ```ts
-import { defineConfig } from 'exo.js';
+import { defineConfig } from '@fumaly/exo';
 
 export default defineConfig({
   app: {

@@ -1,5 +1,5 @@
 /**
- * exo.js client renderer public API.
+ * @fumaly/exo client renderer public API.
  *
  * - `mount(App, container)` renders a fresh client-side tree
  * - `hydrate(App, container)` attaches to existing server-rendered HTML

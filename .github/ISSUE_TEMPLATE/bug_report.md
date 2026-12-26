@@ -27,7 +27,7 @@ assignees: ''
 
 **Environment**
 
-- exo.js version: `npx exo.js --version`
+- @fumaly/exo version: `npx @fumaly/exo --version`
 - Node version: `node --version`
 - Package manager: npm / pnpm / yarn
 - Command used: exo dev / exo build / exo start

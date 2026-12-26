@@ -1,7 +1,7 @@
-# API reference: client (`exo.js`)
+# API reference: client (`@fumaly/exo`)
 
 ```ts
-import { mount, render, hydrate, unmount } from 'exo.js';
+import { mount, render, hydrate, unmount } from '@fumaly/exo';
 ```
 
 ## `mount(app, container): MountHandle`
