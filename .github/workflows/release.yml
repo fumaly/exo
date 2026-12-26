@@ -78,6 +78,15 @@ jobs:
         if: steps.check.outputs.skip == 'false'
         run: pnpm build
 
+      - name: Verify npm package name
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          name="$(node -p "require('./package.json').name")"
+          if [ "$name" != "exo.js" ]; then
+            echo "::error::Refusing to publish \"$name\"; the npm package must be exo.js."
+            exit 1
+          fi
+
       - name: Publish to npm
         if: steps.check.outputs.skip == 'false'
         run: |
