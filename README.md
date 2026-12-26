@@ -50,14 +50,14 @@ npx exo.js --version
 
 ## Commands
 
-| Command | Description |
-| --- | --- |
-| `exo create <name>` | Create a project (`--install` installs dependencies) |
-| `exo dev` | Start the dev server (`--port`, `--host`, `--open`) |
-| `exo build` | Build for production into `dist/` |
-| `exo start` | Start the production server (`--port`, `--host`) |
-| `exo routes` | List routes |
-| `exo --version`, `exo --help` | Show version or help |
+| Command                       | Description                                          |
+| ----------------------------- | ---------------------------------------------------- |
+| `exo create <name>`           | Create a project (`--install` installs dependencies) |
+| `exo dev`                     | Start the dev server (`--port`, `--host`, `--open`)  |
+| `exo build`                   | Build for production into `dist/`                    |
+| `exo start`                   | Start the production server (`--port`, `--host`)     |
+| `exo routes`                  | List routes                                          |
+| `exo --version`, `exo --help` | Show version or help                                 |
 
 ## Project structure
 

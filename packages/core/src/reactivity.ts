@@ -52,7 +52,11 @@ export interface Memo<T> {
 
 export interface EffectHandle extends Disposable {}
 
-type EffectFn = () => void | CleanupFn;
+/** A callback that returns an optional cleanup function. */
+type EffectFn = () => CleanupFn | undefined;
+
+/** Effects may return a cleanup function or nothing at all. */
+type EffectCallback = EffectFn | (() => void);
 
 const MAX_RUNS_PER_FLUSH = 1000;
 
@@ -93,7 +97,7 @@ class StateSignal<T> implements Dep {
 }
 
 export class EffectNode implements Subscriber, TrackingTarget, Disposable {
-  readonly fn: EffectFn;
+  readonly fn: EffectCallback;
   readonly renderScope: boolean;
   readonly name: string;
   deps = new Set<Dep>();
@@ -109,7 +113,7 @@ export class EffectNode implements Subscriber, TrackingTarget, Disposable {
   /** @internal disposed flag is read by the renderers. */
   disposed = false;
 
-  constructor(fn: EffectFn, name: string, renderScope: boolean) {
+  constructor(fn: EffectCallback, name: string, renderScope: boolean) {
     this.fn = fn;
     this.name = name;
     this.renderScope = renderScope;
@@ -378,7 +382,7 @@ function renderCell<T>(create: () => T): T {
 }
 
 /** Create an effect. `fn` runs immediately, then again when dependencies change. */
-export function effect(fn: EffectFn, options?: { name?: string }): EffectHandle {
+export function effect(fn: EffectCallback, options?: { name?: string }): EffectHandle {
   if (typeof fn !== 'function') {
     throw new TypeError(`[exo] effect() expects a function, received ${typeof fn}.`);
   }

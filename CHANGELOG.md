@@ -44,6 +44,10 @@ Initial release.
 - 239 unit tests + 30 integration tests (including tarball-based consumer tests and full builds of four example apps)
 - Documentation for every shipped feature, including the v0.1.0 limitations
 
+### Tooling
+
+- CI and release workflows install the pnpm version pinned in `package.json`, build before typechecking the examples, and pass lint/format checks
+
 ### Known limitations
 
 See [docs/getting-started/introduction.md](./docs/getting-started/introduction.md#limitations): no streaming SSR, server components, edge runtimes, in-place HMR (full page reloads only), client-side navigation, state transfer, catch-all routes, or CSS preprocessing in this release.
