@@ -1,0 +1,90 @@
+{
+  "name": "exo.js",
+  "version": "0.1.0",
+  "description": "exo.js — an independent full-stack JavaScript web framework: JSX components, fine-grained reactivity, file-based routing, SSR, hydration, API routes and a production build system.",
+  "type": "module",
+  "license": "MIT",
+  "author": "fumaly",
+  "homepage": "https://github.com/fumaly/exo#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fumaly/exo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fumaly/exo/issues"
+  },
+  "keywords": [
+    "framework",
+    "fullstack",
+    "jsx",
+    "ssr",
+    "hydration",
+    "reactivity",
+    "router",
+    "web",
+    "exo",
+    "exo.js"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.34.10",
+  "sideEffects": false,
+  "bin": {
+    "exo": "./dist/cli.js",
+    "exo.js": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/src/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/types/src/server.d.ts",
+      "import": "./dist/server.js",
+      "default": "./dist/server.js"
+    },
+    "./jsx-runtime": {
+      "types": "./dist/types/src/jsx-runtime.d.ts",
+      "import": "./dist/jsx-runtime.js",
+      "default": "./dist/jsx-runtime.js"
+    },
+    "./jsx-dev-runtime": {
+      "types": "./dist/types/src/jsx-dev-runtime.d.ts",
+      "import": "./dist/jsx-dev-runtime.js",
+      "default": "./dist/jsx-dev-runtime.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm -r --filter \"./examples/*\" run typecheck",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "pack:check": "npm pack --dry-run",
+    "prepack": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^22.20.8",
+    "happy-dom": "^21.0.4",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

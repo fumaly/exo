@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+  - examples/*
+
+# esbuild ships platform binaries as optional dependencies; its install script
+# only validates the download, so allow it explicitly (pnpm 10 blocks build
+# scripts by default).
+onlyBuiltDependencies:
+  - esbuild

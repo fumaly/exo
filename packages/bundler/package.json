@@ -1,0 +1,17 @@
+{
+  "name": "@exo-js/bundler",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@exo-js/compiler": "workspace:*",
+    "@exo-js/router": "workspace:*",
+    "@exo-js/server": "workspace:*",
+    "@exo-js/shared": "workspace:*",
+    "esbuild": "^0.28.0"
+  }
+}

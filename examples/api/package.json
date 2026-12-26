@@ -1,0 +1,20 @@
+{
+  "name": "@exo-js/example-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "exo dev",
+    "build": "exo build",
+    "start": "exo start",
+    "routes": "exo routes",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "exo.js": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "typescript": "^5.9.3"
+  }
+}

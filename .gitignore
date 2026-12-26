@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+dist/
+*.tsbuildinfo
+
+# exo development caches
+.exo/
+.exo-test/
+
+# testing
+coverage/
+
+# environment
+.env
+.env.*
+!.env.example
+
+# misc
+*.log
+.DS_Store
+.idea/
+.vscode/

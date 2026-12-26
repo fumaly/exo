@@ -1,0 +1,24 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "exo.js": ["./src/index.ts"],
+      "exo.js/server": ["./src/server.ts"],
+      "exo.js/jsx-runtime": ["./packages/jsx-runtime/stub/jsx-runtime.d.ts"],
+      "exo.js/jsx-dev-runtime": ["./packages/jsx-runtime/stub/jsx-dev-runtime.d.ts"],
+      "@exo-js/jsx-runtime/dev": ["./packages/jsx-runtime/src/dev.ts"],
+      "@exo-js/*": ["./packages/*/src/index.ts"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "packages/*/src/**/*.ts",
+    "packages/*/test/**/*.ts",
+    "packages/*/test/**/*.tsx",
+    "tests/**/*.ts",
+    "tests/**/*.tsx",
+    "vitest.config.ts"
+  ],
+  "exclude": ["node_modules", "dist", "examples", "templates", "tests/fixtures"]
+}

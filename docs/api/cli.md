@@ -1,0 +1,51 @@
+# API reference: CLI
+
+The `exo` binary (package `exo.js`):
+
+```bash
+npx exo.js <command>     # or, inside a project: npm exec -- exo <command>
+```
+
+## Commands
+
+### `exo create <name> [--install]`
+
+Scaffolds a project from the built-in template: `package.json`, `tsconfig.json`, `exo.config.ts`, `src/app.tsx`, `src/app.css`, `src/components/Counter.tsx`, `src/pages/index.tsx`, `src/pages/about.tsx`, `src/pages/api/hello.ts`, `public/favicon.svg` and a README. `--install` runs the detected package manager (pnpm, then npm). Prints next steps. Fails for invalid names or existing directories.
+
+### `exo dev [--port] [--host] [--open]`
+
+Starts the development server. See [the dev server](../concepts/dev-server.md).
+
+### `exo build [--outDir <dir>]`
+
+Production build into `dist/` (configurable): client chunks + CSS (hashed), the self-contained server bundle, copied public files, and both manifests.
+
+### `exo start [--port] [--host]`
+
+Runs `node dist/server/entry.js` with `EXO_PORT`/`EXO_HOST` applied. Errors clearly when no build exists. Forwards SIGINT/SIGTERM and mirrors the exit code.
+
+### `exo routes`
+
+Prints the discovered route table (type, route, file).
+
+### `exo --version` / `exo --help`
+
+Version and help (command-specific help via `exo <command> --help`).
+
+## Exit codes
+
+| Code | Meaning                                                      |
+| ---- | ------------------------------------------------------------ |
+| 0    | success                                                      |
+| 1    | runtime failure (build error, invalid project, server error) |
+| 2    | usage error (unknown command, bad flags)                     |
+
+## Environment variables
+
+| Variable            | Effect                                                              |
+| ------------------- | ------------------------------------------------------------------- |
+| `EXO_PORT` / `PORT` | Server port (start, and generated prod server)                      |
+| `EXO_HOST` / `HOST` | Server host                                                         |
+| `EXO_PKG_MANAGER`   | Force install package manager for `--install` (`pnpm`/`npm`/`yarn`) |
+| `EXO_DEBUG=1`       | Print full error stacks from the CLI                                |
+| `NO_COLOR`          | Disable terminal colors                                             |

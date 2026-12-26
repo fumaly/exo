@@ -1,0 +1,157 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f7f7f5;
+  --fg: #1c1f23;
+  --muted: #5c6570;
+  --accent: #c47f17;
+  --accent-strong: #a3660c;
+  --border: #e3e3dd;
+  --card: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101214;
+    --fg: #e8ebef;
+    --muted: #9aa5b1;
+    --accent: #f5b544;
+    --accent-strong: #f5b544;
+    --border: #262c33;
+    --card: #171a1e;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+}
+
+.exo-app {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+
+.exo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.exo-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--fg);
+}
+
+.exo-logo-mark {
+  color: var(--accent);
+}
+
+.exo-nav {
+  display: flex;
+  gap: 20px;
+}
+
+.exo-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.exo-nav a:hover {
+  color: var(--accent-strong);
+}
+
+.exo-main h1 {
+  font-size: 34px;
+  letter-spacing: -0.02em;
+  margin: 40px 0 12px;
+}
+
+.exo-accent {
+  color: var(--accent);
+}
+
+.exo-lead {
+  font-size: 18px;
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.exo-list {
+  padding-left: 20px;
+}
+
+.exo-list li {
+  margin: 6px 0;
+}
+
+.exo-main h2 {
+  font-size: 20px;
+  margin-top: 36px;
+}
+
+code {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-size: 0.9em;
+}
+
+.exo-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+.exo-counter-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.exo-counter-button:hover {
+  border-color: var(--accent);
+}
+
+.exo-counter-value {
+  font-size: 24px;
+  font-weight: 700;
+  min-width: 48px;
+  text-align: center;
+}
+
+.exo-footer {
+  margin-top: 64px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.exo-app .exo-footer a {
+  color: var(--accent-strong);
+}

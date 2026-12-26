@@ -1,0 +1,410 @@
+/**
+ * Production build orchestration:
+ *
+ * dist/
+ *   client/
+ *     chunks/   — per-page JS entries and shared chunks (content hashed)
+ *     assets/   — imported assets (images, fonts) and CSS
+ *     manifest.json
+ *   server/
+ *     entry.js  — self-contained production server (node dist/server/entry.js)
+ *     entry.js.map
+ *     manifest.json
+ */
+
+import { copyFile, mkdir, readdir, stat, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { formatEsbuildMessages, serverOnlyGuardPlugin, virtualEntryPlugin } from '@exo-js/compiler';
+import type { PageRouteInfo, RouteInfo } from '@exo-js/router';
+import { discoverRoutes } from '@exo-js/router';
+import type { ResolvedConfig } from '@exo-js/shared';
+import * as esbuild from 'esbuild';
+import { generateClientEntry, generateServerEntry, routeEntryName } from './entries';
+import { exoRuntimePlugin } from './runtime';
+
+export class BuildFailureError extends Error {
+  constructor(readonly formattedErrors: string[]) {
+    super(`Build failed with ${formattedErrors.length} error(s).`);
+    this.name = 'BuildFailureError';
+  }
+}
+
+export interface BuildOutput {
+  path: string;
+  bytes: number;
+  kind: 'js' | 'css' | 'asset' | 'copy' | 'manifest';
+}
+
+export interface BuildReport {
+  outDir: string;
+  clientDir: string;
+  serverDir: string;
+  outputs: BuildOutput[];
+  routes: RouteInfo[];
+  ms: number;
+  warnings: string[];
+}
+
+const ASSET_LOADERS: Record<string, esbuild.Loader> = {
+  '.svg': 'file',
+  '.png': 'file',
+  '.jpg': 'file',
+  '.jpeg': 'file',
+  '.gif': 'file',
+  '.webp': 'file',
+  '.avif': 'file',
+  '.ico': 'file',
+  '.woff': 'file',
+  '.woff2': 'file',
+  '.ttf': 'file',
+  '.otf': 'file',
+  '.eot': 'file',
+  '.mp4': 'file',
+  '.webm': 'file',
+  '.mp3': 'file',
+  '.wav': 'file',
+};
+
+export interface PageAssets {
+  js: string | null;
+  css: string[];
+}
+
+/** Run a production build for an exo project. */
+export async function buildProject(config: ResolvedConfig): Promise<BuildReport> {
+  const started = Date.now();
+  const root = config.root;
+  const outDir = path.resolve(root, config.build.outDir);
+  const clientDir = path.join(outDir, 'client');
+  const serverDir = path.join(outDir, 'server');
+
+  const { routes, notFoundRoute } = discoverRoutes({
+    pagesDir: config.pagesDir,
+    notFoundFile: config.notFoundFile,
+  });
+  if (routes.length === 0) {
+    throw new Error(
+      `[exo] No pages were found in ${config.pagesDir}. Create src/pages/index.tsx to get started.`,
+    );
+  }
+
+  const appFile = (await existsOrNull(config.appFile)) ? config.appFile : null;
+
+  const allPages: PageRouteInfo[] = [
+    ...routes.filter((route): route is PageRouteInfo => route.kind === 'page'),
+    ...(notFoundRoute !== null ? [notFoundRoute] : []),
+  ];
+
+  // ---- client build -------------------------------------------------------
+  const virtual = new Map<
+    string,
+    { contents: string; loader: esbuild.Loader; resolveDir: string }
+  >();
+  const entryToRoute = new Map<string, PageRouteInfo>();
+  for (const page of allPages) {
+    const name = routeEntryName(page);
+    const entryPath = `exo-page-${name}`;
+    virtual.set(entryPath, {
+      contents: generateClientEntry(page, {
+        appFile,
+        mode: 'production',
+        appName: config.app.name,
+        appDescription: config.app.description,
+        pageAssets: {},
+      }),
+      loader: 'ts',
+      resolveDir: root,
+    });
+    entryToRoute.set(entryPath, page);
+  }
+
+  await mkdir(clientDir, { recursive: true });
+  await mkdir(serverDir, { recursive: true });
+
+  let clientResult: esbuild.BuildResult;
+  try {
+    clientResult = await esbuild.build({
+      entryPoints: [...virtual.keys()],
+      outdir: clientDir,
+      bundle: true,
+      splitting: true,
+      format: 'esm',
+      platform: 'browser',
+      entryNames: 'chunks/[name]-[hash]',
+      chunkNames: 'chunks/[name]-[hash]',
+      assetNames: 'assets/[name]-[hash]',
+      write: true,
+      metafile: true,
+      sourcemap: config.build.sourcemap ? 'external' : false,
+      minify: config.build.minify,
+      target: config.build.target,
+      logLevel: 'silent',
+      absWorkingDir: root,
+      define: { 'process.env.NODE_ENV': '"production"' },
+      loader: ASSET_LOADERS,
+      plugins: [
+        serverOnlyGuardPlugin({ apiDir: path.join(config.pagesDir, 'api') }),
+        exoRuntimePlugin(),
+        virtualEntryPlugin(virtual),
+      ],
+    });
+  } catch (error) {
+    throw new BuildFailureError(collectEsbuildErrors(error));
+  }
+
+  if (clientResult.errors.length > 0) {
+    throw new BuildFailureError(collectEsbuildErrors(null, clientResult));
+  }
+
+  // Map each route to its JS entry and CSS outputs via the metafile.
+  const outputs = clientResult.metafile?.outputs ?? {};
+  const pageAssets: Record<string, PageAssets> = {};
+  for (const [entryPath, route] of entryToRoute) {
+    const entryOutput = Object.entries(outputs).find(
+      ([key, output]) => output.entryPoint?.endsWith(entryPath) && key.endsWith('.js'),
+    );
+    const jsUrl = entryOutput ? urlForClientOutput(root, entryOutput[0], clientDir) : null;
+    const cssUrls = collectCss(entryOutput ? entryOutput[0] : null, outputs, root, clientDir);
+    pageAssets[route.path] = { js: jsUrl, css: cssUrls };
+  }
+
+  // ---- server build -------------------------------------------------------
+  const serverVirtual = new Map<
+    string,
+    { contents: string; loader: esbuild.Loader; resolveDir: string }
+  >();
+  const serverEntry = 'exo-server';
+  serverVirtual.set(serverEntry, {
+    contents: generateServerEntry(routes, notFoundRoute, {
+      appFile,
+      mode: 'production',
+      appName: config.app.name,
+      appDescription: config.app.description,
+      pageAssets,
+      serverOutDir: serverDir,
+    }),
+    loader: 'ts',
+    resolveDir: root,
+  });
+
+  let serverResult: esbuild.BuildResult;
+  try {
+    serverResult = await esbuild.build({
+      entryPoints: [serverEntry],
+      outdir: serverDir,
+      bundle: true,
+      format: 'esm',
+      platform: 'node',
+      entryNames: 'entry',
+      write: true,
+      metafile: true,
+      sourcemap: config.build.sourcemap ? 'external' : false,
+      minify: false,
+      target: 'node22',
+      logLevel: 'silent',
+      absWorkingDir: root,
+      define: { 'process.env.NODE_ENV': '"production"' },
+      loader: { '.css': 'empty', ...ASSET_LOADERS },
+      plugins: [exoRuntimePlugin(), virtualEntryPlugin(serverVirtual)],
+    });
+  } catch (error) {
+    throw new BuildFailureError(collectEsbuildErrors(error));
+  }
+  if (serverResult.errors.length > 0) {
+    throw new BuildFailureError(collectEsbuildErrors(null, serverResult));
+  }
+
+  // ---- public directory ----------------------------------------------------
+  const publicDir = path.join(root, 'public');
+  const copied: BuildOutput[] = [];
+  if (await isDirectory(publicDir)) {
+    copied.push(...(await copyDir(publicDir, clientDir)));
+  }
+
+  // ---- manifests ------------------------------------------------------------
+  const clientManifest = {
+    version: 1,
+    mode: 'production',
+    pages: pageAssets,
+    routes: routes.map((route) => ({
+      kind: route.kind,
+      path: route.path,
+      file: relativeFile(root, route.file),
+    })),
+  };
+  const serverManifest = {
+    version: 1,
+    mode: 'production',
+    entry: 'entry.js',
+    routes: routes.map((route) => ({
+      kind: route.kind,
+      path: route.path,
+      segments: route.segments,
+      file: relativeFile(root, route.file),
+    })),
+    notFound: notFoundRoute !== null ? relativeFile(root, notFoundRoute.file) : null,
+  };
+  await writeFile(
+    path.join(clientDir, 'manifest.json'),
+    `${JSON.stringify(clientManifest, null, 2)}\n`,
+    'utf8',
+  );
+  await writeFile(
+    path.join(serverDir, 'manifest.json'),
+    `${JSON.stringify(serverManifest, null, 2)}\n`,
+    'utf8',
+  );
+
+  // ---- report ---------------------------------------------------------------
+  const outputs2: BuildOutput[] = [];
+  for (const [outPath, output] of Object.entries(outputs)) {
+    const relative = path.relative(root, path.resolve(root, outPath));
+    const kind: BuildOutput['kind'] = outPath.endsWith('.css')
+      ? 'css'
+      : outPath.endsWith('.js')
+        ? 'js'
+        : 'asset';
+    outputs2.push({ path: relative, bytes: output.bytes, kind });
+  }
+  for (const [outPath, output] of Object.entries(serverResult.metafile?.outputs ?? {})) {
+    const relative = path.relative(root, path.resolve(root, outPath));
+    outputs2.push({
+      path: relative,
+      bytes: output.bytes,
+      kind: outPath.endsWith('.map') ? 'asset' : 'js',
+    });
+  }
+  outputs2.push({
+    path: path.relative(root, path.join(clientDir, 'manifest.json')),
+    bytes: 0,
+    kind: 'manifest',
+  });
+  outputs2.push({
+    path: path.relative(root, path.join(serverDir, 'manifest.json')),
+    bytes: 0,
+    kind: 'manifest',
+  });
+  outputs2.push(...copied);
+
+  return {
+    outDir,
+    clientDir,
+    serverDir,
+    outputs: outputs2,
+    routes,
+    ms: Date.now() - started,
+    warnings: formatEsbuildMessages(clientResult.warnings),
+  };
+}
+
+function urlForClientOutput(root: string, outPath: string, clientDir: string): string {
+  const absolute = path.isAbsolute(outPath) ? outPath : path.resolve(root, outPath);
+  return `/${path.relative(clientDir, absolute).split(path.sep).join('/')}`;
+}
+
+/**
+ * All CSS outputs for an entry. esbuild attaches the entry's CSS bundle via
+ * the `cssBundle` field of the entry's JS output (and via chunk imports).
+ */
+function collectCss(
+  entryKey: string | null,
+  outputs: esbuild.Metafile['outputs'],
+  root: string,
+  clientDir: string,
+): string[] {
+  if (entryKey === null) {
+    return [];
+  }
+  const css = new Set<string>();
+  const seen = new Set<string>();
+  const queue: string[] = [entryKey];
+  while (queue.length > 0) {
+    const key = queue.shift()!;
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    const output = outputs[key];
+    if (output === undefined) {
+      continue;
+    }
+    if (key.endsWith('.css')) {
+      css.add(urlForClientOutput(root, key, clientDir));
+      continue;
+    }
+    if (output.cssBundle !== undefined) {
+      css.add(urlForClientOutput(root, output.cssBundle, clientDir));
+    }
+    for (const imported of output.imports) {
+      const resolved = path.isAbsolute(imported.path)
+        ? path.relative(root, imported.path)
+        : imported.path;
+      queue.push(resolved);
+    }
+  }
+  return [...css].sort();
+}
+
+export async function existsOrNull(target: string): Promise<string | null> {
+  try {
+    const stats = await stat(target);
+    return stats.isFile() ? target : null;
+  } catch {
+    return null;
+  }
+}
+
+async function isDirectory(target: string): Promise<boolean> {
+  try {
+    return (await stat(target)).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+/** Collect esbuild errors from either a thrown failure or a result object. */
+export function collectEsbuildErrors(error: unknown, fallback?: esbuild.BuildResult): string[] {
+  const thrown = error as { errors?: esbuild.Message[]; message?: string } | null;
+  const errors = thrown?.errors ?? fallback?.errors;
+  if (errors === undefined || errors.length === 0) {
+    return [String(thrown?.message ?? error ?? 'Build failed for an unknown reason.')];
+  }
+  return formatEsbuildMessages(
+    errors.map((message) => ({
+      text: enhanceErrorText(message.text),
+      location: message.location,
+    })),
+  );
+}
+
+function enhanceErrorText(text: string): string {
+  const unresolved =
+    /Could not resolve "(node:[a-z:]+|fs|path|http|https|crypto|os|url|util|stream|zlib|buffer|events|child_process|net|dns|tls|readline|assert|querystring)"/.exec(
+      text,
+    );
+  if (unresolved !== null) {
+    return `${text} (Node.js built-in modules are server-only and cannot be imported in client code.)`;
+  }
+  return text;
+}
+
+async function copyDir(from: string, to: string): Promise<BuildOutput[]> {
+  const copied: BuildOutput[] = [];
+  await mkdir(to, { recursive: true });
+  for (const entry of await readdir(from, { withFileTypes: true })) {
+    const source = path.join(from, entry.name);
+    const target = path.join(to, entry.name);
+    if (entry.isDirectory()) {
+      copied.push(...(await copyDir(source, target)));
+    } else if (entry.isFile()) {
+      await copyFile(source, target);
+      const bytes = (await stat(source)).size;
+      copied.push({ path: target, bytes, kind: 'copy' });
+    }
+  }
+  return copied;
+}
+
+function relativeFile(root: string, file: string): string {
+  return path.relative(root, file).split(path.sep).join('/');
+}

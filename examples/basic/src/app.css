@@ -1,0 +1,19 @@
+.page {
+  max-width: 700px;
+  margin: 0 auto;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  color: #1c1f23;
+}
+.page header nav a {
+  margin-right: 16px;
+  color: #a3660c;
+}
+.page main {
+  padding: 24px 0;
+}
+.page footer {
+  border-top: 1px solid #e3e3dd;
+  padding-top: 16px;
+  color: #5c6570;
+}

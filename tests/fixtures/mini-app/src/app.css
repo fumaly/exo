@@ -1,0 +1,9 @@
+.app {
+  font-family: system-ui, sans-serif;
+}
+.app nav a {
+  margin-right: 12px;
+}
+.app main {
+  padding: 16px;
+}
