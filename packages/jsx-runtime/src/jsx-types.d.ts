@@ -1,4 +1,4 @@
-/** JSX type declarations for the exo.js automatic JSX runtime. */
+/** JSX type declarations for the @fumaly/exo automatic JSX runtime. */
 import type { RenderResult } from '@exo-js/shared';
 
 type EventHandler<E extends Event = Event> = (event: E) => void;
@@ -239,7 +239,7 @@ export interface ExoSVGAttributes extends ExoEventHandlers {
 
 /**
  * The JSX namespace consumed by the TypeScript compiler when
- * `jsxImportSource` is set to `exo.js`.
+ * `jsxImportSource` is set to `@fumaly/exo`.
  */
 export namespace JSX {
   /** Components may return elements, text, arrays, fragments or nothing. */

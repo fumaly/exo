@@ -1,11 +1,11 @@
-/** @jsxImportSource exo.js */
+/** @jsxImportSource @fumaly/exo */
 
-import type { VNode } from 'exo.js';
+import type { VNode } from '@fumaly/exo';
 // Imports resolve through the vitest alias to the source runtime, the same
 // names a user's compiled TSX would import.
-import { component, Fragment } from 'exo.js';
-import { jsxDEV } from 'exo.js/jsx-dev-runtime';
-import { jsx, jsxs } from 'exo.js/jsx-runtime';
+import { component, Fragment } from '@fumaly/exo';
+import { jsxDEV } from '@fumaly/exo/jsx-dev-runtime';
+import { jsx, jsxs } from '@fumaly/exo/jsx-runtime';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('jsx', () => {

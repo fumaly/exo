@@ -3,10 +3,10 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "exo.js": ["./src/index.ts"],
-      "exo.js/server": ["./src/server.ts"],
-      "exo.js/jsx-runtime": ["./packages/jsx-runtime/stub/jsx-runtime.d.ts"],
-      "exo.js/jsx-dev-runtime": ["./packages/jsx-runtime/stub/jsx-dev-runtime.d.ts"],
+      "@fumaly/exo": ["./src/index.ts"],
+      "@fumaly/exo/server": ["./src/server.ts"],
+      "@fumaly/exo/jsx-runtime": ["./packages/jsx-runtime/stub/jsx-runtime.d.ts"],
+      "@fumaly/exo/jsx-dev-runtime": ["./packages/jsx-runtime/stub/jsx-dev-runtime.d.ts"],
       "@exo-js/jsx-runtime/dev": ["./packages/jsx-runtime/src/dev.ts"],
       "@exo-js/*": ["./packages/*/src/index.ts"]
     }

@@ -1,5 +1,5 @@
 /**
- * exo.js/server — server-side rendering and the HTTP server.
+ * @fumaly/exo/server — server-side rendering and the HTTP server.
  */
 export {
   type ApiContext,

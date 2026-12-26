@@ -37,9 +37,9 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            exo.js-*.tgz
+            fumaly-exo-*.tgz
 
-  # Requires an NPM_TOKEN secret with publish rights for the exo.js package.
+  # Requires an NPM_TOKEN secret with publish rights for the @fumaly/exo package.
   # When the secret is absent, every step reports "skipped" and nothing is
   # published — the release workflow never fails because of a missing token.
   publish-npm:
@@ -82,8 +82,8 @@ jobs:
         if: steps.check.outputs.skip == 'false'
         run: |
           name="$(node -p "require('./package.json').name")"
-          if [ "$name" != "exo.js" ]; then
-            echo "::error::Refusing to publish \"$name\"; the npm package must be exo.js."
+          if [ "$name" != "@fumaly/exo" ]; then
+            echo "::error::Refusing to publish \"$name\"; the npm package must be @fumaly/exo."
             exit 1
           fi
 

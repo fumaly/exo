@@ -1,6 +1,6 @@
-# Contributing to exo.js
+# Contributing to @fumaly/exo
 
-Thanks for your interest in making exo.js better.
+Thanks for your interest in making @fumaly/exo better.
 
 ## Getting started
 
@@ -29,7 +29,7 @@ pnpm build      # builds dist/ — required for examples and the integration tes
 ## Repository layout
 
 - `packages/*` — workspace packages (`shared`, `core`, `jsx-runtime`, `client`, `server`, `router`, `compiler`, `bundler`, `cli`)
-- `src/` — the public entry points bundled into the published `exo.js` package
+- `src/` — the public entry points bundled into the published `@fumaly/exo` package
 - `templates/default/` — the project template used by `exo create`
 - `examples/` — runnable example apps (workspace packages)
 - `tests/` — integration tests and fixtures
@@ -60,4 +60,4 @@ See [docs/architecture.md](./docs/architecture.md) for how the pieces fit togeth
 
 ## Reporting bugs
 
-Open an issue with your Node version, exo.js version, a minimal reproduction, and what you expected instead.
+Open an issue with your Node version, @fumaly/exo version, a minimal reproduction, and what you expected instead.

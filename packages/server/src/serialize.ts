@@ -79,7 +79,7 @@ function serializeComponent(node: VNode, isSvg: boolean): string {
   }
   if (isPromiseLike(result)) {
     throw new Error(
-      `[exo] Component <${getComponentName(fn)}> returned a Promise. Async components and data streaming are not supported in exo.js v0.1.0.`,
+      `[exo] Component <${getComponentName(fn)}> returned a Promise. Async components and data streaming are not supported in @fumaly/exo v0.1.0.`,
     );
   }
   return serializeRenderResult(result, isSvg);
@@ -113,7 +113,7 @@ export function serializeRenderResult(result: unknown, isSvg: boolean): string {
   }
   if (isPromiseLike(result)) {
     throw new Error(
-      '[exo] Async render results are not supported in exo.js v0.1.0. Components must return elements synchronously.',
+      '[exo] Async render results are not supported in @fumaly/exo v0.1.0. Components must return elements synchronously.',
     );
   }
   devWarn(`A component returned an invalid value of type ${typeof result}; it was ignored.`);

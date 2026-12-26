@@ -1,17 +1,17 @@
 # Introduction
 
-exo.js is a full-stack JavaScript framework for building web applications. It is **standalone**: its JSX runtime, component system, renderer, reactivity, router, HTTP server, compiler pipeline, bundler and CLI are all implemented by the framework itself.
+@fumaly/exo is a full-stack JavaScript framework for building web applications. It is **standalone**: its JSX runtime, component system, renderer, reactivity, router, HTTP server, compiler pipeline, bundler and CLI are all implemented by the framework itself.
 
-## What exo.js is
+## What @fumaly/exo is
 
-- **A component model.** You write TSX; exo.js compiles it with its own automatic JSX runtime (no React) and renders it on the server and in the browser.
+- **A component model.** You write TSX; @fumaly/exo compiles it with its own automatic JSX runtime (no React) and renders it on the server and in the browser.
 - **A reactive runtime.** `state()`, `effect()`, `memo()`, `computed()` and `cleanup()` form a small dependency-tracking system. Components re-render when the reactive values they read change.
 - **A router.** Files under `src/pages/` become routes. Modules under `src/pages/api/` become HTTP endpoints using standard `Request`/`Response` objects.
 - **A build system.** `exo dev` serves and rebuilds your app as you edit; `exo build` produces a self-contained production server bundle plus hashed client assets.
 
-## What exo.js is not
+## What @fumaly/exo is not
 
-exo.js is not a wrapper around another framework. React, Vue, Svelte, Next.js, Nuxt, Remix and Vite are neither imported nor embedded. The only third-party runtime dependency is [esbuild](https://esbuild.github.io), used as a low-level TypeScript/TSX-to-JavaScript transpiler and bundling engine. exo.js owns all framework behavior, public APIs and orchestration on top of it.
+@fumaly/exo is not a wrapper around another framework. React, Vue, Svelte, Next.js, Nuxt, Remix and Vite are neither imported nor embedded. The only third-party runtime dependency is [esbuild](https://esbuild.github.io), used as a low-level TypeScript/TSX-to-JavaScript transpiler and bundling engine. @fumaly/exo owns all framework behavior, public APIs and orchestration on top of it.
 
 ## Should you use it?
 

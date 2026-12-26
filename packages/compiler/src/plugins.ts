@@ -1,7 +1,7 @@
 /**
  * esbuild plugins enforcing the client/server module boundary.
  *
- * The client graph may never include Node builtins, `exo.js/server`,
+ * The client graph may never include Node builtins, `@fumaly/exo/server`,
  * or API route modules.
  */
 import path from 'node:path';
@@ -36,11 +36,11 @@ export function serverOnlyGuardPlugin(options: ServerOnlyGuardOptions = {}): esb
             ],
           };
         }
-        if (args.path === 'exo.js/server' || args.path === '@exo-js/server') {
+        if (args.path === '@fumaly/exo/server' || args.path === '@exo-js/server') {
           return {
             errors: [
               {
-                text: '[exo] "exo.js/server" is server-only and cannot be imported from client code. It contains the HTTP server and SSR APIs.',
+                text: '[exo] "@fumaly/exo/server" is server-only and cannot be imported from client code. It contains the HTTP server and SSR APIs.',
                 location: args.importer
                   ? { file: args.importer, namespace: args.namespace }
                   : undefined,

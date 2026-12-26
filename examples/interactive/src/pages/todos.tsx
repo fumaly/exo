@@ -1,9 +1,9 @@
-import { state } from 'exo.js';
+import { state } from '@fumaly/exo';
 
 export default function Todos() {
   const draft = state('');
   const todos = state([
-    { id: 1, text: 'Install exo.js', done: true },
+    { id: 1, text: 'Install @fumaly/exo', done: true },
     { id: 2, text: 'Build something', done: false },
   ]);
 

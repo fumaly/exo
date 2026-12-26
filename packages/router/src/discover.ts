@@ -145,7 +145,7 @@ function fileSegmentToPattern(segment: string): string {
     }
     if (name.startsWith('...')) {
       throw new Error(
-        `[exo] Catch-all routes ("${segment}") are not supported in exo.js v0.1.0. Use a dynamic segment such as [slug] instead.`,
+        `[exo] Catch-all routes ("${segment}") are not supported in @fumaly/exo v0.1.0. Use a dynamic segment such as [slug] instead.`,
       );
     }
     if (!/^[A-Za-z0-9_]+$/.test(name)) {

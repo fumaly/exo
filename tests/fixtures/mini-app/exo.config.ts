@@ -1,4 +1,4 @@
-import { defineConfig } from 'exo.js';
+import { defineConfig } from '@fumaly/exo';
 
 export default defineConfig({
   app: {

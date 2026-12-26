@@ -1,6 +1,6 @@
-import { defineConfig } from 'exo.js';
+import { defineConfig } from '@fumaly/exo';
 
 export default defineConfig({
-  app: { name: 'exo.js — full-stack example' },
+  app: { name: '@fumaly/exo — full-stack example' },
   server: { port: 3003 },
 });

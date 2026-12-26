@@ -1,13 +1,13 @@
 # Reactivity
 
-exo.js ships its own dependency-tracking reactive system. It is small, understandable and independently testable.
+@fumaly/exo ships its own dependency-tracking reactive system. It is small, understandable and independently testable.
 
 ## `state(initial)`
 
 A reactive value. Read and write it through `.value`:
 
 ```tsx
-import { state } from 'exo.js';
+import { state } from '@fumaly/exo';
 
 const count = state(0);
 count.value++; // count.value === 1

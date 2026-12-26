@@ -1,7 +1,7 @@
 /**
  * Integration test global setup:
  * 1. Builds the release bundle if dist/ is missing.
- * 2. Packs the exo.js tarball into .exo-test/ for consumer tests.
+ * 2. Packs the @fumaly/exo tarball into .exo-test/ for consumer tests.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -23,9 +23,9 @@ export default async function setup(): Promise<void> {
 
   const packDir = path.join(root, '.exo-test');
   await mkdir(packDir, { recursive: true });
-  const tarball = path.join(packDir, 'exo.js-0.1.0.tgz');
+  const tarball = path.join(packDir, 'fumaly-exo-0.1.0.tgz');
   if (!existsSync(tarball)) {
-    console.log('[integration] packing exo.js tarball...');
+    console.log('[integration] packing @fumaly/exo tarball...');
     execFileSync('npm', ['pack', '--pack-destination', packDir], {
       stdio: 'inherit',
       cwd: root,

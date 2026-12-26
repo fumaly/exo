@@ -36,7 +36,7 @@ Initial release.
 - `exo create`, `exo dev`, `exo build`, `exo start`, `exo routes`, `--version`, `--help`
 - Development server: file watching, in-memory client builds, hot-swapped SSR bundle (no process restarts), WebSocket-driven full page reloads, browser error overlay, automatic port selection
 - Production builds: code-split hashed client chunks, CSS bundling, asset processing, public file copying, minification, source maps, self-contained server bundle (`node dist/server/entry.js`), output manifests
-- Server-only module guards (Node builtins, `exo.js/server`, API routes) for the client bundle
+- Server-only module guards (Node builtins, `@fumaly/exo/server`, API routes) for the client bundle
 - Typed configuration via `exo.config.ts` (`defineConfig`) with validation, environment variables (`EXO_PORT`/`EXO_HOST`) and CLI flag overrides
 
 ### Testing & docs
@@ -47,7 +47,7 @@ Initial release.
 ### Tooling
 
 - CI and release workflows install the pnpm version pinned in `package.json`, build before typechecking the examples, and pass lint/format checks
-- The npm package is published as `exo.js`; the publish job refuses to run if `package.json` names a different package
+- The npm package is published as `@fumaly/exo`; the publish job refuses to run if `package.json` names a different package
 
 ### Known limitations
 

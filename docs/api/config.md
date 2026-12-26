@@ -5,7 +5,7 @@
 Identity helper for `exo.config.ts`, giving full type inference:
 
 ```ts
-import { defineConfig } from 'exo.js';
+import { defineConfig } from '@fumaly/exo';
 
 export default defineConfig({
   app: { name: 'My exo Application' },

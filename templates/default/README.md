@@ -1,6 +1,6 @@
 # **EXO_APP_NAME**
 
-An application built with [exo.js](https://github.com/fumaly/exo).
+An application built with [@fumaly/exo](https://github.com/fumaly/exo).
 
 ## Getting started
 

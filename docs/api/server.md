@@ -1,7 +1,7 @@
-# API reference: server (`exo.js/server`)
+# API reference: server (`@fumaly/exo/server`)
 
 ```ts
-import { createServer, createRequestHandler, renderToString } from 'exo.js/server';
+import { createServer, createRequestHandler, renderToString } from '@fumaly/exo/server';
 ```
 
 ## `createServer(options): ExoServer`

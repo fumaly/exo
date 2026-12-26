@@ -1,6 +1,6 @@
 # API reference: JSX runtime
 
-The automatic JSX runtime. TSX compiles to imports from `exo.js/jsx-runtime` (production) or `exo.js/jsx-dev-runtime` (development).
+The automatic JSX runtime. TSX compiles to imports from `@fumaly/exo/jsx-runtime` (production) or `@fumaly/exo/jsx-dev-runtime` (development).
 
 ## Exports
 
@@ -12,7 +12,7 @@ The automatic JSX runtime. TSX compiles to imports from `exo.js/jsx-runtime` (pr
 | `Fragment`                                                   | Fragment marker                                      |
 | `JSX`                                                        | Type namespace (`Element`, `IntrinsicElements`, ...) |
 
-The `exo.js` main entry re-exports all of these, so user code rarely imports the subpaths directly.
+The `@fumaly/exo` main entry re-exports all of these, so user code rarely imports the subpaths directly.
 
 ## Behavior
 
@@ -28,7 +28,7 @@ Declare JSX support by pointing your tsconfig at the runtime:
 {
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "exo.js"
+    "jsxImportSource": "@fumaly/exo"
   }
 }
 ```

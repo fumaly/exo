@@ -1,5 +1,5 @@
 /**
- * exo.js reactivity: a small, independently testable dependency-tracking
+ * @fumaly/exo reactivity: a small, independently testable dependency-tracking
  * system with microtask-batched effects.
  *
  * Primitives:

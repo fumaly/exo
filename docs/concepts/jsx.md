@@ -1,6 +1,6 @@
 # JSX
 
-exo.js implements its own automatic JSX runtime. Your TSX compiles to calls to `jsx`/`jsxs` (or `jsxDEV` in development) imported from `exo.js/jsx-runtime` — the same runtime re-exported by the `exo.js` package. No React is involved anywhere.
+@fumaly/exo implements its own automatic JSX runtime. Your TSX compiles to calls to `jsx`/`jsxs` (or `jsxDEV` in development) imported from `@fumaly/exo/jsx-runtime` — the same runtime re-exported by the `@fumaly/exo` package. No React is involved anywhere.
 
 ## Setup
 
@@ -10,12 +10,12 @@ Your `tsconfig.json` needs:
 {
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "exo.js"
+    "jsxImportSource": "@fumaly/exo"
   }
 }
 ```
 
-That's all — the compiler and the editor resolve JSX types and the runtime through `exo.js`.
+That's all — the compiler and the editor resolve JSX types and the runtime through `@fumaly/exo`.
 
 ## Elements
 
@@ -46,7 +46,7 @@ All the usual child forms work:
 ## Fragments
 
 ```tsx
-import { Fragment } from 'exo.js';
+import { Fragment } from '@fumaly/exo';
 
 const list = (
   <Fragment>
@@ -85,7 +85,7 @@ Props like `onClick` attach DOM event listeners in the browser (`onDblClick` →
 - Event handlers never appear in server HTML.
 - There is no `dangerouslySetInnerHTML`; using it logs a warning and is ignored.
 
-## What JSX in exo.js does not support (v0.1.0)
+## What JSX in @fumaly/exo does not support (v0.1.0)
 
 - Refs (`ref` prop is ignored with a warning)
 - Raw HTML injection (`dangerouslySetInnerHTML`)

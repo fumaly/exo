@@ -30,7 +30,7 @@ importers:
 
   examples/api:
     dependencies:
-      exo.js:
+      '@fumaly/exo':
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -43,7 +43,7 @@ importers:
 
   examples/basic:
     dependencies:
-      exo.js:
+      '@fumaly/exo':
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -56,7 +56,7 @@ importers:
 
   examples/fullstack:
     dependencies:
-      exo.js:
+      '@fumaly/exo':
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -69,7 +69,7 @@ importers:
 
   examples/interactive:
     dependencies:
-      exo.js:
+      '@fumaly/exo':
         specifier: workspace:*
         version: link:../..
     devDependencies:

@@ -1,6 +1,6 @@
 # Styling and assets
 
-exo.js ships a practical asset pipeline: plain CSS, a public directory, and hashed build output. It does not invent a CSS language.
+@fumaly/exo ships a practical asset pipeline: plain CSS, a public directory, and hashed build output. It does not invent a CSS language.
 
 ## CSS
 
@@ -8,7 +8,7 @@ Import CSS files from your app or page modules:
 
 ```tsx
 // src/app.tsx
-import { component, type Props } from 'exo.js';
+import { component, type Props } from '@fumaly/exo';
 import './app.css';
 ```
 

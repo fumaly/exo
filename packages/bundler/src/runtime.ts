@@ -1,5 +1,5 @@
 /**
- * Locates the exo.js runtime for user builds.
+ * Locates the @fumaly/exo runtime for user builds.
  *
  * When the CLI runs from this repository, the runtime is the workspace
  * source; when it runs from the published package, it is the bundled dist
@@ -66,12 +66,12 @@ function detectRuntime(): RuntimeLocations {
   }
 
   throw new Error(
-    '[exo] Cannot locate the exo.js runtime. Are you running from a valid exo.js installation?',
+    '[exo] Cannot locate the @fumaly/exo runtime. Are you running from a valid @fumaly/exo installation?',
   );
 }
 
 /**
- * esbuild plugin resolving the public exo.js entry points to the runtime
+ * esbuild plugin resolving the public @fumaly/exo entry points to the runtime
  * used by this installation, plus internal workspace names when running
  * from the repository.
  */
@@ -81,19 +81,19 @@ export function exoRuntimePlugin(): esbuild.Plugin {
   return {
     name: 'exo-runtime-resolver',
     setup(build) {
-      build.onResolve({ filter: /^exo\.js(\/.*)?$/ }, (args) => {
+      build.onResolve({ filter: /^@fumaly\/exo(\/.*)?$/ }, (args) => {
         switch (args.path) {
-          case 'exo.js':
+          case '@fumaly/exo':
             return { path: runtime.main };
-          case 'exo.js/server':
+          case '@fumaly/exo/server':
             return { path: runtime.server };
-          case 'exo.js/jsx-runtime':
+          case '@fumaly/exo/jsx-runtime':
             return { path: runtime.jsxRuntime };
-          case 'exo.js/jsx-dev-runtime':
+          case '@fumaly/exo/jsx-dev-runtime':
             return { path: runtime.jsxDevRuntime };
           default:
             return {
-              errors: [{ text: `[exo] Unknown exo.js import: ${args.path}` }],
+              errors: [{ text: `[exo] Unknown @fumaly/exo import: ${args.path}` }],
             };
         }
       });

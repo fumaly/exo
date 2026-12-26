@@ -1,4 +1,4 @@
-import { component, state } from 'exo.js';
+import { component, state } from '@fumaly/exo';
 
 /** An interactive counter demonstrating reactive state and events. */
 export default component(function Counter() {

@@ -9,10 +9,10 @@ export default defineConfig({
       // The published package resolves through package.json exports (dist/).
       // Inside this repository, tests and tooling resolve the same names to
       // source so the workspace works before a release bundle is built.
-      { find: 'exo.js/jsx-dev-runtime', replacement: r('./src/jsx-dev-runtime.ts') },
-      { find: 'exo.js/jsx-runtime', replacement: r('./src/jsx-runtime.ts') },
-      { find: 'exo.js/server', replacement: r('./src/server.ts') },
-      { find: 'exo.js', replacement: r('./src/index.ts') },
+      { find: '@fumaly/exo/jsx-dev-runtime', replacement: r('./src/jsx-dev-runtime.ts') },
+      { find: '@fumaly/exo/jsx-runtime', replacement: r('./src/jsx-runtime.ts') },
+      { find: '@fumaly/exo/server', replacement: r('./src/server.ts') },
+      { find: '@fumaly/exo', replacement: r('./src/index.ts') },
       { find: '@exo-js/jsx-runtime/dev', replacement: r('./packages/jsx-runtime/src/dev.ts') },
       { find: /^@exo-js\/(.+)$/, replacement: `${r('./packages')}/$1/src/index.ts` },
     ],

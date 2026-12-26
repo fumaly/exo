@@ -34,7 +34,7 @@ export interface ExoServer {
  * web Request/Response objects.
  *
  * ```ts
- * import { createServer } from 'exo.js/server';
+ * import { createServer } from '@fumaly/exo/server';
  * const server = createServer({ port: 3000, handler });
  * await server.listen();
  * ```

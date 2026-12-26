@@ -1,4 +1,4 @@
-import { component, state } from 'exo.js';
+import { component, state } from '@fumaly/exo';
 
 export default component(function Counter() {
   const count = state(5);

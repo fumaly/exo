@@ -1,5 +1,5 @@
 /**
- * Source transformation built on esbuild. exo.js owns all framework
+ * Source transformation built on esbuild. @fumaly/exo owns all framework
  * behavior; esbuild is used strictly as a low-level TS/TSX -> JS
  * transpiler and bundler engine.
  */
@@ -7,7 +7,7 @@
 import type { ExoMode } from '@exo-js/shared';
 import * as esbuild from 'esbuild';
 
-export const JSX_IMPORT_SOURCE = 'exo.js';
+export const JSX_IMPORT_SOURCE = '@fumaly/exo';
 
 export type EsbuildLoader = 'ts' | 'tsx' | 'js' | 'jsx' | 'css' | 'json';
 

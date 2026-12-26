@@ -1,7 +1,7 @@
 ---
 
 name: Feature request
-about: Suggest a new capability for exo.js
+about: Suggest a new capability for @fumaly/exo
 title: "[feature] "
 labels: enhancement
 assignees: ''
@@ -9,7 +9,7 @@ assignees: ''
 
 **Problem**
 
-<!-- What are you trying to build that exo.js currently cannot do? -->
+<!-- What are you trying to build that @fumaly/exo currently cannot do? -->
 
 **Proposed solution**
 

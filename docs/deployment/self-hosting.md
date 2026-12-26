@@ -1,6 +1,6 @@
 # Self-hosting checklist
 
-exo.js apps are ordinary Node.js processes. This page collects what you need beyond the build itself.
+@fumaly/exo apps are ordinary Node.js processes. This page collects what you need beyond the build itself.
 
 ## 1. Build once, run anywhere
 
@@ -51,7 +51,7 @@ The server shuts down gracefully on SIGTERM/SIGINT (stops accepting, closes sock
 - Keep request bodies within the 1 MiB default unless you need more (pass `maxBodyBytes` to `createServer` if you build a custom server).
 - Serve only the built `dist/client` directory; production never serves source files.
 - Production error responses never leak stack traces — check the server logs for the details.
-- Upgrade exo.js like any dependency; v0.1.0 has no database or secret management built in.
+- Upgrade @fumaly/exo like any dependency; v0.1.0 has no database or secret management built in.
 
 ## 6. Not supported in v0.1.0
 

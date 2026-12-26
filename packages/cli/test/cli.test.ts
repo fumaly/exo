@@ -86,7 +86,7 @@ describe('createProject', () => {
       const pkg = JSON.parse(await readFile(path.join(target, 'package.json'), 'utf8'));
       expect(pkg.name).toBe('my-test-app');
       expect(pkg.scripts.dev).toBe('exo dev');
-      expect(pkg.dependencies['exo.js']).toBe('^0.1.0');
+      expect(pkg.dependencies['@fumaly/exo']).toBe('^0.1.0');
 
       const expectedFiles = [
         'package.json',

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** @jsxImportSource exo.js */
+/** @jsxImportSource @fumaly/exo */
 
 import {
   cleanup,
@@ -12,8 +12,8 @@ import {
   render,
   state,
   unmount,
-} from 'exo.js';
-import { renderToString } from 'exo.js/server';
+} from '@fumaly/exo';
+import { renderToString } from '@fumaly/exo/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 let container: HTMLElement;

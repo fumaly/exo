@@ -1,5 +1,5 @@
 /**
- * exo.js release build.
+ * @fumaly/exo release build.
  *
  * 1. Bundles the public entry points and the CLI into dist/
  *    (runtime code is bundled from the workspace sources, so the published
@@ -104,8 +104,8 @@ const NODE_BUILTIN_EXTERNALS = [
 /**
  * Bundle every public runtime entry in ONE esbuild call with code
  * splitting. Shared modules (the VNode class, reactivity, ...) end up in a
- * shared chunk imported by all subpaths, so importing "exo.js" and
- * "exo.js/server" in the same process shares a single runtime —
+ * shared chunk imported by all subpaths, so importing "@fumaly/exo" and
+ * "@fumaly/exo/server" in the same process shares a single runtime —
  * `instanceof`-style identity across subpath bundles stays intact.
  */
 async function bundleRuntime() {
@@ -217,7 +217,7 @@ function toPosix(p) {
 }
 
 async function main() {
-  console.log('[exo] Building exo.js release bundle...');
+  console.log('[exo] Building @fumaly/exo release bundle...');
   await rm(dist, { recursive: true, force: true });
   await mkdir(dist, { recursive: true });
 

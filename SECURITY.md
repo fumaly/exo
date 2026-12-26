@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-exo.js is in 0.x. Security fixes are applied to the latest released minor line only.
+@fumaly/exo is in 0.x. Security fixes are applied to the latest released minor line only.
 
 ## Reporting a vulnerability
 
@@ -23,10 +23,10 @@ The framework enforces the following by design:
 - **Event handlers** are never serialized into server HTML.
 - **Static file serving** resolves paths inside its root (traversal attempts are rejected) and rejects null bytes; responses include `X-Content-Type-Options: nosniff`.
 - **Request bodies** are limited (1 MiB default) with `413` responses beyond the limit.
-- **Server/client boundary**: Node builtins, `exo.js/server` and API route modules cannot be imported from browser-bundled code — builds fail with an error instead.
+- **Server/client boundary**: Node builtins, `@fumaly/exo/server` and API route modules cannot be imported from browser-bundled code — builds fail with an error instead.
 - **Production error responses** never include stack traces or internal messages.
 
 ## Scope notes
 
-- exo.js has no database layer, session handling or authentication — those concerns belong to your app.
+- @fumaly/exo has no database layer, session handling or authentication — those concerns belong to your app.
 - The 1 MiB default body limit is a framework default for API routes, not a general DDoS defense; put a reverse proxy in front for that.

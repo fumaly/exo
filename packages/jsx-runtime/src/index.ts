@@ -1,9 +1,9 @@
 /**
- * exo.js automatic JSX runtime.
+ * @fumaly/exo automatic JSX runtime.
  *
  * TypeScript/TSX compiled with `jsx: "react-jsx"` and
- * `jsxImportSource: "exo.js"` emits imports from `exo.js/jsx-runtime`
- * (production) or `exo.js/jsx-dev-runtime` (development).
+ * `jsxImportSource: "@fumaly/exo"` emits imports from `@fumaly/exo/jsx-runtime`
+ * (production) or `@fumaly/exo/jsx-dev-runtime` (development).
  */
 import { createJsxVNode } from '@exo-js/core';
 import { Fragment, type Props, type RenderResult, type VNode } from '@exo-js/shared';
