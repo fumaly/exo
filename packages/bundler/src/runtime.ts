@@ -15,6 +15,12 @@ export interface RuntimeLocations {
   main: string;
   /** Server entry (createServer, createRequestHandler, renderToString). */
   server: string;
+  /** Client router entry. */
+  router: string;
+  /** DOM renderer entry. */
+  client: string;
+  /** Server action client invoker entry. */
+  actions: string;
   jsxRuntime: string;
   jsxDevRuntime: string;
   /** Repository root when running from source, else null. */
@@ -44,6 +50,9 @@ function detectRuntime(): RuntimeLocations {
       return {
         main,
         server: path.join(candidate, 'src', 'server.ts'),
+        router: path.join(candidate, 'src', 'router.ts'),
+        client: path.join(candidate, 'src', 'client.ts'),
+        actions: path.join(candidate, 'src', 'actions.ts'),
         jsxRuntime: path.join(candidate, 'src', 'jsx-runtime.ts'),
         jsxDevRuntime: path.join(candidate, 'src', 'jsx-dev-runtime.ts'),
         repoRoot: candidate,
@@ -58,6 +67,9 @@ function detectRuntime(): RuntimeLocations {
       return {
         main,
         server: path.join(candidate, 'server.js'),
+        router: path.join(candidate, 'router.js'),
+        client: path.join(candidate, 'client.js'),
+        actions: path.join(candidate, 'actions.js'),
         jsxRuntime: path.join(candidate, 'jsx-runtime.js'),
         jsxDevRuntime: path.join(candidate, 'jsx-dev-runtime.js'),
         repoRoot: null,
@@ -87,6 +99,12 @@ export function exoRuntimePlugin(): esbuild.Plugin {
             return { path: runtime.main };
           case '@fumaly/exo/server':
             return { path: runtime.server };
+          case '@fumaly/exo/router':
+            return { path: runtime.router };
+          case '@fumaly/exo/client':
+            return { path: runtime.client };
+          case '@fumaly/exo/actions':
+            return { path: runtime.actions };
           case '@fumaly/exo/jsx-runtime':
             return { path: runtime.jsxRuntime };
           case '@fumaly/exo/jsx-dev-runtime':
@@ -98,19 +116,9 @@ export function exoRuntimePlugin(): esbuild.Plugin {
         }
       });
       if (repoRoot !== null) {
-        build.onResolve({ filter: /^@exo-js\// }, (args) => {
-          const rest = args.path.slice('@exo-js/'.length);
-          const slash = rest.indexOf('/');
-          const name = slash === -1 ? rest : rest.slice(0, slash);
-          const subpath = slash === -1 ? '' : rest.slice(slash + 1);
-          const target = path.join(
-            repoRoot,
-            'packages',
-            name,
-            'src',
-            subpath === '' ? 'index.ts' : `${subpath}.ts`,
-          );
-          if (!existsSync(target)) {
+        build.onResolve({ filter: /^@fumaly\/exo-/ }, (args) => {
+          const target = resolveWorkspacePackage(repoRoot, args.path);
+          if (target === null) {
             return { errors: [{ text: `[exo] Unknown workspace package: ${args.path}` }] };
           }
           return { path: target };
@@ -118,4 +126,41 @@ export function exoRuntimePlugin(): esbuild.Plugin {
       }
     },
   };
+}
+
+/** Known internal packages (longest-first matching for dashed names). */
+const INTERNAL_PACKAGES = [
+  'jsx-runtime',
+  'bundler',
+  'compiler',
+  'router',
+  'client',
+  'server',
+  'shared',
+  'core',
+  'cli',
+] as const;
+
+/**
+ * Resolve `@fumaly/exo-<pkg>[/subpath]` to a workspace source file.
+ * Returns null for unknown packages.
+ */
+export function resolveWorkspacePackage(repoRoot: string, specifier: string): string | null {
+  const rest = specifier.slice('@fumaly/exo-'.length);
+  for (const pkg of INTERNAL_PACKAGES) {
+    const subpath =
+      rest === pkg ? '' : rest.startsWith(`${pkg}/`) ? rest.slice(pkg.length + 1) : null;
+    if (subpath === null) {
+      continue;
+    }
+    const target = path.join(
+      repoRoot,
+      'packages',
+      pkg,
+      'src',
+      subpath === '' ? 'index.ts' : `${subpath}.ts`,
+    );
+    return existsSync(target) ? target : null;
+  }
+  return null;
 }

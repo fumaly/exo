@@ -15,7 +15,7 @@ import './app.css';
 - The bundler collects every CSS import reachable from each page and emits one CSS bundle per page (shared CSS is shared, not duplicated).
 - In development, CSS is served from memory and injected as a `<link>` in the page.
 - In production, CSS is written to `dist/client/chunks/`, content-hashed, and linked with immutable cache headers.
-- Plain CSS only — no Sass, no CSS modules, no CSS-in-JS in v0.1.0.
+- Plain CSS only — no Sass, no CSS modules, no CSS-in-JS in v0.2.0.
 
 ## Inline styles
 

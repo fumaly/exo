@@ -12,7 +12,15 @@ import {
   type RenderResult,
   Text,
   VNode,
-} from '@exo-js/shared';
+  type VNodeType,
+} from '@fumaly/exo-shared';
+
+/**
+ * Loosest component shape: accepts any props. Using `never` for the
+ * parameter keeps specific component signatures assignable while still
+ * rejecting non-functions at compile time.
+ */
+export type RenderFunction = (props: never) => RenderResult;
 
 export {
   isComponentVNode,
@@ -124,25 +132,25 @@ function extractKey(key: unknown): Key {
 
 /** Create a VNode using the classic `h(type, props, ...children)` signature. */
 export function createElement(
-  type: string | ((props: Props) => RenderResult) | typeof Fragment,
+  type: string | RenderFunction | typeof Fragment,
   props?: Props | null,
   ...children: unknown[]
 ): VNode {
   const key = extractKey(props?.key);
   const cleaned = splitSpecialProps(props);
   const source = children.length > 0 ? children : (props?.children as unknown);
-  return new VNode(type, cleaned, key, normalizeChildren(source));
+  return new VNode(type as VNodeType, cleaned, key, normalizeChildren(source));
 }
 
 export const h = createElement;
 
 /** Create a VNode from an automatic-JSX-runtime call. */
 export function createJsxVNode(
-  type: string | ((props: Props) => RenderResult) | typeof Fragment,
+  type: string | RenderFunction | typeof Fragment,
   props: Props | null | undefined,
   key?: string | number | null,
 ): VNode {
   const cleaned = splitSpecialProps(props);
   const resolvedKey = extractKey(key !== undefined ? key : props?.key);
-  return new VNode(type, cleaned, resolvedKey, normalizeChildren(props?.children));
+  return new VNode(type as VNodeType, cleaned, resolvedKey, normalizeChildren(props?.children));
 }

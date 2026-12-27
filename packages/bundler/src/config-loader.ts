@@ -9,11 +9,13 @@ import { pathToFileURL } from 'node:url';
 import {
   ConfigError,
   type ExoMode,
+  orderPlugins,
+  pluginError,
   type ResolvedConfig,
   resolveConfig,
   type UserConfig,
   validateUserConfig,
-} from '@exo-js/shared';
+} from '@fumaly/exo-shared';
 import * as esbuild from 'esbuild';
 
 const CONFIG_CANDIDATES = ['exo.config.ts', 'exo.config.mts', 'exo.config.js', 'exo.config.mjs'];
@@ -51,6 +53,22 @@ export async function loadProjectConfig(
     user = await importUserConfig(configPath);
   }
 
+  // Plugins may adjust the configuration before validation; config() hooks
+  // receive the raw user configuration and return a replacement or mutate it.
+  for (const plugin of orderPlugins(Array.isArray(user.plugins) ? user.plugins : [])) {
+    if (typeof plugin.config !== 'function') {
+      continue;
+    }
+    try {
+      const next = await plugin.config(user);
+      if (next !== undefined) {
+        user = next;
+      }
+    } catch (error) {
+      throw pluginError(plugin, 'config', error);
+    }
+  }
+
   const label = configPath ?? 'defaults';
   const validated = validateUserConfig(user, label);
   const config = resolveConfig(validated, {
@@ -62,6 +80,16 @@ export async function loadProjectConfig(
     },
     overrides,
   });
+  for (const plugin of orderPlugins(config.plugins)) {
+    if (typeof plugin.configResolved !== 'function') {
+      continue;
+    }
+    try {
+      await plugin.configResolved(config);
+    } catch (error) {
+      throw pluginError(plugin, 'configResolved', error);
+    }
+  }
   return { file: configPath, config };
 }
 

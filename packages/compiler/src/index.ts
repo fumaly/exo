@@ -1,5 +1,24 @@
+export { actionId } from './actions';
+export {
+  analyzeModule,
+  findExportedDeclarations,
+  findExportLists,
+  generateActionStub,
+  type ModuleAnalysis,
+  maskSource,
+  removeUnusedImports,
+  stripExports,
+  stripServerOnlyExports,
+} from './analysis';
 export { formatBuildError, formatEsbuildMessages, type LocatedError } from './errors';
-export { serverOnlyGuardPlugin, virtualEntryPlugin } from './plugins';
+export {
+  type ActionStub,
+  type ActionStubMap,
+  serverActionStubPlugin,
+  serverOnlyGuardPlugin,
+  stripServerExportsPlugin,
+  virtualEntryPlugin,
+} from './plugins';
 export {
   baseTransformOptions,
   type EsbuildLoader,

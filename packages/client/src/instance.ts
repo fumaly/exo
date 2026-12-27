@@ -6,16 +6,27 @@
  * against the previous one. Keyed children are matched by key, unkeyed
  * children positionally.
  *
+ * Context providers extend the render environment; error boundaries catch
+ * render/patch failures in their subtree; async components render a sentinel
+ * until their promise resolves.
+ *
  * Hydration mismatch policy: when the server HTML does not match the client
  * VNode at a position, that node is replaced by a client-rendered subtree
  * and a development warning is emitted.
  */
 import {
   createRenderEffect,
+  currentEnvironmentValue,
+  describeError,
   getComponentName,
+  isContextProvider,
+  isErrorBoundary,
   normalizeChildren,
+  provideContext,
+  renderBoundaryFallback,
   runEffectNow,
-} from '@exo-js/core';
+  withEnvironment,
+} from '@fumaly/exo-core';
 import {
   type ComponentFunction,
   devWarn,
@@ -26,7 +37,7 @@ import {
   shallowEqual,
   Text,
   VNode,
-} from '@exo-js/shared';
+} from '@fumaly/exo-shared';
 import { applyElementProps, attachListenersOnly, createDomElement, isSvgTag } from './dom';
 import type {
   ComponentInstance,
@@ -36,9 +47,16 @@ import type {
   TextInstance,
 } from './types';
 
+export const ASYNC_START_MARKER = 'exo-async';
+export const ASYNC_END_MARKER = 'exo-async-end';
+
 /** Cursor over existing DOM nodes used during hydration. */
 export interface HydrationCursor {
   node: ChildNode | null;
+}
+
+function isPromiseLike(value: unknown): value is Promise<unknown> {
+  return typeof (value as { then?: unknown })?.then === 'function';
 }
 
 // ---------------------------------------------------------------------------
@@ -120,16 +138,8 @@ function instantiateChildren(
   cursor: HydrationCursor | null,
 ): Instance[] {
   const children: Instance[] = [];
-  if (cursor !== null) {
-    for (const child of vnodes) {
-      children.push(instantiate(child, parentDom, svg, cursor));
-    }
-  } else {
-    for (const child of vnodes) {
-      const childInst = instantiate(child, parentDom, svg, null);
-      insertTree(childInst, parentDom, null);
-      children.push(childInst);
-    }
+  for (const child of vnodes) {
+    children.push(instantiate(child, parentDom, svg, cursor));
   }
   return children;
 }
@@ -166,13 +176,11 @@ function instantiateElement(
       };
       // Attributes are already in the SSR HTML; attach only listeners.
       attachListenersOnly(existing, vnode.props, listeners);
-      // Children hydrate against the element's own children, not the parent
-      // cursor.
+      restoreFormValues(existing, vnode.props);
       const childCursor: HydrationCursor = { node: existing.firstChild };
       inst.children = instantiateChildren(vnode.children, existing, isSvg, childCursor);
       return inst;
     }
-    // Mismatch: replace the server node with a client-rendered subtree.
     if (node !== null) {
       devWarn(
         `Hydration mismatch: expected <${tag}> but server HTML contains ${
@@ -197,6 +205,32 @@ function instantiateElement(
   const inst = buildElement(vnode, tag, isSvg);
   parentDom.appendChild(inst.dom);
   return inst;
+}
+
+/**
+ * Browsers reset form state while parsing HTML; restore the server-rendered
+ * value/checked props so hydration keeps user-visible state identical.
+ */
+function restoreFormValues(el: Element, props: Props): void {
+  if (el.tagName === 'INPUT') {
+    const input = el as HTMLInputElement;
+    if (typeof props.value === 'string' || typeof props.value === 'number') {
+      const value = String(props.value);
+      if (input.value !== value) {
+        input.value = value;
+      }
+    }
+    if (props.checked === true && !input.checked) {
+      input.checked = true;
+    }
+  } else if (el.tagName === 'TEXTAREA') {
+    const textarea = el as HTMLTextAreaElement;
+    if (typeof props.value === 'string' && textarea.value !== props.value) {
+      textarea.value = props.value;
+    }
+  } else if (el.tagName === 'SELECT' && typeof props.value === 'string') {
+    (el as HTMLSelectElement).value = props.value;
+  }
 }
 
 function buildElement(vnode: VNode, tag: string, isSvg: boolean): ElementInstance {
@@ -229,6 +263,10 @@ function instantiateComponent(
   cursor: HydrationCursor | null,
 ): ComponentInstance {
   const fn = vnode.type as ComponentFunction;
+  const parentEnv = currentEnvironmentValue();
+  const env = isContextProvider(fn)
+    ? provideContext(parentEnv, fn.__exoContextProvider, vnode.props.value)
+    : parentEnv;
   const inst: ComponentInstance = {
     kind: 'component',
     key: vnode.key,
@@ -240,45 +278,256 @@ function instantiateComponent(
     renderEffect: null,
     parentDom,
     svg,
+    env,
+    boundary: isErrorBoundary(fn),
+    caught: null,
+    async: null,
     children: [],
   };
 
-  // Only the first render may consume the hydration cursor.
   let firstRender = true;
 
   const render = (): void => {
     if (inst.disposed) {
       return;
     }
-    const props: Props = { ...inst.props, children: inst.pendingChildren };
-    let result: unknown;
     try {
-      result = fn(props);
+      withEnvironment(env, () => renderComponent(inst, cursor, firstRender));
+      firstRender = false;
     } catch (error) {
-      throw new Error(
-        `[exo] Component <${getComponentName(fn)}> threw while rendering on the client: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-        { cause: error },
-      );
-    }
-    const output = resultToVNode(result);
-    if (inst.child === null) {
-      if (cursor !== null && firstRender) {
-        inst.child = instantiate(output, parentDom, svg, cursor);
-      } else {
-        inst.child = instantiate(output, parentDom, svg, null);
-        insertTree(inst.child, parentDom, null);
+      if (!inst.boundary) {
+        throw error instanceof Error
+          ? error
+          : new Error(`[exo] Component <${getComponentName(fn)}> failed: ${String(error)}`);
       }
-    } else {
-      inst.child = patch(inst.child, output, parentDom, null);
+      applyBoundaryFailure(inst, cursor, error);
     }
-    firstRender = false;
   };
 
-  inst.renderEffect = createRenderEffect(render, getComponentName(fn));
+  inst.renderEffect = createRenderEffect(render, getComponentName(fn), { adopt: false });
   inst.renderEffect.run();
   return inst;
+}
+
+function renderComponent(
+  inst: ComponentInstance,
+  cursor: HydrationCursor | null,
+  firstRender: boolean,
+): void {
+  const fn = inst.fn;
+  const props: Props = { ...inst.props, children: inst.pendingChildren };
+
+  if (inst.boundary) {
+    inst.caught = null;
+    applyOutput(inst, resultToVNode(props.children), cursor, firstRender);
+    return;
+  }
+
+  if (isContextProvider(fn)) {
+    applyOutput(inst, resultToVNode(props.children), cursor, firstRender);
+    return;
+  }
+
+  let result: unknown;
+  try {
+    result = fn(props);
+  } catch (error) {
+    throw new Error(
+      `[exo] Component <${getComponentName(fn)}> threw while rendering on the client: ${describeError(error)}`,
+      { cause: error },
+    );
+  }
+
+  if (isPromiseLike(result)) {
+    beginAsyncRender(inst, result as Promise<unknown>, cursor, firstRender);
+    return;
+  }
+  applyOutput(inst, resultToVNode(result), cursor, firstRender);
+}
+
+function applyOutput(
+  inst: ComponentInstance,
+  output: VNode,
+  cursor: HydrationCursor | null,
+  firstRender: boolean,
+): void {
+  if (inst.child === null) {
+    if (cursor !== null && firstRender) {
+      inst.child = instantiate(output, inst.parentDom, inst.svg, cursor);
+      return;
+    }
+    const created = instantiate(output, inst.parentDom, inst.svg, null);
+    insertTree(created, inst.parentDom, anchorFor(inst));
+    inst.child = created;
+    return;
+  }
+  inst.child = patch(inst.child, output, inst.parentDom, anchorFor(inst));
+}
+
+/** Where a freshly created/patched subtree should be anchored. */
+function anchorFor(inst: ComponentInstance): ChildNode | null {
+  return inst.async?.sentinel ?? null;
+}
+
+function beginAsyncRender(
+  inst: ComponentInstance,
+  promise: Promise<unknown>,
+  cursor: HydrationCursor | null,
+  firstRender: boolean,
+): void {
+  if (inst.async === null) {
+    inst.async = { token: 0, sentinel: null, hydrateRange: null };
+  }
+  const state = inst.async;
+  state.token += 1;
+  const token = state.token;
+
+  if (firstRender && cursor !== null) {
+    const range = findAsyncRange(cursor.node);
+    if (range !== null) {
+      state.hydrateRange = range;
+      cursor.node = range.end.nextSibling;
+    }
+  }
+  if (state.hydrateRange === null && state.sentinel === null) {
+    const sentinel = document.createComment('exo:async');
+    if (cursor !== null && cursor.node !== null) {
+      inst.parentDom.insertBefore(sentinel, cursor.node);
+    } else {
+      inst.parentDom.appendChild(sentinel);
+    }
+    state.sentinel = sentinel;
+  }
+
+  promise.then(
+    (resolved) => {
+      if (inst.disposed || state.token !== token) {
+        return;
+      }
+      try {
+        const output = resultToVNode(resolved);
+        const range = state.hydrateRange;
+        if (range !== null) {
+          state.hydrateRange = null;
+          const anchor = range.end.nextSibling;
+          const created = instantiate(output, inst.parentDom, inst.svg, null);
+          insertTree(created, inst.parentDom, anchor);
+          removeRange(range.start, range.end);
+          inst.child = created;
+          return;
+        }
+        withEnvironment(inst.env, () => {
+          if (inst.child === null) {
+            const created = instantiate(output, inst.parentDom, inst.svg, null);
+            insertTree(created, inst.parentDom, state.sentinel);
+            inst.child = created;
+          } else {
+            inst.child = patch(inst.child, output, inst.parentDom, state.sentinel);
+          }
+        });
+      } catch (error) {
+        handleAsyncError(inst, error);
+      }
+    },
+    (error: unknown) => {
+      if (inst.disposed || state.token !== token) {
+        return;
+      }
+      handleAsyncError(inst, error);
+    },
+  );
+}
+
+function handleAsyncError(inst: ComponentInstance, error: unknown): void {
+  if (inst.boundary) {
+    applyBoundaryFailure(inst, null, error);
+    return;
+  }
+  console.error(`[exo] Async component <${getComponentName(inst.fn)}> failed:`, error);
+}
+
+function removeRange(start: ChildNode, end: ChildNode): void {
+  let node: ChildNode | null = start;
+  while (node !== null) {
+    const next: ChildNode | null = node.nextSibling;
+    node.remove();
+    if (node === end) {
+      break;
+    }
+    node = next;
+  }
+}
+
+/** Find the server-rendered `<!--exo-async-->…<!--exo-async-end-->` range. */
+function findAsyncRange(node: ChildNode | null): { start: Comment; end: Comment } | null {
+  if (node === null || node.nodeType !== Node.COMMENT_NODE) {
+    return null;
+  }
+  if ((node as Comment).data !== ASYNC_START_MARKER) {
+    return null;
+  }
+  const start = node as Comment;
+  let depth = 1;
+  let scan = node.nextSibling;
+  while (scan !== null) {
+    if (scan.nodeType === Node.COMMENT_NODE) {
+      const data = (scan as Comment).data;
+      if (data === ASYNC_START_MARKER) {
+        depth += 1;
+      } else if (data === ASYNC_END_MARKER) {
+        depth -= 1;
+        if (depth === 0) {
+          return { start, end: scan as Comment };
+        }
+      }
+    }
+    scan = scan.nextSibling;
+  }
+  return null;
+}
+
+function applyBoundaryFailure(
+  inst: ComponentInstance,
+  cursor: HydrationCursor | null,
+  error: unknown,
+): void {
+  inst.caught = error;
+  notifyBoundary(inst, error);
+  const reset = (): void => {
+    if (inst.disposed) {
+      return;
+    }
+    inst.caught = null;
+    if (inst.renderEffect !== null) {
+      runEffectNow(inst.renderEffect);
+    }
+  };
+  const fallback = renderBoundaryFallback(
+    { ...inst.props, fallback: inst.props.fallback as never } as never,
+    error,
+    reset,
+  );
+  const output = resultToVNode(fallback);
+  withEnvironment(inst.env, () => {
+    if (inst.child === null) {
+      const created = instantiate(output, inst.parentDom, inst.svg, cursor);
+      insertTree(created, inst.parentDom, anchorFor(inst));
+      inst.child = created;
+      return;
+    }
+    inst.child = patch(inst.child, output, inst.parentDom, anchorFor(inst));
+  });
+}
+
+function notifyBoundary(inst: ComponentInstance, error: unknown): void {
+  const onError = inst.props.onError;
+  if (typeof onError === 'function') {
+    try {
+      (onError as (error: unknown) => void)(error);
+    } catch (hookError) {
+      console.error('[exo] ErrorBoundary onError handler failed:', hookError);
+    }
+  }
 }
 
 /** True when a value looks like a VNode (structural, cross-bundle safe). */
@@ -293,10 +542,7 @@ function isVNodeLike(value: unknown): value is VNode {
   );
 }
 
-/**
- * Normalize a component return value into a single VNode
- * (arrays become fragments).
- */
+/** Normalize a component return value into a single VNode. */
 export function resultToVNode(result: unknown): VNode {
   if (isVNodeLike(result)) {
     return result;
@@ -339,6 +585,10 @@ export function firstDom(inst: Instance | null): ChildNode | null {
 export function insertTree(inst: Instance, parentDom: Node, anchor: ChildNode | null): void {
   if (inst.kind === 'element' || inst.kind === 'text') {
     parentDom.insertBefore(inst.dom, anchor);
+    return;
+  }
+  if (inst.kind === 'component' && inst.async?.sentinel != null && inst.child === null) {
+    parentDom.insertBefore(inst.async.sentinel, anchor);
     return;
   }
   for (const child of inst.children) {
@@ -384,6 +634,7 @@ export function unmountInstance(inst: Instance): void {
       if (inst.child !== null) {
         unmountInstance(inst.child);
       }
+      inst.async?.sentinel?.remove();
       return;
     }
   }
@@ -409,9 +660,6 @@ export function sameType(inst: Instance, vnode: VNode): boolean {
 /**
  * Patch an instance against a new VNode. Returns the instance to keep,
  * which may be a replacement when the types differ.
- *
- * `nextDom` is the DOM node the patched subtree must stay before
- * (null = end); it makes positional replacement exact.
  */
 export function patch(
   inst: Instance,
@@ -421,6 +669,19 @@ export function patch(
 ): Instance {
   if (inst.disposed) {
     return insertNew(vnode, parentDom, nextDom);
+  }
+  // A provider's value is baked into the render environment of its subtree,
+  // so a changed value requires a fresh subtree (patched instances keep the
+  // environment they were created with).
+  if (
+    inst.kind === 'component' &&
+    isContextProvider(inst.fn) &&
+    isContextProvider(vnode.type) &&
+    !Object.is(inst.props.value, vnode.props.value)
+  ) {
+    const anchor = firstDom(inst) ?? nextDom;
+    unmountInstance(inst);
+    return insertNew(vnode, parentDom, anchor);
   }
   if (!sameType(inst, vnode)) {
     const anchor = firstDom(inst) ?? nextDom;
@@ -452,8 +713,19 @@ export function patch(
       const childrenChanged = !childrenEqual(inst.pendingChildren, vnode.children);
       inst.props = vnode.props;
       inst.pendingChildren = vnode.children;
-      if ((propsChanged || childrenChanged) && inst.renderEffect !== null) {
-        runEffectNow(inst.renderEffect);
+      inst.boundary = isErrorBoundary(vnode.type as ComponentFunction);
+      // Providers and error boundaries only forward `children`. A deep child
+      // change is invisible to the shallow comparison above, so they always
+      // re-render; their output is diffed like any other component.
+      const forwardsChildren = isContextProvider(vnode.type as ComponentFunction) || inst.boundary;
+      if (propsChanged || childrenChanged || forwardsChildren) {
+        if (inst.caught !== null) {
+          // Retry a failed boundary when its props change.
+          inst.caught = null;
+        }
+        if (inst.renderEffect !== null) {
+          runEffectNow(inst.renderEffect);
+        }
       }
       return inst;
     }
@@ -495,7 +767,6 @@ function patchChildrenOf(parent: ElementInstance | FragmentInstance, newChildren
   const svg = parent.svg;
   const oldChildren = parent.children;
 
-  // Phase 1: match old instances to new vnodes (keyed first, then positional).
   const keyed = new Map<string | number, Instance>();
   for (const old of oldChildren) {
     if (old.key !== null) {
@@ -530,7 +801,6 @@ function patchChildrenOf(parent: ElementInstance | FragmentInstance, newChildren
     }
   }
 
-  // Unmount leftovers.
   for (const leftover of keyed.values()) {
     unmountInstance(leftover);
   }
@@ -538,8 +808,6 @@ function patchChildrenOf(parent: ElementInstance | FragmentInstance, newChildren
     unmountInstance(unkeyed[uIdx]!);
   }
 
-  // Phase 2: patch matched instances, create and append new ones.
-  // Positions are normalized afterwards by the reorder pass.
   const result: Instance[] = new Array(newChildren.length);
   for (let i = 0; i < newChildren.length; i++) {
     const vnode = newChildren[i]!;
@@ -553,10 +821,9 @@ function patchChildrenOf(parent: ElementInstance | FragmentInstance, newChildren
     }
   }
 
-  // Phase 3: reorder — walk the new order backwards and move every
-  // instance's top-level DOM nodes before the running anchor. Matched
-  // instances that were claimed out of order (keyed moves) get relocated
-  // here; node identity is preserved.
+  // Reorder: walk the new order backwards and move every instance's
+  // top-level DOM nodes before the running anchor. Node identity is
+  // preserved for keyed moves.
   let anchor: ChildNode | null = null;
   for (let i = result.length - 1; i >= 0; i--) {
     const inst = result[i];
@@ -581,6 +848,9 @@ function domNodesOf(inst: Instance): ChildNode[] {
   const out: ChildNode[] = [];
   for (const child of inst.children) {
     out.push(...domNodesOf(child));
+  }
+  if (inst.kind === 'component' && inst.async?.sentinel != null) {
+    out.push(inst.async.sentinel);
   }
   return out;
 }

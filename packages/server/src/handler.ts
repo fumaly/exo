@@ -1,16 +1,60 @@
 /**
  * The exo request pipeline shared by the development server and the
- * production server bundle: static assets, API routes, page rendering,
- * 404/405 handling and safe error responses.
+ * production server bundle.
+ *
+ * Order:
+ * 1. static assets
+ * 2. middleware chain
+ * 3. `/_exo/data` (client navigation data)
+ * 4. `/_exo/actions/<id>` (server actions)
+ * 5. file routes (API routes and pages)
+ * 6. not-found and error handling
+ *
+ * All responses pass through the cookie jar so `Set-Cookie` headers written by
+ * loaders, actions, API routes and middleware reach the browser.
  */
-import { createElement } from '@exo-js/core';
-import { matchRoute, type PageRouteRecord, type RouteRecord } from '@exo-js/router';
-import type { ComponentFunction } from '@exo-js/shared';
-import { type ExoMode, normalizeUrlPath } from '@exo-js/shared';
+import { randomBytes } from 'node:crypto';
+import { type ComponentFunction, createElement, type VNode } from '@fumaly/exo-core';
+import {
+  type ApiRouteRecord,
+  buildRouteErrorTree,
+  buildRouteTree,
+  isRedirect,
+  loadRouteModules,
+  matchRoute,
+  type PageMetadata,
+  type PageRouteRecord,
+  type RouteData,
+  type RouteParams,
+  type RouteRecord,
+  runRouteLoaders,
+} from '@fumaly/exo-router/node';
+import {
+  ACTION_ENDPOINT,
+  ACTION_HEADER,
+  CSRF_COOKIE,
+  DATA_ENDPOINT,
+  DATA_HEADER,
+  decodePayload,
+  type ExoMode,
+  encodePayload,
+  normalizeUrlPath,
+  PayloadError,
+} from '@fumaly/exo-shared';
+import { type ActionRegistry, invokeActionById } from './actions';
 import { type ApiContext, type ApiModule, invokeApiModule } from './api';
-import { renderDocument } from './document';
-import { apiErrorJson, errorPageHtml, RequestBodyTooLargeError } from './errors';
-import { renderToString } from './render';
+import { createRequestContext, type ExoRequestContext, runWithRequestContext } from './context';
+import { type DocumentState, renderDocument } from './document';
+import { apiErrorJson, errorPageHtml, HttpError, RequestBodyTooLargeError } from './errors';
+import { composeMiddleware, type Middleware, type MiddlewareContext } from './middleware';
+import { renderPageToString } from './render';
+import {
+  ensureCsrfToken,
+  json,
+  publicErrorMessage,
+  readSubmittedCsrf,
+  validateCsrf,
+} from './security';
 import { PathTraversalError, resolveStaticFile, staticFileResponse } from './static';
 
 export interface PageAssets {
@@ -29,200 +73,699 @@ export interface HandlerOptions {
   appDescription: string;
   /** Directory of built client output. Null in dev (the dev server serves it). */
   staticDir: string | null;
-  /** Optional custom 404 page route. */
+  /** Not-found route (legacy `404.tsx`). */
   notFoundRoute: PageRouteRecord | null;
+  /** Root `not-found.tsx` boundary component for unmatched URLs. */
+  notFoundComponent?: { file: string; load: () => Promise<Record<string, unknown>> } | null;
+  /** Ordered middleware chain. */
+  middleware?: Middleware[];
+  /** Server action registry keyed by generated action id. */
+  actions?: ActionRegistry;
+  /** Authorization/validation hooks for server actions. */
+  actionOptions?: {
+    authorize?: (id: string, request: Request) => boolean | Promise<boolean>;
+    validate?: (id: string, args: unknown[]) => void | Promise<void>;
+  };
+  /** Request body limit for JSON/action/API requests. */
   maxBodyBytes?: number;
   /** Development-only script injected into every page (HMR client). */
   devScriptUrl?: string | null;
   onError?: (error: unknown, request: Request) => void;
+  /** Allow state-changing requests without Origin/Referer (non-browser clients). */
+  allowNoOrigin?: boolean;
+  /** Emit a nonce-based Content-Security-Policy header. Default false. */
+  csp?: boolean;
+  lang?: string;
 }
 
 export type RequestHandler = (request: Request) => Promise<Response>;
 
-const PAGE_ALLOW = 'GET, HEAD, OPTIONS';
+const PAGE_ALLOW = 'GET, HEAD, POST, OPTIONS';
+const DEFAULT_MAX_BODY_BYTES = 1024 * 1024;
 
 export function createRequestHandler(options: HandlerOptions): RequestHandler {
+  const pageRoutes = options.routes.filter(
+    (route): route is PageRouteRecord => route.kind === 'page',
+  );
+  const apiRoutes = options.routes.filter((route): route is ApiRouteRecord => route.kind === 'api');
+  const middlewares = options.middleware ?? [];
+  const _maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
+
   return async (request: Request): Promise<Response> => {
+    const url = new URL(request.url);
+    const context = createRequestContext(request);
     try {
-      return await handleRequest(request, options);
+      const pipeline = composeMiddleware(middlewares, (middlewareContext) =>
+        handleCore(middlewareContext, context),
+      );
+      const middlewareContext: MiddlewareContext = {
+        request,
+        url,
+        cookies: context.cookies,
+        locals: context.locals,
+      };
+      const response = await runWithRequestContext(context, () => pipeline(middlewareContext));
+      return withCookies(response, context.cookies);
     } catch (error) {
-      return errorResponse(error, request, options);
+      const response = await errorResponse(error, request, url, context, options);
+      return withCookies(response, context.cookies);
     }
   };
-}
 
-async function handleRequest(request: Request, options: HandlerOptions): Promise<Response> {
-  const url = new URL(request.url);
-  const pathname = normalizeUrlPath(url.pathname);
-  const method = request.method.toUpperCase();
-  const isGetLike = method === 'GET' || method === 'HEAD';
+  // -------------------------------------------------------------------------
+  // Core pipeline
+  // -------------------------------------------------------------------------
 
-  // 1. Static assets (production: dist/client on disk).
-  if (options.staticDir !== null && isGetLike) {
-    const file = await resolveStaticFile(options.staticDir, pathname);
-    if (file !== null) {
-      return staticFileResponse(file, pathname, method === 'HEAD');
+  async function handleCore(
+    context: MiddlewareContext,
+    requestContext: ExoRequestContext,
+  ): Promise<Response> {
+    const request = context.request;
+    const url = context.url;
+    const pathname = normalizeUrlPath(url.pathname);
+    const method = request.method.toUpperCase();
+    const isGetLike = method === 'GET' || method === 'HEAD';
+
+    // 1. Static assets (production: dist/client on disk).
+    if (options.staticDir !== null && isGetLike) {
+      const file = await resolveStaticFile(options.staticDir, pathname);
+      if (file !== null) {
+        return staticFileResponse(file, pathname, method === 'HEAD');
+      }
+    }
+
+    // 2. Client navigation data.
+    if (pathname === DATA_ENDPOINT) {
+      if (method !== 'GET') {
+        return json(
+          { error: 'Data requests require GET.' },
+          { status: 405, headers: { Allow: 'GET' } },
+        );
+      }
+      requestContext.isDataRequest = true;
+      const response = await handleDataRequest(request, url, requestContext, pageRoutes);
+      return response;
+    }
+
+    // 3. Server actions.
+    if (pathname.startsWith(`${ACTION_ENDPOINT}/`)) {
+      const id = decodeURIComponent(pathname.slice(ACTION_ENDPOINT.length + 1));
+      return invokeActionById(id, {
+        registry: options.actions ?? {},
+        request,
+        cookies: requestContext.cookies,
+        mode: options.mode,
+        authorize: options.actionOptions?.authorize,
+        validate: options.actionOptions?.validate,
+        onError: (error, _actionId) => options.onError?.(error, request),
+      });
+    }
+
+    // 4. Routes.
+    const match = matchRoute<RouteRecord>([...pageRoutes, ...apiRoutes], pathname);
+    if (match === null) {
+      return notFoundResponse(request, url, requestContext);
+    }
+    requestContext.params = match.params;
+
+    if (match.record.kind === 'api') {
+      const module = (await match.record.load()) as ApiModule;
+      const apiContext: ApiContext = {
+        request,
+        params: match.params,
+        query: url.searchParams,
+        url,
+        context: requestContext,
+      };
+      return invokeApiModule(match.record.file, module, method, apiContext);
+    }
+
+    const record = match.record;
+    if (method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: { Allow: PAGE_ALLOW } });
+    }
+    if (isGetLike) {
+      return renderPageResponse(record, match.params, url, requestContext, request, {
+        status: 200,
+      });
+    }
+    if (method === 'POST') {
+      return handlePageAction(record, match.params, url, requestContext, request);
+    }
+    return pageMethodNotAllowed(method);
+  }
+
+  // -------------------------------------------------------------------------
+  // Data endpoint
+  // -------------------------------------------------------------------------
+
+  async function handleDataRequest(
+    request: Request,
+    url: URL,
+    _context: ExoRequestContext,
+    pageRoutes: PageRouteRecord[],
+  ): Promise<Response> {
+    if (request.headers.get(DATA_HEADER) === null) {
+      return json({ error: 'Data requests must include the x-exo-data header.' }, { status: 400 });
+    }
+    const targetRaw = url.searchParams.get('path') ?? '/';
+    let target: URL;
+    try {
+      target = new URL(targetRaw, url.origin);
+    } catch {
+      return json({ error: 'Invalid data path.' }, { status: 400 });
+    }
+    if (target.origin !== url.origin) {
+      return json({ error: 'Data paths must be same-origin.' }, { status: 400 });
+    }
+    const pathname = normalizeUrlPath(target.pathname);
+    const match = matchRoute(pageRoutes, pathname);
+    if (match === null) {
+      const payload = {
+        path: pathname,
+        params: {},
+        query: Object.fromEntries(target.searchParams),
+        status: 404,
+        data: { page: undefined, layouts: [] },
+        actionData: null,
+        metadata: null,
+      };
+      return json(encodePayload(payload), { status: 200 });
+    }
+    const record = match.record;
+    try {
+      const modules = await loadRouteModules(record);
+      const data = await runRouteLoaders(record, modules, {
+        params: match.params,
+        query: target.searchParams,
+        request,
+        url: target,
+      });
+      const metadata = (modules.pageModule.metadata as PageMetadata | undefined) ?? null;
+      const payload = {
+        path: pathname,
+        params: match.params,
+        query: Object.fromEntries(target.searchParams),
+        status: 200,
+        data,
+        actionData: null,
+        metadata,
+      };
+      return json(encodePayload(payload), { status: 200 });
+    } catch (error) {
+      if (isRedirect(error)) {
+        return json(encodePayload({ redirect: error.location, status: error.status }), {
+          status: 200,
+        });
+      }
+      if (error instanceof HttpError) {
+        return json(encodePayload({ error: error.message, status: error.status }), {
+          status: error.status,
+        });
+      }
+      throw error;
     }
   }
 
-  // 2. Route matching.
-  const match = matchRoute(options.routes, pathname);
-  if (match === null) {
-    return notFoundResponse(request, options, url);
+  // -------------------------------------------------------------------------
+  // Pages
+  // -------------------------------------------------------------------------
+
+  async function renderPageResponse(
+    record: PageRouteRecord,
+    params: RouteParams,
+    url: URL,
+    context: ExoRequestContext,
+    request: Request,
+    pageOptions: { status: number; actionData?: unknown; pageOverride?: ComponentFunction },
+  ): Promise<Response> {
+    const modules = await loadRouteModules(record);
+    let data: RouteData = { page: undefined, layouts: [] };
+    try {
+      data = await runRouteLoaders(record, modules, {
+        params,
+        query: url.searchParams,
+        request,
+        url,
+      });
+    } catch (error) {
+      if (isRedirect(error)) {
+        return redirectResponse(error.location, error.status, false);
+      }
+      if (error instanceof HttpError) {
+        return httpErrorResponse(error, request, url, options);
+      }
+      const errorTree = buildRouteErrorTree(
+        options.app,
+        modules,
+        record.path,
+        params,
+        url.search,
+        url.href,
+        error,
+        500,
+      );
+      if (errorTree !== null) {
+        return renderHtmlResponse(errorTree, record, url, context, request, {
+          status: 500,
+          data,
+          actionData: undefined,
+          metadata: (modules.pageModule.metadata as PageMetadata | undefined) ?? null,
+        });
+      }
+      throw error;
+    }
+
+    const tree = buildRouteTree({
+      app: options.app,
+      modules,
+      path: record.path,
+      params,
+      query: url.search,
+      url: url.href,
+      data,
+      actionData: pageOptions.actionData,
+      status: pageOptions.status,
+      pageOverride: pageOptions.pageOverride,
+    });
+    return renderHtmlResponse(tree, record, url, context, request, {
+      status: pageOptions.status,
+      data,
+      actionData: pageOptions.actionData,
+      metadata: (modules.pageModule.metadata as PageMetadata | undefined) ?? null,
+    });
   }
 
-  if (match.record.kind === 'api') {
-    const module = (await match.record.load()) as ApiModule;
-    const ctx: ApiContext = {
-      request,
-      params: match.params,
-      query: url.searchParams,
-      url,
+  async function renderHtmlResponse(
+    tree: VNode,
+    record: PageRouteRecord,
+    url: URL,
+    context: ExoRequestContext,
+    _request: Request,
+    pageOptions: {
+      status: number;
+      data: RouteData;
+      actionData: unknown;
+      metadata: PageMetadata | null;
+    },
+  ): Promise<Response> {
+    const metadata = pageOptions.metadata;
+    const rendered = await renderPageToString(tree, {
+      head: {
+        title: metadata?.title ?? options.appName,
+        description: metadata?.description ?? options.appDescription,
+      },
+    });
+    const _csrfToken = ensureCsrfToken(context.cookies, url.protocol === 'https:');
+    const assets = options.assets.pages[record.path] ?? { js: null, css: [] };
+    const state: DocumentState = {
+      path: normalizeUrlPath(url.pathname),
+      params: context.params,
+      query: Object.fromEntries(url.searchParams),
+      status: pageOptions.status,
+      data: encodePayload(pageOptions.data) as unknown as RouteData,
+      actionData: encodePayload(pageOptions.actionData) as unknown,
+      metadata,
     };
-    return invokeApiModule(match.record.file, module, method, ctx);
+    const nonce = options.csp === true ? randomBytes(16).toString('base64url') : null;
+    const html = renderDocument({
+      title: options.appName,
+      description: options.appDescription,
+      css: assets.css,
+      body: rendered.html,
+      script: assets.js,
+      devScript: options.devScriptUrl ?? null,
+      head: rendered.head,
+      state,
+      nonce,
+      lang: options.lang,
+    });
+    const headers: Record<string, string> = {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'strict-origin-when-cross-origin',
+      'x-frame-options': 'SAMEORIGIN',
+    };
+    if (nonce !== null) {
+      headers['content-security-policy'] = [
+        "default-src 'self'",
+        `script-src 'self' 'nonce-${nonce}'`,
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data:",
+        "font-src 'self' data:",
+        `connect-src 'self'${options.mode === 'development' ? ' ws: wss:' : ''}`,
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ].join('; ');
+    }
+    return new Response(html, { status: pageOptions.status, headers });
   }
 
-  const pageRecord = match.record;
+  // -------------------------------------------------------------------------
+  // Page actions
+  // -------------------------------------------------------------------------
 
-  if (method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: { Allow: PAGE_ALLOW } });
+  async function handlePageAction(
+    record: PageRouteRecord,
+    params: RouteParams,
+    url: URL,
+    context: ExoRequestContext,
+    request: Request,
+  ): Promise<Response> {
+    const wantsJson = request.headers.get(ACTION_HEADER) === '1';
+    const modules = await loadRouteModules(record);
+    const action = modules.pageModule.action;
+    if (typeof action !== 'function') {
+      if (wantsJson) {
+        return json({ error: 'This route does not define an action.' }, { status: 405 });
+      }
+      return pageMethodNotAllowed(request.method);
+    }
+
+    let formData: FormData;
+    try {
+      formData = await request.formData();
+    } catch {
+      return wantsJson
+        ? json({ error: 'Request body must be form data.' }, { status: 400 })
+        : new Response(null, { status: 400 });
+    }
+
+    const cookieToken = context.cookies.get(CSRF_COOKIE);
+    const csrfFailure = validateCsrf(request, {
+      allowNoOrigin: options.allowNoOrigin === true,
+      ...(wantsJson ? { token: cookieToken, submitted: readSubmittedCsrf(request, formData) } : {}),
+    });
+    if (csrfFailure !== null) {
+      return wantsJson
+        ? json({ error: csrfFailure, code: 'CSRF_FAILED' }, { status: 403 })
+        : new Response(csrfFailure, { status: 403, headers: { 'content-type': 'text/plain' } });
+    }
+
+    let result: unknown;
+    try {
+      result = await action({
+        params,
+        query: url.searchParams,
+        request,
+        url,
+        formData,
+      });
+    } catch (error) {
+      if (isRedirect(error)) {
+        return redirectResponse(error.location, error.status, wantsJson);
+      }
+      if (error instanceof HttpError) {
+        return httpErrorResponse(error, request, url, options);
+      }
+      if (error instanceof PayloadError) {
+        return wantsJson
+          ? json({ error: error.message, code: 'INVALID_PAYLOAD' }, { status: 400 })
+          : new Response(null, { status: 400 });
+      }
+      throw error;
+    }
+
+    if (result instanceof Response) {
+      return result;
+    }
+
+    if (wantsJson) {
+      try {
+        const data = await runRouteLoaders(record, modules, {
+          params,
+          query: url.searchParams,
+          request,
+          url,
+        });
+        const metadata = (modules.pageModule.metadata as PageMetadata | undefined) ?? null;
+        const payload = {
+          path: normalizeUrlPath(url.pathname),
+          params,
+          query: Object.fromEntries(url.searchParams),
+          status: 200,
+          data,
+          actionData: result ?? null,
+          metadata,
+        };
+        return json(encodePayload(payload), { status: 200 });
+      } catch (error) {
+        if (isRedirect(error)) {
+          return json(encodePayload({ redirect: error.location, status: error.status }), {
+            status: 200,
+          });
+        }
+        throw error;
+      }
+    }
+
+    return renderPageResponse(record, params, url, context, request, {
+      status: 200,
+      actionData: result ?? null,
+    });
   }
-  if (!isGetLike) {
+
+  // -------------------------------------------------------------------------
+  // Not found
+  // -------------------------------------------------------------------------
+
+  async function notFoundResponse(
+    request: Request,
+    url: URL,
+    context: ExoRequestContext,
+  ): Promise<Response> {
+    const pathname = normalizeUrlPath(url.pathname);
+    const isData = request.headers.get(DATA_HEADER) !== null;
+    if (pathname.startsWith('/api/')) {
+      return new Response(apiErrorJson(`No API route matches ${pathname}.`), {
+        status: 404,
+        headers: { 'content-type': 'application/json; charset=utf-8' },
+      });
+    }
+    if (isData) {
+      return json(
+        encodePayload({
+          path: pathname,
+          params: {},
+          query: Object.fromEntries(url.searchParams),
+          status: 404,
+          data: { page: undefined, layouts: [] },
+          actionData: null,
+          metadata: null,
+        }),
+        { status: 200 },
+      );
+    }
+    const notFound = options.notFoundRoute;
+    if (notFound !== null) {
+      try {
+        return await renderPageResponse(notFound, {}, url, context, request, { status: 404 });
+      } catch (error) {
+        options.onError?.(error, request);
+      }
+    }
+    if (options.notFoundComponent != null) {
+      try {
+        const module = await options.notFoundComponent.load();
+        const Component = module.default;
+        if (typeof Component === 'function') {
+          const tree =
+            options.app !== null
+              ? createElement(options.app, {}, createElement(Component as ComponentFunction, {}))
+              : createElement(Component as ComponentFunction, {});
+          const firstPage = pageRoutes[0];
+          const assetsRecord =
+            firstPage !== undefined ? options.assets.pages[firstPage.path] : undefined;
+          return renderNotFoundTree(
+            tree,
+            pathname,
+            url,
+            context,
+            assetsRecord ?? { js: null, css: [] },
+          );
+        }
+      } catch (error) {
+        options.onError?.(error, request);
+      }
+    }
+    return builtInNotFound(pathname);
+  }
+
+  async function renderNotFoundTree(
+    tree: VNode,
+    pathname: string,
+    url: URL,
+    context: ExoRequestContext,
+    assets: PageAssets,
+  ): Promise<Response> {
+    const rendered = await renderPageToString(tree, {
+      head: { title: options.appName, description: options.appDescription },
+    });
+    ensureCsrfToken(context.cookies, url.protocol === 'https:');
+    return new Response(
+      renderDocument({
+        title: options.appName,
+        description: options.appDescription,
+        css: assets.css,
+        body: rendered.html,
+        script: assets.js,
+        devScript: options.devScriptUrl ?? null,
+        head: rendered.head,
+        state: {
+          path: pathname,
+          params: {},
+          query: Object.fromEntries(url.searchParams),
+          status: 404,
+          data: { page: undefined, layouts: [] },
+          actionData: null,
+          metadata: null,
+        },
+        nonce: null,
+        lang: options.lang,
+      }),
+      {
+        status: 404,
+        headers: {
+          'content-type': 'text/html; charset=utf-8',
+          'cache-control': 'no-store',
+          'x-content-type-options': 'nosniff',
+        },
+      },
+    );
+  }
+
+  function builtInNotFound(pathname: string): Response {
+    return new Response(
+      errorPageHtml(
+        404,
+        'Page not found',
+        `No page matches ${pathname}. Create src/pages${pathname === '/' ? '/index' : pathname}.tsx to add one.`,
+      ),
+      { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } },
+    );
+  }
+
+  function pageMethodNotAllowed(method: string): Response {
     return new Response(
       errorPageHtml(405, 'Method Not Allowed', `Method ${method} is not supported for pages.`),
       { status: 405, headers: { 'content-type': 'text/html; charset=utf-8', Allow: PAGE_ALLOW } },
     );
   }
 
-  return renderPageResponse(pageRecord, match.params, url, options);
+  function redirectResponse(location: string, status: number, wantsJson: boolean): Response {
+    if (wantsJson) {
+      return json(encodePayload({ redirect: location, status }), { status: 200 });
+    }
+    return new Response(null, { status, headers: { location } });
+  }
 }
 
-export async function renderPageResponse(
-  record: PageRouteRecord,
-  params: Record<string, string>,
+// ---------------------------------------------------------------------------
+// Response helpers
+// ---------------------------------------------------------------------------
+function withCookies(response: Response, cookies: { setCookieHeaders(): string[] }): Response {
+  const headers = cookies.setCookieHeaders();
+  if (headers.length === 0) {
+    return response;
+  }
+  const merged = new Headers(response.headers);
+  for (const header of headers) {
+    merged.append('set-cookie', header);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: merged,
+  });
+}
+
+function wantsJsonResponse(request: Request, url: URL): boolean {
+  if (request.headers.get(ACTION_HEADER) === '1') {
+    return true;
+  }
+  if (request.headers.get(DATA_HEADER) !== null) {
+    return true;
+  }
+  if (url.pathname.startsWith('/api/')) {
+    return true;
+  }
+  if (url.pathname.startsWith(`${ACTION_ENDPOINT}/`)) {
+    return true;
+  }
+  return (request.headers.get('accept') ?? '').includes('application/json');
+}
+
+async function errorResponse(
+  error: unknown,
+  request: Request,
   url: URL,
+  context: ExoRequestContext,
   options: HandlerOptions,
-  status = 200,
 ): Promise<Response> {
-  const pageModule = (await record.load()) as {
-    default?: unknown;
-    metadata?: { title?: string; description?: string };
-  };
-  const Page = pageModule.default;
-  if (typeof Page !== 'function') {
-    throw new Error(
-      `[exo] Page module "${record.file}" must export a component as its default export. Received ${typeof Page}.`,
-    );
-  }
-  if (typeof Page === 'function' && (Page as { __exoElement?: boolean }).__exoElement) {
-    throw new Error(
-      `[exo] Page module "${record.file}" exported an element as default. Export the component function itself: export default function Page() { ... }`,
-    );
-  }
-
-  const props = {
-    params,
-    query: url.searchParams,
-    url: url.href,
-    route: { path: record.path },
-  };
-  const tree = createElement(Page as ComponentFunction, props);
-  const app = options.app;
-  const fullTree = app !== null ? createElement(app, props, tree) : tree;
-  const body = renderToString(fullTree);
-
-  const assets = options.assets.pages[record.path] ?? { js: null, css: [] };
-  const metadata = pageModule.metadata ?? {};
-  const html = renderDocument({
-    title: metadata.title ?? options.appName,
-    description: metadata.description ?? options.appDescription,
-    css: assets.css,
-    body,
-    script: assets.js,
-    devScript: options.devScriptUrl ?? null,
-  });
-
-  return new Response(html, {
-    status,
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'no-cache',
-    },
-  });
-}
-
-function notFoundResponse(request: Request, options: HandlerOptions, url: URL): Promise<Response> {
-  const pathname = normalizeUrlPath(url.pathname);
-  if (pathname.startsWith('/api/')) {
-    return Promise.resolve(
-      new Response(apiErrorJson(`No API route matches ${pathname}.`), {
-        status: 404,
-        headers: { 'content-type': 'application/json; charset=utf-8' },
-      }),
-    );
-  }
-  if (options.notFoundRoute !== null) {
-    return renderPageResponse(options.notFoundRoute, {}, url, options, 404).catch(
-      (error: unknown) => {
-        if (options.onError) {
-          options.onError(error, request);
-        }
-        return builtInNotFound(pathname);
-      },
-    );
-  }
-  return Promise.resolve(builtInNotFound(pathname));
-}
-
-function builtInNotFound(pathname: string): Response {
-  return new Response(
-    errorPageHtml(
-      404,
-      'Page not found',
-      `No page matches ${pathname}. Create src/pages${pathname === '/' ? '/index' : pathname}.tsx to add one.`,
-    ),
-    { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } },
-  );
-}
-
-function errorResponse(error: unknown, request: Request, options: HandlerOptions): Response {
-  if (options.onError) {
+  if (options.onError !== undefined) {
     options.onError(error, request);
   } else {
     console.error('[exo] Request failed:', error);
+  }
+
+  if (isRedirect(error)) {
+    const wantsJson = wantsJsonResponse(request, url);
+    if (wantsJson) {
+      return json(encodePayload({ redirect: error.location, status: error.status }), {
+        status: 200,
+      });
+    }
+    return new Response(null, { status: error.status, headers: { location: error.location } });
   }
 
   if (error instanceof PathTraversalError) {
     return new Response('Forbidden', { status: 403, headers: { 'content-type': 'text/plain' } });
   }
   if (error instanceof RequestBodyTooLargeError) {
-    return new Response(apiErrorJson(error.message), {
-      status: 413,
-      headers: { 'content-type': 'application/json; charset=utf-8' },
-    });
+    return json({ error: error.message }, { status: 413 });
   }
 
-  const url = new URL(request.url);
-  const isApi = url.pathname.startsWith('/api/');
-  const isDev = options.mode === 'development';
-  const message = error instanceof Error ? error.message : String(error);
+  const isApi = url.pathname.startsWith('/api/') || url.pathname.startsWith(`${ACTION_ENDPOINT}/`);
+  const isData = request.headers.get(DATA_HEADER) !== null;
+  const isAction = request.headers.get(ACTION_HEADER) === '1';
+  const status =
+    error instanceof HttpError ? error.status : error instanceof PayloadError ? 400 : 500;
+  const message = publicErrorMessage(error, options.mode);
 
-  if (isApi) {
-    return new Response(apiErrorJson(isDev ? message : 'Internal Server Error'), {
-      status: 500,
-      headers: { 'content-type': 'application/json; charset=utf-8' },
-    });
+  if (isApi || isData || isAction) {
+    return json(encodePayload({ error: message, status }), { status });
   }
 
-  const stack =
-    isDev && error instanceof Error && error.stack !== undefined ? error.stack : undefined;
+  const stack = options.mode === 'development' && error instanceof Error ? error.stack : undefined;
+  void context;
   return new Response(
     errorPageHtml(
-      500,
-      'Internal Server Error',
-      isDev ? message : 'Something went wrong on our side.',
+      status,
+      status === 500 ? 'Internal Server Error' : 'Request failed',
+      options.mode === 'development' ? message : 'Something went wrong on our side.',
       stack,
     ),
-    { status: 500, headers: { 'content-type': 'text/html; charset=utf-8' } },
+    { status, headers: { 'content-type': 'text/html; charset=utf-8' } },
   );
 }
+
+function httpErrorResponse(
+  error: HttpError,
+  request: Request,
+  url: URL,
+  _options: HandlerOptions,
+): Response {
+  if (wantsJsonResponse(request, url)) {
+    return json(encodePayload({ error: error.message, status: error.status }), {
+      status: error.status,
+    });
+  }
+  return new Response(errorPageHtml(error.status, 'Request failed', error.message), {
+    status: error.status,
+    headers: { 'content-type': 'text/html; charset=utf-8' },
+  });
+}
+
+export { decodePayload };

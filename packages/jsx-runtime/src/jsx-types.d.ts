@@ -1,5 +1,5 @@
 /** JSX type declarations for the @fumaly/exo automatic JSX runtime. */
-import type { RenderResult } from '@exo-js/shared';
+import type { RenderResult } from '@fumaly/exo-shared';
 
 type EventHandler<E extends Event = Event> = (event: E) => void;
 

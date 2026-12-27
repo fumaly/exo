@@ -12,15 +12,23 @@ my-app/
 └── src/
     ├── app.tsx          # layout component wrapping every page
     ├── app.css          # global styles (imported by app.tsx)
+    ├── actions/         # "use server" action modules (server-only)
+    │   └── notes.ts
     ├── components/      # shared components (any location outside pages/)
     │   └── Counter.tsx
+    ├── middleware.ts    # optional request middleware
     └── pages/           # file-based routes
         ├── index.tsx    # GET /
         ├── about.tsx    # GET /about
         ├── 404.tsx      # custom not-found page
         ├── blog/
+        │   ├── loading.tsx # loading boundary
+        │   ├── error.tsx   # error boundary
         │   ├── index.tsx   # GET /blog
         │   └── [slug].tsx  # GET /blog/:slug
+        ├── dashboard/
+        │   ├── layout.tsx  # nested layout with loader
+        │   └── index.tsx   # GET /dashboard
         └── api/            # API routes (server-only)
             ├── hello.ts    # /api/hello
             └── users/
@@ -29,15 +37,21 @@ my-app/
 
 ## Conventions
 
-| Path                  | Purpose                                                                                              |
-| --------------------- | ---------------------------------------------------------------------------------------------------- |
-| `src/app.tsx`         | Optional layout. Receives `{ children, params, query, url, route }` and wraps every page.            |
-| `src/pages/**`        | Pages (default-exported components) and API routes (method exports).                                 |
-| `src/pages/api/**`    | API routes. Any module under an `api` directory is server-only and excluded from the browser bundle. |
-| `src/pages/404.tsx`   | Optional custom 404 page.                                                                            |
-| `src/pages/**/_*.tsx` | Files starting with `_` are ignored by routing (co-locate components freely).                        |
-| `public/**`           | Copied into the build and served at `/`.                                                             |
-| `dist/`               | Build output (gitignored).                                                                           |
+| Path                         | Purpose                                                                                              |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `src/app.tsx`                | Optional layout. Receives `{ children, params, query, url, route }` and wraps every page.            |
+| `src/pages/**`               | Pages (default-exported components) and API routes (method exports).                                 |
+| `src/pages/api/**`           | API routes. Any module under an `api` directory is server-only and excluded from the browser bundle. |
+| `src/pages/404.tsx`          | Optional custom 404 page.                                                                            |
+| `src/pages/**/layout.tsx`    | Nested layout for a route segment. Receives `children` and route props.                              |
+| `src/pages/**/loading.tsx`   | Loading boundary shown while client navigation loads data.                                           |
+| `src/pages/**/error.tsx`     | Error boundary for the segment (`{ error, reset }`).                                                 |
+| `src/pages/**/not-found.tsx` | Not-found renderer for the segment.                                                                  |
+| `src/actions/**`             | Modules with `"use server"`; exports become callable server actions.                                 |
+| `src/middleware.ts`          | Optional `(context, next) => Response` middleware.                                                   |
+| `src/pages/**/_*.tsx`        | Files starting with `_` are ignored by routing (co-locate components freely).                        |
+| `public/**`                  | Copied into the build and served at `/`.                                                             |
+| `dist/`                      | Build output (gitignored).                                                                           |
 
 ## Build output
 

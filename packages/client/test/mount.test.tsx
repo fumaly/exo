@@ -4,6 +4,7 @@
 import {
   cleanup,
   component,
+  createContext,
   Fragment,
   flushEffects,
   h,
@@ -12,6 +13,7 @@ import {
   render,
   state,
   unmount,
+  useContext,
 } from '@fumaly/exo';
 import { renderToString } from '@fumaly/exo/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -335,5 +337,64 @@ describe('hydrate', () => {
     const serverHtml = renderToString(<App />);
     mount(App, container);
     expect(container.innerHTML).toBe(serverHtml);
+  });
+});
+
+describe('provider chains', () => {
+  it('propagates deep updates through nested context providers', async () => {
+    const Outer = createContext(1, { name: 'Outer' });
+    const Inner = createContext(2, { name: 'Inner' });
+    const value = state(0);
+    const Root = component(() => {
+      return h(
+        Outer.Provider,
+        { value: 1 },
+        h(Inner.Provider, { value: 2 }, h('p', { id: 'deep' }, String(value.value))),
+      );
+    });
+    mount(Root, container);
+    expect(container.querySelector('#deep')?.textContent).toBe('0');
+    value.value = 7;
+    await settled();
+    expect(container.querySelector('#deep')?.textContent).toBe('7');
+  });
+
+  it('propagates deep updates through provider chains to components', async () => {
+    const Outer = createContext(1, { name: 'Outer' });
+    const Inner = createContext(2, { name: 'Inner' });
+    const value = state(0);
+    const Child = component(() => h('p', { id: 'child' }, String(value.value)));
+    const Middle = component((props: { children?: unknown }) =>
+      h('section', null, props.children as never),
+    );
+    const Root = component(() =>
+      h(
+        Outer.Provider,
+        { value: 1 },
+        h(Inner.Provider, { value: 2 }, h(Middle, null, h(Child, null))),
+      ),
+    );
+    mount(Root, container);
+    expect(container.querySelector('#child')?.textContent).toBe('0');
+    value.value = 9;
+    await settled();
+    expect(container.querySelector('#child')?.textContent).toBe('9');
+  });
+});
+
+describe('context updates', () => {
+  it('updates consumers when a provider value changes', async () => {
+    const Theme = createContext('light', { name: 'Theme' });
+    const value = state('light');
+    const Child = component(() => h('p', { id: 'theme' }, ThemeConsumer()));
+    function ThemeConsumer() {
+      return h('span', null, useContext(Theme));
+    }
+    const Root = component(() => h(Theme.Provider, { value: value.value }, h(Child, null)));
+    mount(Root, container);
+    expect(container.querySelector('#theme')?.textContent).toBe('light');
+    value.value = 'dark';
+    await settled();
+    expect(container.querySelector('#theme')?.textContent).toBe('dark');
   });
 });

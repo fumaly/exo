@@ -10,18 +10,25 @@ export interface WatchHandle {
 
 /**
  * Watch directories for changes. `onChange` is debounced and receives the
- * set of event kinds that fired ('change', 'rename', ...). Rename events
- * are surfaced as-is; callers re-scan their trees to detect adds/removes.
+ * set of event kinds that fired ('change', 'rename', ...) and the set of
+ * changed file paths (best effort; directory-level events may be empty).
  */
-export function watchPaths(dirs: string[], onChange: (events: Set<string>) => void): WatchHandle {
+export function watchPaths(
+  dirs: string[],
+  onChange: (events: Set<string>, files: Set<string>) => void,
+): WatchHandle {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let pollTimer: ReturnType<typeof setTimeout> | null = null;
   const pending = new Set<string>();
+  const changedFiles = new Set<string>();
   let closed = false;
   const watchers: FSWatcher[] = [];
 
-  const schedule = (event: string): void => {
+  const schedule = (event: string, file?: string): void => {
     pending.add(event);
+    if (file !== undefined && file !== '') {
+      changedFiles.add(file);
+    }
     if (timer !== null) {
       clearTimeout(timer);
     }
@@ -31,8 +38,10 @@ export function watchPaths(dirs: string[], onChange: (events: Set<string>) => vo
         return;
       }
       const events = new Set(pending);
+      const files = new Set(changedFiles);
       pending.clear();
-      onChange(events);
+      changedFiles.clear();
+      onChange(events, files);
     }, 80);
   };
 
@@ -47,7 +56,7 @@ export function watchPaths(dirs: string[], onChange: (events: Set<string>) => vo
           if (name.includes('node_modules') || name.split(/[\\/]/)[0]?.startsWith('.')) {
             return;
           }
-          schedule(event);
+          schedule(event, name);
         },
       );
       watcher.on('error', () => {
@@ -69,7 +78,7 @@ export function watchPaths(dirs: string[], onChange: (events: Set<string>) => vo
         return;
       }
       for (const dir of dirs) {
-        scanDir(dir, known, schedule);
+        scanDir(dir, known, (event, file) => schedule(event, file));
       }
       pollTimer = setTimeout(poll, 1000);
     };
@@ -92,7 +101,11 @@ export function watchPaths(dirs: string[], onChange: (events: Set<string>) => vo
   };
 }
 
-function scanDir(dir: string, known: Map<string, number>, onChange: (e: string) => void): void {
+function scanDir(
+  dir: string,
+  known: Map<string, number>,
+  onChange: (event: string, file: string) => void,
+): void {
   let entries: string[];
   try {
     entries = readdirSync(dir);
@@ -112,9 +125,9 @@ function scanDir(dir: string, known: Map<string, number>, onChange: (e: string) 
     }
     const previous = known.get(full);
     if (previous === undefined) {
-      onChange('rename');
+      onChange('rename', full);
     } else if (previous !== mtime) {
-      onChange('change');
+      onChange('change', full);
     }
     known.set(full, mtime);
   }

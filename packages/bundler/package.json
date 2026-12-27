@@ -1,6 +1,6 @@
 {
-  "name": "@exo-js/bundler",
-  "version": "0.1.0",
+  "name": "@fumaly/exo-bundler",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
@@ -8,10 +8,10 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@exo-js/compiler": "workspace:*",
-    "@exo-js/router": "workspace:*",
-    "@exo-js/server": "workspace:*",
-    "@exo-js/shared": "workspace:*",
+    "@fumaly/exo-compiler": "workspace:*",
+    "@fumaly/exo-router": "workspace:*",
+    "@fumaly/exo-server": "workspace:*",
+    "@fumaly/exo-shared": "workspace:*",
     "esbuild": "^0.28.0"
   }
 }

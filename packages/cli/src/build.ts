@@ -4,8 +4,8 @@ import {
   buildProject,
   loadProjectConfig,
   printBuildReport,
-} from '@exo-js/bundler';
-import { ConfigError } from '@exo-js/shared';
+} from '@fumaly/exo-bundler';
+import { ConfigError } from '@fumaly/exo-shared';
 
 export async function runBuild(options: { outDir?: string }): Promise<void> {
   const root = process.cwd();

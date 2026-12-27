@@ -1,8 +1,8 @@
 /** `exo dev` — start the development server. */
 
 import { spawn } from 'node:child_process';
-import type { DevEngine } from '@exo-js/bundler';
-import { createDevEngine, loadProjectConfig } from '@exo-js/bundler';
+import type { DevEngine } from '@fumaly/exo-bundler';
+import { createDevEngine, loadProjectConfig } from '@fumaly/exo-bundler';
 
 export interface DevCommandOptions {
   port?: number;

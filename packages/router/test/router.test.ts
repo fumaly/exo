@@ -7,7 +7,7 @@ import {
   fileToSegments,
   matchRoute,
   RouteConflictError,
-} from '@exo-js/router';
+} from '@fumaly/exo-router/node';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 let pagesDir: string;
@@ -110,8 +110,9 @@ describe('fileToSegments', () => {
     expect(() => fileToSegments('[].tsx')).toThrowError(/Invalid dynamic route/);
   });
 
-  it('rejects catch-all routes in v0.1.0', () => {
-    expect(() => fileToSegments('[...slug].tsx')).toThrowError(/Catch-all routes/);
+  it('supports catch-all and optional catch-all routes', () => {
+    expect(fileToSegments('[...slug].tsx').segments).toEqual(['*slug']);
+    expect(fileToSegments('[[...slug]].tsx').segments).toEqual(['*slug?']);
   });
 });
 

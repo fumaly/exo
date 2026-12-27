@@ -4,7 +4,7 @@
  * transpiler and bundler engine.
  */
 
-import type { ExoMode } from '@exo-js/shared';
+import type { ExoMode } from '@fumaly/exo-shared';
 import * as esbuild from 'esbuild';
 
 export const JSX_IMPORT_SOURCE = '@fumaly/exo';

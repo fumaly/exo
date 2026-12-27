@@ -54,6 +54,32 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  examples/dashboard:
+    dependencies:
+      '@fumaly/exo':
+        specifier: workspace:*
+        version: link:../..
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.0
+        version: 22.20.8
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
+  examples/forms:
+    dependencies:
+      '@fumaly/exo':
+        specifier: workspace:*
+        version: link:../..
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.0
+        version: 22.20.8
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   examples/fullstack:
     dependencies:
       '@fumaly/exo':
@@ -82,16 +108,16 @@ importers:
 
   packages/bundler:
     dependencies:
-      '@exo-js/compiler':
+      '@fumaly/exo-compiler':
         specifier: workspace:*
         version: link:../compiler
-      '@exo-js/router':
+      '@fumaly/exo-router':
         specifier: workspace:*
         version: link:../router
-      '@exo-js/server':
+      '@fumaly/exo-server':
         specifier: workspace:*
         version: link:../server
-      '@exo-js/shared':
+      '@fumaly/exo-shared':
         specifier: workspace:*
         version: link:../shared
       esbuild:
@@ -100,31 +126,31 @@ importers:
 
   packages/cli:
     dependencies:
-      '@exo-js/bundler':
+      '@fumaly/exo-bundler':
         specifier: workspace:*
         version: link:../bundler
-      '@exo-js/compiler':
+      '@fumaly/exo-compiler':
         specifier: workspace:*
         version: link:../compiler
-      '@exo-js/router':
+      '@fumaly/exo-router':
         specifier: workspace:*
         version: link:../router
-      '@exo-js/shared':
+      '@fumaly/exo-shared':
         specifier: workspace:*
         version: link:../shared
 
   packages/client:
     dependencies:
-      '@exo-js/core':
+      '@fumaly/exo-core':
         specifier: workspace:*
         version: link:../core
-      '@exo-js/shared':
+      '@fumaly/exo-shared':
         specifier: workspace:*
         version: link:../shared
 
   packages/compiler:
     dependencies:
-      '@exo-js/shared':
+      '@fumaly/exo-shared':
         specifier: workspace:*
         version: link:../shared
       esbuild:
@@ -133,34 +159,34 @@ importers:
 
   packages/core:
     dependencies:
-      '@exo-js/shared':
+      '@fumaly/exo-shared':
         specifier: workspace:*
         version: link:../shared
 
   packages/jsx-runtime:
     dependencies:
-      '@exo-js/core':
+      '@fumaly/exo-core':
         specifier: workspace:*
         version: link:../core
-      '@exo-js/shared':
+      '@fumaly/exo-shared':
         specifier: workspace:*
         version: link:../shared
 
   packages/router:
     dependencies:
-      '@exo-js/shared':
+      '@fumaly/exo-shared':
         specifier: workspace:*
         version: link:../shared
 
   packages/server:
     dependencies:
-      '@exo-js/core':
+      '@fumaly/exo-core':
         specifier: workspace:*
         version: link:../core
-      '@exo-js/router':
+      '@fumaly/exo-router':
         specifier: workspace:*
         version: link:../router
-      '@exo-js/shared':
+      '@fumaly/exo-shared':
         specifier: workspace:*
         version: link:../shared
 

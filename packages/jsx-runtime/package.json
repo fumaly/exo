@@ -1,6 +1,6 @@
 {
-  "name": "@exo-js/jsx-runtime",
-  "version": "0.1.0",
+  "name": "@fumaly/exo-jsx-runtime",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
@@ -9,7 +9,7 @@
     "./dev": "./src/dev.ts"
   },
   "dependencies": {
-    "@exo-js/core": "workspace:*",
-    "@exo-js/shared": "workspace:*"
+    "@fumaly/exo-core": "workspace:*",
+    "@fumaly/exo-shared": "workspace:*"
   }
 }

@@ -1,8 +1,8 @@
 /**
  * The exo command-line interface.
  *
- * Commands: create, dev, build, start, routes
- * Flags:    --version, --help, --port, --host, --open, --install
+ * Commands: create, dev, build, start, routes, inspect, check, upgrade
+ * Flags:    --version, --help, --port, --host, --open, --install, --json
  */
 import { parseArgs } from './args';
 import { HOMEPAGE, VERSION } from './version';
@@ -76,6 +76,24 @@ export async function main(argv: string[]): Promise<void> {
         await runRoutes();
         return;
       }
+      case 'inspect': {
+        const { runInspect } = await import('./inspect');
+        await runInspect({ json: flags.get('json') === true });
+        return;
+      }
+      case 'check': {
+        const { runCheck } = await import('./check');
+        await runCheck({ types: flags.get('no-types') !== true });
+        return;
+      }
+      case 'upgrade': {
+        const { runUpgrade } = await import('./upgrade');
+        await runUpgrade({
+          dryRun: flags.get('dry-run') === true,
+          install: flags.get('no-install') !== true,
+        });
+        return;
+      }
       default:
         console.error(`Unknown command: ${command}`);
         console.error('Run "exo --help" to see available commands.');
@@ -136,6 +154,29 @@ Options:
 `);
     return;
   }
+  if (command === 'inspect') {
+    console.log(`exo inspect [--json]
+
+Print the resolved configuration, routes, layouts and server actions.
+Use --json for machine-readable output.
+`);
+    return;
+  }
+  if (command === 'check') {
+    console.log(`exo check [--no-types]
+
+Validate exo.config.ts and route definitions, then run tsc --noEmit when a
+tsconfig.json and local TypeScript installation are present.
+`);
+    return;
+  }
+  if (command === 'upgrade') {
+    console.log(`exo upgrade [--dry-run] [--no-install]
+
+Update @fumaly/exo in package.json to the CLI's version and install it.
+`);
+    return;
+  }
   if (command === 'build') {
     console.log(`exo build [--outDir <dir>]
 
@@ -159,6 +200,9 @@ Usage:
   exo build           Build the project for production
   exo start           Start the production server
   exo routes          List the routes discovered for this project
+  exo inspect         Show resolved configuration, routes and actions
+  exo check           Validate configuration, routes and TypeScript types
+  exo upgrade         Update @fumaly/exo in package.json
 
 Options:
   --version           Print the @fumaly/exo version

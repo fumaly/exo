@@ -1,5 +1,5 @@
 /** Terminal build reporting. */
-import { formatDuration, formatSize } from '@exo-js/shared';
+import { formatDuration, formatSize } from '@fumaly/exo-shared';
 import type { BuildReport } from './build';
 
 /** Print a production build report to the terminal. */

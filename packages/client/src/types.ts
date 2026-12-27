@@ -1,6 +1,6 @@
 /** Client renderer instance tree. */
-import type { EffectNode } from '@exo-js/core';
-import type { ComponentFunction, Key, Props, VNode } from '@exo-js/shared';
+import type { EffectNode, RenderEnvironment } from '@fumaly/exo-core';
+import type { ComponentFunction, Key, Props, VNode } from '@fumaly/exo-shared';
 
 export interface BaseInstance {
   kind: 'element' | 'text' | 'fragment' | 'component';
@@ -35,6 +35,16 @@ export interface FragmentInstance extends BaseInstance {
   children: Instance[];
 }
 
+/** State for a component whose render is asynchronous. */
+export interface AsyncRenderState {
+  /** Incremented on every new async render; stale resolutions are ignored. */
+  token: number;
+  /** Position marker for client-only mounts. */
+  sentinel: Comment | null;
+  /** Server-rendered range kept until the promise resolves (hydration). */
+  hydrateRange: { start: Comment; end: Comment } | null;
+}
+
 export interface ComponentInstance extends BaseInstance {
   kind: 'component';
   fn: ComponentFunction;
@@ -47,6 +57,13 @@ export interface ComponentInstance extends BaseInstance {
   renderEffect: EffectNode | null;
   parentDom: Node;
   svg: boolean;
+  /** Environment (context frames, head collector, route data) for this component. */
+  env: RenderEnvironment;
+  /** True for `<ErrorBoundary>` components. */
+  boundary: boolean;
+  /** Set when the boundary caught an error. */
+  caught: unknown;
+  async: AsyncRenderState | null;
   children: Instance[];
 }
 

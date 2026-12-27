@@ -1,4 +1,4 @@
-import { ConfigError, defineConfig, resolveConfig, validateUserConfig } from '@exo-js/shared';
+import { ConfigError, defineConfig, resolveConfig, validateUserConfig } from '@fumaly/exo-shared';
 import { describe, expect, it } from 'vitest';
 
 describe('validateUserConfig', () => {

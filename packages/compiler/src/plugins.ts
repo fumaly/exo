@@ -4,8 +4,10 @@
  * The client graph may never include Node builtins, `@fumaly/exo/server`,
  * or API route modules.
  */
+import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type * as esbuild from 'esbuild';
+import { generateActionStub, stripServerOnlyExports } from './analysis';
 
 const NODE_BUILTIN =
   /^(node:|assert|buffer|child_process|cluster|crypto|dgram|dns|events|fs|http|https|net|os|path|punycode|querystring|readline|repl|stream|string_decoder|timers|tls|tty|url|util|v8|vm|worker_threads|zlib)$/;
@@ -36,7 +38,7 @@ export function serverOnlyGuardPlugin(options: ServerOnlyGuardOptions = {}): esb
             ],
           };
         }
-        if (args.path === '@fumaly/exo/server' || args.path === '@exo-js/server') {
+        if (args.path === '@fumaly/exo/server' || args.path === '@fumaly/exo-server') {
           return {
             errors: [
               {
@@ -97,6 +99,111 @@ export function virtualEntryPlugin(
           };
         }
         return { contents: mod.contents, loader: mod.loader, resolveDir: mod.resolveDir };
+      });
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Server action stubs and server export stripping
+// ---------------------------------------------------------------------------
+
+export interface ActionStub {
+  name: string;
+  id: string;
+}
+
+/** Absolute action module path -> generated action ids per export. */
+export type ActionStubMap = Map<string, ActionStub[]>;
+
+function escapeFilter(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Replace server action modules with client stubs. Importing an action module
+ * from client code yields functions that POST to `/_exo/actions/<id>`; the
+ * server implementation is never included in the browser bundle.
+ */
+export function serverActionStubPlugin(actions: ActionStubMap): esbuild.Plugin {
+  return {
+    name: 'exo-server-action-stubs',
+    setup(build) {
+      if (build.initialOptions.platform === 'node') {
+        return;
+      }
+      build.onResolve({ filter: /.*/ }, (args) => {
+        if (!args.path.startsWith('.') && !args.path.startsWith('/')) {
+          return null;
+        }
+        const resolved = resolveModuleFile(
+          args.path,
+          args.resolveDir || path.dirname(args.importer),
+        );
+        if (resolved === null || !actions.has(resolved)) {
+          return null;
+        }
+        return { path: resolved, namespace: 'exo-action-stub' };
+      });
+      build.onLoad({ filter: /.*/, namespace: 'exo-action-stub' }, (args) => {
+        const stubs = actions.get(args.path);
+        if (stubs === undefined) {
+          return { errors: [{ text: `[exo] Unknown server action module: ${args.path}` }] };
+        }
+        return {
+          contents: generateActionStub(stubs),
+          loader: 'ts',
+          resolveDir: path.dirname(args.path),
+        };
+      });
+    },
+  };
+}
+
+function resolveModuleFile(request: string, resolveDir: string): string | null {
+  const base = path.resolve(resolveDir, request);
+  const candidates = [
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    `${base}.js`,
+    `${base}.jsx`,
+    path.join(base, 'index.ts'),
+    path.join(base, 'index.tsx'),
+  ];
+  for (const candidate of candidates) {
+    try {
+      if (statSync(candidate).isFile()) {
+        return candidate;
+      }
+    } catch {
+      // keep trying
+    }
+  }
+  return null;
+}
+
+/**
+ * Remove `loader`/`action` exports (and the imports only they used) from page
+ * and layout modules compiled for the browser.
+ */
+export function stripServerExportsPlugin(files: Iterable<string>): esbuild.Plugin {
+  const targets = new Set([...files].map((file) => path.resolve(file)));
+  const filter =
+    targets.size === 0 ? /$^/ : new RegExp(`^(${[...targets].map(escapeFilter).join('|')})$`);
+  return {
+    name: 'exo-strip-server-exports',
+    setup(build) {
+      if (build.initialOptions.platform === 'node') {
+        return;
+      }
+      build.onLoad({ filter }, (args) => {
+        const source = readFileSync(args.path, 'utf8');
+        return {
+          contents: stripServerOnlyExports(source),
+          loader: args.path.endsWith('.tsx') ? 'tsx' : 'ts',
+          resolveDir: path.dirname(args.path),
+        };
       });
     },
   };

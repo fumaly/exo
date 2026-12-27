@@ -1,6 +1,6 @@
 {
-  "name": "@exo-js/server",
-  "version": "0.1.0",
+  "name": "@fumaly/exo-server",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
@@ -8,8 +8,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@exo-js/core": "workspace:*",
-    "@exo-js/router": "workspace:*",
-    "@exo-js/shared": "workspace:*"
+    "@fumaly/exo-core": "workspace:*",
+    "@fumaly/exo-router": "workspace:*",
+    "@fumaly/exo-shared": "workspace:*"
   }
 }

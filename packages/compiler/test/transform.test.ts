@@ -3,7 +3,7 @@ import {
   serverOnlyGuardPlugin,
   transformSource,
   virtualEntryPlugin,
-} from '@exo-js/compiler';
+} from '@fumaly/exo-compiler';
 import * as esbuild from 'esbuild';
 import { describe, expect, it } from 'vitest';
 

@@ -3,6 +3,6 @@
  * builds; adds source-aware validation warnings.
  */
 
-export type { ElementType } from '@exo-js/jsx-runtime';
-export { default, Fragment, type JsxDevSource, jsxDEV } from '@exo-js/jsx-runtime/dev';
+export type { ElementType } from '@fumaly/exo-jsx-runtime';
+export { default, Fragment, type JsxDevSource, jsxDEV } from '@fumaly/exo-jsx-runtime/dev';
 export type { JSX } from '../packages/jsx-runtime/src/jsx-types';

@@ -1,7 +1,7 @@
 /** @jsxImportSource @fumaly/exo */
 
-import { component, Fragment, h } from '@exo-js/core';
-import { renderToString } from '@exo-js/server';
+import { component, Fragment, h } from '@fumaly/exo-core';
+import { renderToString } from '@fumaly/exo-server';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('renderToString: elements', () => {
@@ -196,7 +196,7 @@ describe('renderToString: components', () => {
 
   it('rejects async components with a clear error', () => {
     const Async = component((async () => h('p')) as unknown as () => ReturnType<typeof h>);
-    expect(() => renderToString(h(Async))).toThrowError(/not supported in @fumaly\/exo v0\.1\.0/);
+    expect(() => renderToString(h(Async))).toThrowError(/is async/);
   });
 
   it('is deterministic', () => {

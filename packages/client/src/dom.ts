@@ -11,7 +11,7 @@ import {
   type Props,
   SVG_TAGS,
   serializeStyleObject,
-} from '@exo-js/shared';
+} from '@fumaly/exo-shared';
 
 export const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 

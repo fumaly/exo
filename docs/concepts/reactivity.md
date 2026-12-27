@@ -42,6 +42,41 @@ Inside a component, effects are owned by the component and disposed when it unmo
 
 Effects that write to state they also read are guarded: after 1,000 updates in a single batch the scheduler reports an effect cycle instead of looping forever.
 
+## `signal(initial)`
+
+`signal()` is an alias of `state()` and returns the same `{ value }` handle:
+
+```ts
+import { signal } from '@fumaly/exo';
+const selected = signal<string | null>(null);
+selected.value = 'inbox';
+```
+
+## `batch(fn)`
+
+Defers effect notifications until `fn` finishes. Reads inside the batch see new values immediately; subscribers run once afterward:
+
+```ts
+import { batch, effect } from '@fumaly/exo';
+batch(() => {
+  first.value = 1;
+  second.value = 2;
+});
+```
+
+## `untrack(fn)`
+
+Reads reactive values without subscribing the running effect:
+
+```ts
+const doubled = effect(() => {
+  console.log(
+    count.value,
+    untrack(() => other.value),
+  );
+});
+```
+
 ## `memo(fn)`
 
 A lazy, cached derivation. Recomputes on the first read after a dependency changed:
@@ -91,7 +126,16 @@ Calling `cleanup()` outside an effect or component render is a no-op (with a dev
 - Same-value writes (`Object.is`) do not trigger updates.
 - `flushEffects()` (exported for tests and tooling) processes pending runs synchronously.
 
+## Ownership and cleanup
+
+- Effects created during a component render are owned by that component and disposed on unmount or when the render effect re-runs.
+- `cleanup()` registers teardown for the current effect; `onCleanup()`/`onUnmount()` do the same from component code.
+- Dependency sets are cleaned before each re-run, so values that are no longer read stop triggering the effect.
+- Recursive effects that update their own dependencies are stopped after 1,000 iterations in one batch and report an effect-cycle error instead of hanging.
+- `computed()` values invalidate when any dependency changes; reading a stale computed recomputes it once.
+- Reactive updates patch only affected DOM nodes; they do not replace the component's subtree.
+
 ## What to avoid
 
 - Creating `state`/`memo`/`computed` inside conditionals or loops (call-order cache).
-- Async render functions — components must return synchronously in v0.1.0.
+- Reading and writing the same state in one effect without an exit condition (use `batch()` or `untrack()`).

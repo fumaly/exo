@@ -1,11 +1,6 @@
 /** URL matching for discovered routes. */
-import { normalizeUrlPath } from '@exo-js/shared';
-import type { Routable } from './types';
-
-export interface RouteMatch<T extends Routable = Routable> {
-  record: T;
-  params: Record<string, string>;
-}
+import { normalizeUrlPath } from '@fumaly/exo-shared';
+import type { Routable, RouteMatch, RouteParams } from './types';
 
 /** Split a URL pathname into decoded segments. */
 export function splitPath(pathname: string): string[] {
@@ -25,7 +20,8 @@ function decodeSegment(segment: string): string {
 
 /**
  * Match a pathname against route records ordered by precedence.
- * Static segments win over dynamic ones (`/blog/new` beats `/blog/:slug`).
+ * Static segments win over dynamic ones (`/blog/new` beats `/blog/:slug`),
+ * dynamic segments beat catch-alls.
  */
 export function matchRoute<T extends Routable>(
   routes: readonly T[],
@@ -33,27 +29,50 @@ export function matchRoute<T extends Routable>(
 ): RouteMatch<T> | null {
   const parts = splitPath(pathname);
   for (const record of routes) {
-    const match = matchSegments(record.segments, parts);
-    if (match !== null) {
-      return { record, params: match };
+    const params = matchSegments(record.segments, parts);
+    if (params !== null) {
+      return { record, params };
     }
   }
   return null;
 }
 
-/** Match decoded URL parts against a route's pattern segments. */
+/** Segment weight used for precedence: static > dynamic > catch-all > optional. */
+function segmentWeight(segment: string): number {
+  if (segment.startsWith(':')) {
+    return 2;
+  }
+  if (segment.startsWith('*')) {
+    return segment.endsWith('?') ? 0 : 1;
+  }
+  return 3;
+}
+
+/**
+ * Match decoded URL parts against a route's pattern segments.
+ * Catch-all patterns consume the remaining parts.
+ */
 export function matchSegments(
   segments: readonly string[],
   parts: readonly string[],
-): Record<string, string> | null {
-  if (segments.length !== parts.length) {
-    return null;
-  }
-  const params: Record<string, string> = {};
+): RouteParams | null {
+  const params: RouteParams = {};
+  let index = 0;
   for (let i = 0; i < segments.length; i++) {
-    const pattern = segments[i];
-    const part = parts[i];
-    if (pattern === undefined || part === undefined) {
+    const pattern = segments[i]!;
+    if (pattern.startsWith('*')) {
+      const optional = pattern.endsWith('?');
+      const name = pattern.slice(1, optional ? -1 : undefined);
+      const rest = parts.slice(index);
+      if (rest.length === 0 && !optional) {
+        return null;
+      }
+      params[name] = rest.join('/');
+      index = parts.length;
+      continue;
+    }
+    const part = parts[index];
+    if (part === undefined) {
       return null;
     }
     if (pattern.startsWith(':')) {
@@ -61,36 +80,42 @@ export function matchSegments(
     } else if (pattern !== part) {
       return null;
     }
+    index += 1;
+  }
+  if (index !== parts.length) {
+    return null;
   }
   return params;
 }
 
 /**
- * Precedence: routes with more static segments first; static beats dynamic
- * within a position; ties broken deterministically by path.
+ * Precedence: more static segments first; static beats dynamic beats
+ * catch-all at the first differing position; ties broken deterministically.
  */
 export function compareRoutePrecedence<T extends Routable>(a: T, b: T): number {
-  const scoreA = routeScore(a);
-  const scoreB = routeScore(b);
-  if (scoreA !== scoreB) {
-    return scoreB - scoreA;
-  }
-  for (let i = 0; i < a.segments.length; i++) {
-    const segA = a.segments[i] ?? '';
-    const segB = b.segments[i] ?? '';
-    const dynA = segA.startsWith(':') ? 1 : 0;
-    const dynB = segB.startsWith(':') ? 1 : 0;
-    if (dynA !== dynB) {
-      return dynA - dynB;
+  const length = Math.min(a.segments.length, b.segments.length);
+  for (let i = 0; i < length; i++) {
+    const weightA = segmentWeight(a.segments[i]!);
+    const weightB = segmentWeight(b.segments[i]!);
+    if (weightA !== weightB) {
+      return weightB - weightA;
     }
+  }
+  if (a.segments.length !== b.segments.length) {
+    const extra = a.segments.length > b.segments.length ? a.segments : b.segments;
+    const extraIsOptional = extra
+      .slice(length)
+      .every((segment) => segment.startsWith('*') && segment.endsWith('?'));
+    if (extraIsOptional) {
+      // `/docs` should beat `/docs/[[...path]]` for exactly `/docs`.
+      return a.segments.length - b.segments.length;
+    }
+    return b.segments.length - a.segments.length;
   }
   return a.path < b.path ? -1 : a.path > b.path ? 1 : 0;
 }
 
-function routeScore(route: Routable): number {
-  let score = 0;
-  for (const segment of route.segments) {
-    score += segment.startsWith(':') ? 1 : 2;
-  }
-  return score;
+/** True when a route path pattern contains a catch-all segment. */
+export function hasCatchAll(segments: readonly string[]): boolean {
+  return segments.some((segment) => segment.startsWith('*'));
 }

@@ -5,7 +5,7 @@ import {
   isEventHandlerProp,
   mapAttrName,
   serializeStyleObject,
-} from '@exo-js/shared';
+} from '@fumaly/exo-shared';
 import { describe, expect, it } from 'vitest';
 
 describe('attribute mapping', () => {

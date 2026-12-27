@@ -11,7 +11,7 @@
  */
 import { execFile, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +21,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const execFileAsync = promisify(execFile);
 const root = process.env.EXO_ROOT ?? fileURLToPath(new URL('../..', import.meta.url));
 const tarball = process.env.EXO_TARBALL;
+const expectedVersion = (
+  JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8')) as { version: string }
+).version;
 if (tarball === undefined) {
   throw new Error('EXO_TARBALL was not set by the global setup.');
 }
@@ -109,6 +112,30 @@ describe('consumer install', () => {
   }, 300_000);
 
   it('type-checks the generated project against the published types', async () => {
+    await writeFile(
+      path.join(appDir, 'src', 'package-exports.ts'),
+      `import { Form, navigate, useLoaderData, type LoaderContext } from '@fumaly/exo/router';
+import { CookieJar, renderToString, type Middleware } from '@fumaly/exo/server';
+import { mount, unmount, type MountHandle } from '@fumaly/exo/client';
+import { invokeServerAction, type ServerActionEndpointOptions } from '@fumaly/exo/actions';
+
+export type ExportsSmoke = {
+  context: LoaderContext;
+  middleware: Middleware;
+  mount: typeof mount;
+  unmount: typeof unmount;
+  handle: MountHandle | null;
+  form: typeof Form;
+  navigate: typeof navigate;
+  loaderData: typeof useLoaderData;
+  render: typeof renderToString;
+  cookies: typeof CookieJar;
+  invoke: typeof invokeServerAction;
+  endpoint: ServerActionEndpointOptions | null;
+};
+`,
+      'utf8',
+    );
     await run(
       'npm',
       ['install', '--no-audit', '--no-fund', '--loglevel=error', '--save-dev', 'typescript@5.9.3'],
@@ -118,11 +145,63 @@ describe('consumer install', () => {
     expect(output).toBe('');
   }, 300_000);
 
+  it('imports every documented subpath at runtime', async () => {
+    const script = [
+      "const names = ['@fumaly/exo', '@fumaly/exo/router', '@fumaly/exo/server', '@fumaly/exo/client', '@fumaly/exo/actions'];",
+      'const mods = await Promise.all(names.map((name) => import(name)));',
+      "if (mods.some((mod) => Object.keys(mod).length === 0)) throw new Error('empty export');",
+      "console.log(names.map((name, index) => name + ':' + Object.keys(mods[index]).length).join(' '));",
+    ].join('\n');
+    const output = await run('node', ['--input-type=module', '-e', script], appDir);
+    expect(output).toContain('@fumaly/exo/router');
+    expect(output).toContain('@fumaly/exo/server');
+    expect(output).toContain('@fumaly/exo/client');
+    expect(output).toContain('@fumaly/exo/actions');
+  }, 60_000);
+
+  it('inspects the project as JSON', async () => {
+    const output = await run(
+      'node',
+      ['node_modules/@fumaly/exo/dist/cli.js', 'inspect', '--json'],
+      appDir,
+    );
+    const report = JSON.parse(output) as {
+      config: { app: { name: string } };
+      routes: { path: string }[];
+      actions: string[];
+    };
+    expect(report.config.app.name).toBe('my-app');
+    expect(report.routes.map((route) => route.path)).toContain('/');
+    expect(report.actions).toEqual([]);
+  }, 60_000);
+
+  it('checks configuration and routes', async () => {
+    const output = await run(
+      'node',
+      ['node_modules/@fumaly/exo/dist/cli.js', 'check', '--no-types'],
+      appDir,
+    );
+    expect(output).toContain('ok');
+    expect(output).toContain('page(s)');
+  }, 60_000);
+
+  it('plans an upgrade without writing', async () => {
+    const before = await readFile(path.join(appDir, 'package.json'), 'utf8');
+    const output = await run(
+      'node',
+      ['node_modules/@fumaly/exo/dist/cli.js', 'upgrade', '--dry-run'],
+      appDir,
+    );
+    expect(output).toContain('@fumaly/exo');
+    expect(output).toContain(`^${expectedVersion}`);
+    expect(await readFile(path.join(appDir, 'package.json'), 'utf8')).toBe(before);
+  }, 60_000);
+
   it('runs the CLI through npx @fumaly/exo and npm exec -- exo', async () => {
     const viaNpx = await run('npx', ['--no-install', '@fumaly/exo', '--version'], appDir);
-    expect(viaNpx.trim().endsWith('0.1.0')).toBe(true);
+    expect(viaNpx.trim().endsWith(expectedVersion)).toBe(true);
     const viaExec = await run('npm', ['exec', '--', 'exo', '--version'], appDir);
-    expect(viaExec.trim().endsWith('0.1.0')).toBe(true);
+    expect(viaExec.trim().endsWith(expectedVersion)).toBe(true);
   }, 120_000);
 });
 
@@ -163,7 +242,7 @@ describe('exo dev', () => {
     expect(html).toContain('Welcome to');
     expect(html).toContain('exo-counter-value');
     expect(html).toMatch(/<script type="module" src="\/chunks\/[^"]+\.js"><\/script>/);
-    expect(html).toMatch(/<link rel="stylesheet" href="\/chunks\/[^"]+\.css">/);
+    expect(html).toMatch(/<link rel="stylesheet" href="\/chunks\/[^"]+\.css"[^>]*>/);
   });
 
   it('serves the about page', async () => {
@@ -178,14 +257,14 @@ describe('exo dev', () => {
     const response = await fetch(`http://localhost:${port}${entry}`);
     expect(response.status).toBe(200);
     const js = await response.text();
-    expect(js).toContain('hydrate');
+    expect(js).toContain('exo-app');
     expect(js).not.toContain('@fumaly/exo/server');
     expect(js).not.toContain('node:http');
   });
 
   it('serves CSS from the dev server', async () => {
     const home = await (await fetch(`http://localhost:${port}/`)).text();
-    const cssHref = /<link rel="stylesheet" href="([^"]+)">/.exec(home)?.[1];
+    const cssHref = /<link rel="stylesheet" href="([^"]+)"[^>]*>/.exec(home)?.[1];
     expect(cssHref).toBeDefined();
     const response = await fetch(`http://localhost:${port}${cssHref}`);
     expect(response.status).toBe(200);
@@ -282,7 +361,7 @@ describe('exo start (production server)', () => {
     expect(html).toMatch(
       /<script type="module" src="\/chunks\/exo-page-index-[^"]+\.js"><\/script>/,
     );
-    expect(html).toMatch(/<link rel="stylesheet" href="\/chunks\/[^"]+\.css">/);
+    expect(html).toMatch(/<link rel="stylesheet" href="\/chunks\/[^"]+\.css"[^>]*>/);
   });
 
   it('serves the hashed client chunk with immutable caching', async () => {
@@ -292,7 +371,7 @@ describe('exo start (production server)', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toContain('immutable');
     const js = await response.text();
-    expect(js).toContain('hydrate');
+    expect(js).toContain('exo-app');
     expect(js).not.toContain('node:http');
   });
 

@@ -1,13 +1,13 @@
-import { h } from '@exo-js/core';
-import type { ApiRouteRecord, PageRouteRecord, RouteRecord } from '@exo-js/router';
+import { h } from '@fumaly/exo-core';
+import type { ApiRouteRecord, PageRouteRecord, RouteRecord } from '@fumaly/exo-router';
 import {
   type ApiModule,
   createRequestHandler,
   createServer,
   type HandlerOptions,
   type PageAssets,
-} from '@exo-js/server';
-import type { ComponentFunction, Props } from '@exo-js/shared';
+} from '@fumaly/exo-server';
+import type { ComponentFunction, Props } from '@fumaly/exo-shared';
 import { afterAll, describe, expect, it } from 'vitest';
 
 const servers: Array<() => Promise<void>> = [];
@@ -29,6 +29,15 @@ function page(
     path,
     segments,
     file: `virtual:${path}`,
+    layouts: [],
+    errorFile: null,
+    loadingFile: null,
+    notFoundFile: null,
+    group: null,
+    layoutModules: [],
+    errorModule: null,
+    loadingModule: null,
+    notFoundModule: null,
     load: async () => ({ default: render, metadata }),
   };
 }
@@ -150,7 +159,9 @@ describe('request handler: pages', () => {
     );
     const html = await (await handler(request('/'))).text();
     expect(html).toContain('<script type="module" src="/chunks/page-index-ABC.js"></script>');
-    expect(html).toContain('<link rel="stylesheet" href="/chunks/page-index-CSS.css">');
+    expect(html).toContain(
+      '<link rel="stylesheet" href="/chunks/page-index-CSS.css" data-exo-css>',
+    );
   });
 
   it('uses the custom 404 page when configured', async () => {
@@ -184,14 +195,14 @@ describe('request handler: pages', () => {
     const handler = createRequestHandler(handlerOptions([page('/', [], Hello)]));
     const response = await handler(request('/', { method: 'POST' }));
     expect(response.status).toBe(405);
-    expect(response.headers.get('allow')).toBe('GET, HEAD, OPTIONS');
+    expect(response.headers.get('allow')).toBe('GET, HEAD, POST, OPTIONS');
   });
 
   it('answers OPTIONS on pages', async () => {
     const handler = createRequestHandler(handlerOptions([page('/', [], Hello)]));
     const response = await handler(request('/', { method: 'OPTIONS' }));
     expect(response.status).toBe(204);
-    expect(response.headers.get('allow')).toBe('GET, HEAD, OPTIONS');
+    expect(response.headers.get('allow')).toBe('GET, HEAD, POST, OPTIONS');
   });
 
   it('reports missing default exports with a helpful error', async () => {
@@ -202,6 +213,15 @@ describe('request handler: pages', () => {
           path: '/',
           segments: [],
           file: 'src/pages/index.tsx',
+          layouts: [],
+          errorFile: null,
+          loadingFile: null,
+          notFoundFile: null,
+          group: null,
+          layoutModules: [],
+          errorModule: null,
+          loadingModule: null,
+          notFoundModule: null,
           load: async () => ({}),
         },
       ]),

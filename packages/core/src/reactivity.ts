@@ -14,7 +14,7 @@
  * effects own the effects created during a component render, so everything
  * created inside a component is disposed when the component unmounts.
  */
-import { devWarn } from '@exo-js/shared';
+import { devWarn } from '@fumaly/exo-shared';
 
 type CleanupFn = () => void;
 
@@ -110,6 +110,9 @@ export class EffectNode implements Subscriber, TrackingTarget, Disposable {
   renderCache: unknown[] = [];
   renderCacheIndex = 0;
   private cleanups: CleanupFn[] = [];
+  /** Mount hooks registered by onMount(); flushed after DOM insertion. */
+  mountHooks: Array<() => void> = [];
+  mountFlushed = false;
   /** @internal disposed flag is read by the renderers. */
   disposed = false;
 
@@ -132,9 +135,30 @@ export class EffectNode implements Subscriber, TrackingTarget, Disposable {
     }
     this.disposed = true;
     pendingEffects.delete(this);
+    pendingMountEffects.delete(this);
+    this.mountHooks = [];
     this.runCleanups();
     this.disposeOwned();
+    if (this.renderScope) {
+      this.disposeRenderCache();
+    }
     this.detachDeps();
+  }
+
+  /**
+   * Render-scoped cells created by state/memo/computed survive re-renders but
+   * must be released on unmount. Only cells that subscribe to other signals
+   * (memos and computeds) hold references, so only those need disposal.
+   */
+  private disposeRenderCache(): void {
+    const cache = this.renderCache;
+    this.renderCache = [];
+    for (const cell of cache) {
+      const disposable = cell as { dispose?: () => void };
+      if (typeof disposable?.dispose === 'function') {
+        disposable.dispose();
+      }
+    }
   }
 
   private runCleanups(): void {
@@ -292,7 +316,9 @@ class MemoSignal<T> implements Dep, Subscriber, TrackingTarget, Disposable {
 
 let activeTarget: ActiveTarget | null = null;
 const pendingEffects = new Set<EffectNode>();
+const pendingMountEffects = new Set<EffectNode>();
 let flushQueued = false;
+let batchDepth = 0;
 let ssrMode = false;
 
 function scheduleEffect(node: EffectNode): void {
@@ -308,6 +334,9 @@ function scheduleEffect(node: EffectNode): void {
 
 function flushEffectsInternal(): void {
   flushQueued = false;
+  if (batchDepth > 0) {
+    return;
+  }
   let runs = 0;
   while (pendingEffects.size > 0) {
     const node = pendingEffects.values().next().value;
@@ -331,11 +360,108 @@ function flushEffectsInternal(): void {
       console.error(`[exo] Effect "${node.name}" failed:`, error);
     }
   }
+  if (!flushingMounts) {
+    flushingMounts = true;
+    try {
+      flushMountHooks();
+    } finally {
+      flushingMounts = false;
+    }
+  }
 }
+
+let flushingMounts = false;
 
 /** Process all pending effect runs synchronously (used by tests and tooling). */
 export function flushEffects(): void {
+  if (batchDepth > 0) {
+    return;
+  }
   flushEffectsInternal();
+}
+
+/**
+ * Group reactive writes so dependent effects run once at the end.
+ *
+ * ```ts
+ * batch(() => { count.value = 1; name.value = 'exo'; });
+ * ```
+ */
+export function batch<T>(fn: () => T): T {
+  if (typeof fn !== 'function') {
+    throw new TypeError(`[exo] batch() expects a function, received ${typeof fn}.`);
+  }
+  batchDepth += 1;
+  try {
+    return fn();
+  } finally {
+    batchDepth -= 1;
+    if (batchDepth === 0) {
+      flushEffectsInternal();
+    }
+  }
+}
+
+/**
+ * Read reactive values without subscribing the current effect to them.
+ * Useful when an effect needs a value but must not re-run for it.
+ */
+export function untrack<T>(fn: () => T): T {
+  if (typeof fn !== 'function') {
+    throw new TypeError(`[exo] untrack() expects a function, received ${typeof fn}.`);
+  }
+  const previous = activeTarget;
+  activeTarget = null;
+  try {
+    return fn();
+  } finally {
+    activeTarget = previous;
+  }
+}
+
+/** True while the process is rendering on the server. */
+export function isSSRMode(): boolean {
+  return ssrMode;
+}
+
+/** @internal Register a mount hook on the active render effect. */
+export function queueMountHook(fn: () => void): void {
+  if (activeTarget instanceof EffectNode) {
+    activeTarget.mountHooks.push(fn);
+    pendingMountEffects.add(activeTarget);
+    return;
+  }
+  if (ssrMode) {
+    return;
+  }
+  devWarn('onMount() was called outside of a component render and was ignored.');
+}
+
+/**
+ * Run mount hooks for effects created since the last flush. Renderers call
+ * this once the subtree is attached to the DOM.
+ */
+export function flushMountHooks(): void {
+  if (pendingMountEffects.size === 0) {
+    return;
+  }
+  const nodes = [...pendingMountEffects];
+  pendingMountEffects.clear();
+  for (const node of nodes) {
+    if (node.disposed || node.mountFlushed) {
+      continue;
+    }
+    node.mountFlushed = true;
+    const hooks = node.mountHooks;
+    node.mountHooks = [];
+    for (const hook of hooks) {
+      try {
+        hook();
+      } catch (error) {
+        console.error('[exo] onMount() callback failed:', error);
+      }
+    }
+  }
 }
 
 function safeCall(fn: CleanupFn): void {
@@ -360,6 +486,11 @@ export function state<T>(initial: T): State<T> {
   const cell = renderCell(() => new StateSignal(initial));
   return cell as State<T>;
 }
+
+/** Alias of `state()`; both names describe the same primitive. */
+export const signal = state;
+
+export type Signal<T> = State<T>;
 
 /**
  * Return the render-cached cell, or create one. Used by state/memo/computed
@@ -477,9 +608,15 @@ export function setSSRMode(enabled: boolean): void {
 }
 
 /** @internal Create a component render scope. */
-export function createRenderEffect(render: () => void, name: string): EffectNode {
+export function createRenderEffect(
+  render: () => void,
+  name: string,
+  options: { adopt?: boolean } = {},
+): EffectNode {
   const node = new EffectNode(render, name, true);
-  if (activeTarget instanceof EffectNode) {
+  // A component's own render effect outlives its parent's render. Effects
+  // created inside the component body are adopted by it instead.
+  if (options.adopt !== false && activeTarget instanceof EffectNode) {
     activeTarget.adopt(node);
   }
   return node;

@@ -1,7 +1,7 @@
 {
   "name": "@fumaly/exo",
-  "version": "0.1.0",
-  "description": "@fumaly/exo — an independent full-stack JavaScript web framework: JSX components, fine-grained reactivity, file-based routing, SSR, hydration, API routes and a production build system.",
+  "version": "0.2.0",
+  "description": "@fumaly/exo \u2014 an independent full-stack JavaScript web framework: JSX components, fine-grained reactivity, file-based routing, SSR, hydration, API routes and a production build system.",
   "type": "module",
   "license": "MIT",
   "author": "fumaly",
@@ -32,7 +32,9 @@
   "publishConfig": {
     "access": "public"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/chunks/*.js"
+  ],
   "bin": {
     "exo": "./dist/cli.js"
   },
@@ -49,6 +51,21 @@
       "types": "./dist/types/src/server.d.ts",
       "import": "./dist/server.js",
       "default": "./dist/server.js"
+    },
+    "./router": {
+      "types": "./dist/types/src/router.d.ts",
+      "import": "./dist/router.js",
+      "default": "./dist/router.js"
+    },
+    "./client": {
+      "types": "./dist/types/src/client.d.ts",
+      "import": "./dist/client.js",
+      "default": "./dist/client.js"
+    },
+    "./actions": {
+      "types": "./dist/types/src/actions.d.ts",
+      "import": "./dist/actions.js",
+      "default": "./dist/actions.js"
     },
     "./jsx-runtime": {
       "types": "./dist/types/src/jsx-runtime.d.ts",
@@ -70,6 +87,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "vitest run",
+    "bench": "node benchmarks/run.mjs",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm -r --filter \"./examples/*\" run typecheck",

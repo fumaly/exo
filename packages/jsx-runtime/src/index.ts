@@ -5,8 +5,8 @@
  * `jsxImportSource: "@fumaly/exo"` emits imports from `@fumaly/exo/jsx-runtime`
  * (production) or `@fumaly/exo/jsx-dev-runtime` (development).
  */
-import { createJsxVNode } from '@exo-js/core';
-import { Fragment, type Props, type RenderResult, type VNode } from '@exo-js/shared';
+import { createJsxVNode } from '@fumaly/exo-core';
+import { Fragment, type Props, type RenderResult, type VNode } from '@fumaly/exo-shared';
 
 export type { JSX } from './jsx-types';
 export { Fragment };

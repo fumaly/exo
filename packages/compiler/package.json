@@ -1,6 +1,6 @@
 {
-  "name": "@exo-js/compiler",
-  "version": "0.1.0",
+  "name": "@fumaly/exo-compiler",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@exo-js/shared": "workspace:*",
+    "@fumaly/exo-shared": "workspace:*",
     "esbuild": "^0.28.0"
   }
 }
