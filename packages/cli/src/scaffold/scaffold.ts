@@ -1,6 +1,5 @@
 /**
- * Project generation: the single implementation shared by the
- * `create-exo-app` CLI and `exo create`.
+ * Project generation for `exo create`.
  *
  * It copies one of the shipped templates, fills placeholders, optionally
  * installs dependencies and optionally initializes git. Existing files are
@@ -19,6 +18,7 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
+import { VERSION } from '../version.js';
 import type { PackageManagerName, TemplateName } from './args.js';
 import {
   normalizePackageName,
@@ -38,7 +38,6 @@ import {
   isPackageManagerAvailable,
 } from './package-manager.js';
 import { resolveTemplatesDir, TEMPLATES, templatePath } from './templates.js';
-import { EXO_VERSION } from './version.js';
 
 export type ScaffoldErrorCode =
   | 'INVALID_NAME'
@@ -308,7 +307,7 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
   } catch {
     throw new ScaffoldError(
       'TEMPLATE_MISSING',
-      `Template "${templateName}" is missing from ${templatesDir}. Reinstall create-exo-app.`,
+      `Template "${templateName}" is missing from ${templatesDir}. Reinstall @fumaly/exo.`,
     );
   }
 
@@ -317,7 +316,7 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
     await mkdir(path.dirname(target), { recursive: true });
   }
 
-  const exoVersion = options.exoVersion ?? EXO_VERSION;
+  const exoVersion = options.exoVersion ?? VERSION;
   const packageManagerName =
     options.packageManager ??
     (

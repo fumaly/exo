@@ -34,8 +34,6 @@ const PKG_SUBPATHS = {
   'jsx-runtime/dev': 'packages/jsx-runtime/src/dev.ts',
 };
 
-const SCAFFOLDER_PACKAGE = 'packages/create-exo-app';
-
 const INTERNAL_PACKAGES = [
   'jsx-runtime',
   'bundler',
@@ -65,15 +63,6 @@ function resolveWorkspaceImport(specifier) {
   throw new Error(`[exo] Unknown internal package: ${specifier}`);
 }
 
-/** Resolve "create-exo-app[/sub]" to the workspace scaffolder sources. */
-function resolveScaffolderImport(specifier) {
-  const rest = specifier.slice('create-exo-app'.length).replace(/^\//, '');
-  if (rest === '') {
-    return path.join(root, SCAFFOLDER_PACKAGE, 'src', 'index.ts');
-  }
-  return path.join(root, SCAFFOLDER_PACKAGE, 'src', `${rest}.ts`);
-}
-
 function workspaceResolverPlugin() {
   return {
     name: 'exo-workspace-resolver',
@@ -81,11 +70,6 @@ function workspaceResolverPlugin() {
       build.onResolve({ filter: /^@fumaly\/exo-/ }, (args) => {
         const target = resolveWorkspaceImport(args.path);
         return { path: target };
-      });
-      // `exo create` is implemented on top of the create-exo-app package;
-      // bundle it so the published CLI has no extra dependency.
-      build.onResolve({ filter: /^create-exo-app(\/|$)/ }, (args) => {
-        return { path: resolveScaffolderImport(args.path) };
       });
     },
   };
@@ -168,10 +152,10 @@ async function bundleRuntime() {
 
 /**
  * Copy the official project templates into dist so `exo create` works from
- * the published tarball without the create-exo-app package installed.
+ * the published tarball.
  */
 async function copyTemplates() {
-  const from = path.join(root, SCAFFOLDER_PACKAGE, 'templates');
+  const from = path.join(root, 'templates');
   const to = path.join(dist, 'scaffold-templates');
   await rm(to, { recursive: true, force: true });
   await mkdir(to, { recursive: true });
@@ -222,16 +206,13 @@ async function rewriteDeclarationImports() {
     // Rewrite internal package specifiers in both single/double quotes,
     // including the `import("@fumaly/exo-core").Type` form emitted by tsc.
     const updated = source.replace(
-      /(['"])(?:@fumaly\/exo(?:-([a-z-]+))?|(create-exo-app))(?:\/([^'"]+))?\1/g,
-      (match, quote, pkg, scaffolder, sub) => {
-        if (pkg === undefined && scaffolder === undefined) {
-          return match;
-        }
+      /(['"])(@fumaly\/exo-[a-z-]+)(?:\/([^'"]+))?\1/g,
+      (_match, quote, specifier, sub) => {
         const suffix = sub !== undefined ? `/${sub}` : '';
-        const sourceTarget =
-          scaffolder !== undefined
-            ? resolveScaffolderImport(`create-exo-app${suffix}`).replace(/\.ts$/, '.d.ts')
-            : resolveWorkspaceImport(`@fumaly/exo-${pkg}${suffix}`).replace(/\.ts$/, '.d.ts');
+        const sourceTarget = resolveWorkspaceImport(`${specifier}${suffix}`).replace(
+          /\.ts$/,
+          '.d.ts',
+        );
         const target = path.join(typesDir, path.relative(root, sourceTarget));
         const relative = toPosix(path.relative(path.dirname(file), target));
         rewritten += 1;

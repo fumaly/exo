@@ -1,11 +1,11 @@
 /**
- * External consumer tests for the `create-exo-app` scaffolder.
+ * External consumer tests for `exo create`.
  *
- * The scaffolder and the framework are installed from their packed tarballs
- * (no workspace symlinks), then every template is generated, type-checked,
- * built and run. The minimal template is additionally hydrated in happy-dom
- * against the real production client bundle; the other templates are verified
- * over HTTP (server rendering, dynamic routes, 404s and form actions).
+ * The framework is installed from its packed tarball (no workspace symlinks),
+ * then every template is generated, type-checked, built and run. The minimal
+ * template is additionally hydrated in happy-dom against the real production
+ * client bundle; the other templates are verified over HTTP (server rendering,
+ * dynamic routes, 404s and form actions).
  */
 import { execFile, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -19,10 +19,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const execFileAsync = promisify(execFile);
 const root = process.env.EXO_ROOT ?? fileURLToPath(new URL('../..', import.meta.url));
 const exoTarball = process.env.EXO_TARBALL;
-const scaffolderTarball = process.env.CREATE_EXO_APP_TARBALL;
 
-if (exoTarball === undefined || scaffolderTarball === undefined) {
-  throw new Error('Tarball paths were not set by the integration global setup.');
+if (exoTarball === undefined) {
+  throw new Error('The @fumaly/exo tarball path was not set by the integration global setup.');
 }
 
 const TEMPLATES = ['minimal', 'dashboard', 'blog', 'forms'] as const;
@@ -106,18 +105,14 @@ async function entryChunkFor(appDir: string, prefix: string): Promise<string> {
 }
 
 beforeAll(async () => {
-  workDir = await mkdtemp(path.join(tmpdir(), 'exo-create-exo-app-'));
+  workDir = await mkdtemp(path.join(tmpdir(), 'exo-create-'));
   appsDir = path.join(workDir, 'apps');
   await mkdir(appsDir, { recursive: true });
   await writeFile(
     path.join(workDir, 'package.json'),
     JSON.stringify({ name: 'consumer', private: true }),
   );
-  await run(
-    'npm',
-    ['install', '--no-audit', '--no-fund', '--loglevel=error', scaffolderTarball],
-    workDir,
-  );
+  await run('npm', ['install', '--no-audit', '--no-fund', '--loglevel=error', exoTarball], workDir);
 }, 300_000);
 
 afterAll(async () => {
@@ -126,25 +121,25 @@ afterAll(async () => {
   }
 });
 
-describe('create-exo-app from a tarball', () => {
+describe('exo create from a tarball', () => {
   it('exposes the binary and its metadata', async () => {
-    const bin = path.join(workDir, 'node_modules', '.bin', 'create-exo-app');
+    const bin = path.join(workDir, 'node_modules', '.bin', 'exo');
     expect(existsSync(bin)).toBe(true);
-    const version = await run('npx', ['--no-install', 'create-exo-app', '--version'], workDir);
-    expect(version.trim()).toBe('create-exo-app 0.3.0');
+    const version = await run('npx', ['--no-install', 'exo', '--version'], workDir);
+    expect(version.trim()).toBe('0.3.0');
 
     const pkg = JSON.parse(
-      await readFile(path.join(workDir, 'node_modules', 'create-exo-app', 'package.json'), 'utf8'),
+      await readFile(path.join(workDir, 'node_modules', '@fumaly', 'exo', 'package.json'), 'utf8'),
     ) as { name: string; version: string; license: string; bin: Record<string, string> };
-    expect(pkg.name).toBe('create-exo-app');
+    expect(pkg.name).toBe('@fumaly/exo');
     expect(pkg.version).toBe('0.3.0');
     expect(pkg.license).toBe('MIT');
-    expect(pkg.bin['create-exo-app']).toBe('./dist/bin.js');
+    expect(pkg.bin.exo).toBe('./dist/cli.js');
   }, 120_000);
 
   it('prints help', async () => {
-    const out = await run('npx', ['--no-install', 'create-exo-app', '--help'], workDir);
-    expect(out).toContain('npx create-exo-app my-app');
+    const out = await run('npx', ['--no-install', 'exo', 'create', '--help'], workDir);
+    expect(out).toContain('npx @fumaly/exo create my-app');
     expect(out).toContain('--package-manager');
   }, 120_000);
 
@@ -155,7 +150,8 @@ describe('create-exo-app from a tarball', () => {
         'npx',
         [
           '--no-install',
-          'create-exo-app',
+          'exo',
+          'create',
           name,
           '--template',
           template,
@@ -208,7 +204,7 @@ describe('create-exo-app from a tarball', () => {
 
     const occupied = await runExpectingFailure(
       'npx',
-      ['--no-install', 'create-exo-app', 'occupied', '--yes', '--no-install', '--no-git'],
+      ['--no-install', 'exo', 'create', 'occupied', '--yes', '--no-install', '--no-git'],
       appsDir,
     );
     expect(occupied.code).not.toBe(0);
@@ -219,7 +215,7 @@ describe('create-exo-app from a tarball', () => {
 
     const invalidName = await runExpectingFailure(
       'npx',
-      ['--no-install', 'create-exo-app', 'bad!name', '--yes'],
+      ['--no-install', 'exo', 'create', 'bad!name', '--yes'],
       appsDir,
     );
     expect(invalidName.code).not.toBe(0);
@@ -227,7 +223,7 @@ describe('create-exo-app from a tarball', () => {
 
     const unknownFlag = await runExpectingFailure(
       'npx',
-      ['--no-install', 'create-exo-app', 'x', '--bogus'],
+      ['--no-install', 'exo', 'create', 'x', '--bogus'],
       appsDir,
     );
     expect(unknownFlag.code).toBe(2);

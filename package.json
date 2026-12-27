@@ -96,8 +96,7 @@
     "format": "biome format --write .",
     "pack:check": "npm pack --dry-run",
     "prepack": "node scripts/build.mjs",
-    "verify:packages": "node scripts/verify-packages.mjs",
-    "build:scaffolder": "pnpm --filter create-exo-app run build"
+    "verify:packages": "node scripts/verify-packages.mjs"
   },
   "dependencies": {
     "esbuild": "^0.28.0"

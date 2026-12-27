@@ -55,15 +55,11 @@ Guards ensure server-only modules (Node builtins, `@fumaly/exo/server`, API rout
 ## Release build (`scripts/build.mjs`)
 
 - bundles the public runtime entries (`index`, `server`, `jsx-runtime`, `jsx-dev-runtime`) in **one** esbuild invocation with code splitting, so all subpaths share one runtime instance (single VNode class identity);
-- bundles the CLI separately, with `esbuild` kept external as a runtime dependency, and bundles the `create-exo-app` scaffolder into it so `exo create` needs no extra dependency;
-- copies the official templates from `packages/create-exo-app/templates` to `dist/scaffold-templates`, which is where the bundled scaffolder looks at runtime;
+- bundles the CLI separately, with `esbuild` kept external as a runtime dependency, including the `exo create` scaffolder so project generation needs no extra dependency;
+- copies the official templates from `templates/` to `dist/scaffold-templates`, which is where `exo create` looks at runtime;
 - emits the declaration tree with `tsc`, then rewrites internal `@fumaly/exo-*` and `@fumaly/exo/<subpath>` specifiers (including `import("...")` type references) to paths inside `dist/types`, so the published types are self-contained and do not reference workspace files;
 - the result is a single publishable package with exactly one runtime dependency (`esbuild`).
 
-`packages/create-exo-app` is built and published separately (`tsc` → `dist/`, `templates/` shipped
-as-is). It has no dependency on the framework package at build time or runtime; generated projects
-depend on `@fumaly/exo` from the registry.
-
 ## Tests
 
-Unit tests live in each package (`packages/*/test`). Integration tests in `tests/integration` pack the real tarballs on every run, run `exo create` in a temp directory, `npm install` the tarball, type-check the generated project against the published types, and exercise `exo inspect`, `exo check`, `exo upgrade --dry-run`, `exo dev` (SSR, hydration entry, CSS, API, public files, 404, live rebuild), `exo build` and `exo start`. The showcase fixture covers nested layouts, loaders, route groups, actions, forms, middleware, sessions and security headers; the bundler test spawns the built production server of a fixture app and verifies it over HTTP. A second consumer test installs the packed `create-exo-app`, generates all four templates, installs the packed framework in each, and type-checks, builds, serves and hydrates them.
+Unit tests live in each package (`packages/*/test`). Integration tests in `tests/integration` pack the real tarballs on every run, run `exo create` in a temp directory, `npm install` the tarball, type-check the generated project against the published types, and exercise `exo inspect`, `exo check`, `exo upgrade --dry-run`, `exo dev` (SSR, hydration entry, CSS, API, public files, 404, live rebuild), `exo build` and `exo start`. The showcase fixture covers nested layouts, loaders, route groups, actions, forms, middleware, sessions and security headers; the bundler test spawns the built production server of a fixture app and verifies it over HTTP. A second consumer test installs the packed framework, runs `exo create` for all four templates, type-checks, builds, serves and hydrates them.

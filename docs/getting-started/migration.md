@@ -76,15 +76,14 @@ pnpm add @fumaly/exo@0.3.0
 npm install @fumaly/exo@0.3.0
 ```
 
-### New: `create-exo-app`
+### Project scaffolding
 
 ```bash
-npx create-exo-app my-app
+npx @fumaly/exo create my-app
 ```
 
-The scaffolder is an independent package with four templates (`minimal`, `dashboard`, `blog`,
-`forms`). `npx @fumaly/exo create my-app` still works and now uses the same implementation. See
-[create-exo-app](./create-exo-app.md).
+`exo create` ships with the framework package and offers four templates (`minimal`, `dashboard`,
+`blog`, `forms`). See [create](./create.md).
 
 ### Behaviour changes worth knowing
 

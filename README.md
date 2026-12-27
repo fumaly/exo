@@ -23,32 +23,18 @@ This page is rendered on the server and hydrated in the browser, with no configu
 ## Quick start
 
 ```bash
-npx create-exo-app my-app
+npx @fumaly/exo create my-app
 cd my-app
 npm run dev
 ```
 
-`create-exo-app` is the official scaffolder. It installs dependencies for you and asks which
-template you want: `minimal`, `dashboard`, `blog` or `forms`.
+`exo create` is the official scaffolder. It installs dependencies for you and asks which template
+you want: `minimal`, `dashboard`, `blog` or `forms`.
 
-The equivalent package-manager runners work too:
-
-```bash
-pnpm create exo-app my-app
-yarn create exo-app my-app
-bun create exo-app my-app
-```
-
-Prefer a non-interactive run? `npx create-exo-app my-app --template dashboard --yes`.
+Prefer a non-interactive run? `npx @fumaly/exo create my-app --template dashboard --yes`.
 
 Open the printed URL (`http://localhost:3000` by default). The generated app includes pages, a
 reactive component, CSS, and a working layout.
-
-The framework CLI can still scaffold a project, using the same templates:
-
-```bash
-npx @fumaly/exo create my-app --template minimal
-```
 
 The package is named `@fumaly/exo` and its command is `exo`:
 
@@ -76,8 +62,7 @@ npx @fumaly/exo --version
 
 | Command                       | Description                                                           |
 | ----------------------------- | --------------------------------------------------------------------- |
-| `npx create-exo-app <name>`   | Recommended: create a project with the official scaffolder            |
-| `exo create <name>`           | Create a project (`--template`, `--dir`, `--install`; same templates) |
+| `exo create <name>`           | Create a project from a template (`--template`, `--dir`, `--install`) |
 | `exo dev`                     | Start the dev server (`--port`, `--host`, `--open`)                   |
 | `exo build`                   | Build for production into `dist/`                                     |
 | `exo start`                   | Start the production server (`--port`, `--host`)                      |
@@ -203,7 +188,7 @@ The [documentation](./docs/getting-started/introduction.md#limitations) describe
 - [`dashboard`](./examples/dashboard): nested layouts and layout/page loaders
 - [`forms`](./examples/forms): route actions and server action forms
 
-The scaffolding templates in `packages/create-exo-app/templates` are the canonical starting points;
+The scaffolding templates in `templates/` are the canonical starting points;
 the examples show individual features in isolation.
 
 ## Documentation
@@ -215,7 +200,7 @@ the examples show individual features in isolation.
 - [Architecture](./docs/architecture.md)
 - [Testing](./docs/development/testing.md)
 - [Benchmarks](./docs/development/benchmarks.md)
-- [Project creation with create-exo-app](./docs/getting-started/create-exo-app.md)
+- [Project creation with exo create](./docs/getting-started/create.md)
 - [Migration from v0.1.0 and v0.2.0](./docs/getting-started/migration.md)
 
 ## Contributing

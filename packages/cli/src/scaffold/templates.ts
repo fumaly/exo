@@ -50,11 +50,12 @@ export function findTemplate(name: string): TemplateDefinition | undefined {
 function candidateDirs(): string[] {
   const here = path.dirname(fileURLToPath(import.meta.url));
   return [
-    // `create-exo-app` package: <pkg>/dist/templates.js or <pkg>/src/templates.ts
-    path.resolve(here, '..', 'templates'),
-    // Bundled inside `@fumaly/exo` (dist/cli.js): dist/scaffold-templates
+    // Bundled CLI: dist/cli.js next to dist/scaffold-templates.
     path.resolve(here, 'scaffold-templates'),
-    path.resolve(here, '..', 'scaffold-templates'),
+    // Source checkout: packages/cli/src/scaffold → <repo>/templates.
+    path.resolve(here, '..', '..', '..', '..', 'templates'),
+    // Defensive fallback for a package that ships templates at its root.
+    path.resolve(here, '..', 'templates'),
   ];
 }
 
@@ -87,8 +88,8 @@ export async function resolveTemplatesDir(explicit?: string): Promise<string> {
   }
   if (found.length === 0) {
     throw new Error(
-      `[create-exo-app] Project templates are missing. Looked in:\n  ${candidates.join('\n  ')}\n` +
-        'Reinstall create-exo-app, or set EXO_TEMPLATES_DIR to a directory containing the template folders.',
+      `[exo] Project templates are missing. Looked in:\n  ${candidates.join('\n  ')}\n` +
+        'Reinstall @fumaly/exo, or set EXO_TEMPLATES_DIR to a directory containing the template folders.',
     );
   }
   return found[0] as string;

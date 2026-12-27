@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Project scaffolding moves to `exo create`
+
+- Removed the separately published `create-exo-app` package. Project generation now ships with
+  `@fumaly/exo`: `npx @fumaly/exo create my-app`.
+- `exo create` gained the full scaffolder feature set: interactive prompts, `--template`, `--dir`,
+  `--package-manager`, `--install`/`--no-install`, `--git`/`--no-git`, `--yes`, `--help` and
+  `--version`.
+- Templates moved to `templates/` and are copied to `dist/scaffold-templates` by the release build.
+- CI and release workflows now build, test and publish only `@fumaly/exo`.
+
 ## 0.3.0
 
 The stability and developer-experience release. The runtime API is unchanged; the milestone fixes

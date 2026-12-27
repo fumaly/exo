@@ -7,10 +7,10 @@
 
 ## Create a new project
 
-The recommended path is the official scaffolder:
+The official way to start is the framework CLI:
 
 ```bash
-npx create-exo-app my-app
+npx @fumaly/exo create my-app
 cd my-app
 npm run dev
 ```
@@ -19,18 +19,16 @@ It prompts for a template (`minimal`, `dashboard`, `blog`, `forms`), a package m
 to initialize git, then installs dependencies. Non-interactive usage:
 
 ```bash
-npx create-exo-app my-app --template dashboard --package-manager pnpm --yes
+npx @fumaly/exo create my-app --template dashboard --package-manager pnpm --yes
 ```
 
-The same templates are available through the framework CLI:
+Generate only, without installing dependencies or initializing git:
 
 ```bash
-npx @fumaly/exo create my-app                 # minimal template
-npx @fumaly/exo create my-app --template blog
-npx @fumaly/exo create my-app --install      # install dependencies too
+npx @fumaly/exo create my-app --no-install --no-git
 ```
 
-See [create-exo-app](./create-exo-app.md) for every option.
+See [create](./create.md) for every option.
 
 ## Install into an existing project
 

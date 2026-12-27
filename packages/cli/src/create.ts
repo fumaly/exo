@@ -1,9 +1,12 @@
 /**
- * `exo create` — kept for compatibility, implemented on top of the official
- * `create-exo-app` scaffolder so both commands share templates and behaviour.
+ * `exo create` — create a project from the official templates.
+ *
+ * `createProject` is the programmatic entry point; `runCreateCommand` runs the
+ * full interactive or non-interactive command.
  */
-import { type ScaffoldResult, scaffoldProject } from 'create-exo-app/scaffold';
-import { TEMPLATES } from 'create-exo-app/templates';
+import { runCli } from './scaffold/cli';
+import { type ScaffoldResult, scaffoldProject } from './scaffold/scaffold';
+import { TEMPLATES } from './scaffold/templates';
 import { VERSION } from './version';
 
 export interface CreateOptions {
@@ -35,26 +38,7 @@ export async function createProject(name: string, options: CreateOptions): Promi
   });
 }
 
-/** Human-readable summary of a completed `exo create`. */
-export function describeCreateResult(result: ScaffoldResult, cwd = process.cwd()): string {
-  const relative = result.directory.startsWith(cwd)
-    ? result.directory.slice(cwd.length + 1) || '.'
-    : result.directory;
-  const lines: string[] = [
-    `Created ${result.packageName} in ${relative} (${result.template} template).`,
-  ];
-  for (const warning of result.warnings) {
-    lines.push(`warning: ${warning}`);
-  }
-  lines.push('');
-  lines.push('Next steps:');
-  lines.push(`  cd ${relative}`);
-  if (!result.installed) {
-    lines.push(`  ${result.packageManager} install`);
-  }
-  lines.push(
-    result.packageManager === 'yarn' ? '  yarn dev' : `  ${result.packageManager} run dev`,
-  );
-  lines.push('');
-  return lines.join('\n');
+/** Run `exo create` with the arguments that follow the command. */
+export function runCreateCommand(argv: readonly string[]): Promise<number> {
+  return runCli(argv);
 }

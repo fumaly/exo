@@ -26,21 +26,14 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Build scaffolder
-        run: pnpm build:scaffolder
-
       - name: Run tests
         run: pnpm test
 
-      - name: Verify package tarballs
+      - name: Verify package tarball
         run: pnpm verify:packages
 
       - name: Pack framework
         run: npm pack
-
-      - name: Pack scaffolder
-        run: npm pack --pack-destination ../..
-        working-directory: packages/create-exo-app
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
@@ -48,12 +41,10 @@ jobs:
           generate_release_notes: true
           files: |
             fumaly-exo-*.tgz
-            create-exo-app-*.tgz
 
   # Publishes with npm Trusted Publishing (GitHub OIDC): no NPM_TOKEN secret is
-  # used. The `publish-npm` environment must exist on npmjs.com for both
-  # `@fumaly/exo` and `create-exo-app`, and this workflow file must be the one
-  # configured there.
+  # used. The `publish-npm` environment must exist on npmjs.com for
+  # `@fumaly/exo`, and this workflow file must be the one configured there.
 
   publish-npm:
     runs-on: ubuntu-latest
@@ -89,15 +80,8 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Build scaffolder
-        run: pnpm build:scaffolder
-
-      - name: Verify both package tarballs
+      - name: Verify package tarball
         run: pnpm verify:packages
 
       - name: Publish @fumaly/exo to npm
         run: npm publish --access public
-
-      - name: Publish create-exo-app to npm
-        run: npm publish --access public
-        working-directory: packages/create-exo-app
