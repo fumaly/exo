@@ -18,18 +18,37 @@ This page is rendered on the server and hydrated in the browser, with no configu
 ## Requirements
 
 - Node.js 22 or newer
-- npm, pnpm or yarn
+- npm, pnpm, yarn or bun
 
 ## Quick start
 
 ```bash
-npx @fumaly/exo create my-app
+npx create-exo-app my-app
 cd my-app
-npm install
 npm run dev
 ```
 
-Open the printed URL (`http://localhost:3000` by default). The generated app includes pages, a reactive component, CSS and an API route.
+`create-exo-app` is the official scaffolder. It installs dependencies for you and asks which
+template you want: `minimal`, `dashboard`, `blog` or `forms`.
+
+The equivalent package-manager runners work too:
+
+```bash
+pnpm create exo-app my-app
+yarn create exo-app my-app
+bun create exo-app my-app
+```
+
+Prefer a non-interactive run? `npx create-exo-app my-app --template dashboard --yes`.
+
+Open the printed URL (`http://localhost:3000` by default). The generated app includes pages, a
+reactive component, CSS, and a working layout.
+
+The framework CLI can still scaffold a project, using the same templates:
+
+```bash
+npx @fumaly/exo create my-app --template minimal
+```
 
 The package is named `@fumaly/exo` and its command is `exo`:
 
@@ -55,19 +74,38 @@ npx @fumaly/exo --version
 
 ## Commands
 
-| Command                       | Description                                           |
-| ----------------------------- | ----------------------------------------------------- |
-| `exo create <name>`           | Create a project (`--install` installs dependencies)  |
-| `exo dev`                     | Start the dev server (`--port`, `--host`, `--open`)   |
-| `exo build`                   | Build for production into `dist/`                     |
-| `exo start`                   | Start the production server (`--port`, `--host`)      |
-| `exo routes`                  | List routes                                           |
-| `exo inspect`                 | Show resolved config, routes and actions (`--json`)   |
-| `exo check`                   | Validate config, routes and TypeScript (`--no-types`) |
-| `exo upgrade`                 | Update `@fumaly/exo` (`--dry-run`, `--no-install`)    |
-| `exo --version`, `exo --help` | Show version or help                                  |
+| Command                       | Description                                                           |
+| ----------------------------- | --------------------------------------------------------------------- |
+| `npx create-exo-app <name>`   | Recommended: create a project with the official scaffolder            |
+| `exo create <name>`           | Create a project (`--template`, `--dir`, `--install`; same templates) |
+| `exo dev`                     | Start the dev server (`--port`, `--host`, `--open`)                   |
+| `exo build`                   | Build for production into `dist/`                                     |
+| `exo start`                   | Start the production server (`--port`, `--host`)                      |
+| `exo routes`                  | List routes                                                           |
+| `exo inspect`                 | Show resolved config, routes and actions (`--json`)                   |
+| `exo check`                   | Validate config, routes and TypeScript (`--no-types`)                 |
+| `exo upgrade`                 | Update `@fumaly/exo` (`--dry-run`, `--no-install`)                    |
+| `exo --version`, `exo --help` | Show version or help                                                  |
 
 ## Project structure
+
+A generated `minimal` project looks like this:
+
+```bash
+src/
+  app.tsx              # document shell for every page
+  app.css              # global styles, imported by the app
+  components/
+    Counter.tsx
+  pages/
+    index.tsx          # /
+    about.tsx          # /about
+public/                # static assets served from /
+exo.config.ts
+tsconfig.json
+```
+
+Larger applications add more route shapes:
 
 ```bash
 src/
@@ -165,6 +203,9 @@ The [documentation](./docs/getting-started/introduction.md#limitations) describe
 - [`dashboard`](./examples/dashboard): nested layouts and layout/page loaders
 - [`forms`](./examples/forms): route actions and server action forms
 
+The scaffolding templates in `packages/create-exo-app/templates` are the canonical starting points;
+the examples show individual features in isolation.
+
 ## Documentation
 
 - [Getting started](./docs/getting-started/introduction.md)
@@ -174,7 +215,8 @@ The [documentation](./docs/getting-started/introduction.md#limitations) describe
 - [Architecture](./docs/architecture.md)
 - [Testing](./docs/development/testing.md)
 - [Benchmarks](./docs/development/benchmarks.md)
-- [Migration from v0.1.0](./docs/getting-started/migration.md)
+- [Project creation with create-exo-app](./docs/getting-started/create-exo-app.md)
+- [Migration from v0.1.0 and v0.2.0](./docs/getting-started/migration.md)
 
 ## Contributing
 

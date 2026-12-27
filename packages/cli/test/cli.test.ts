@@ -80,13 +80,14 @@ describe('createProject', () => {
     const previousCwd = process.cwd();
     process.chdir(cwd);
     try {
-      const target = await createProject('my-test-app', { install: false });
+      const result = await createProject('my-test-app', { install: false });
+      const target = result.directory;
       await expect(stat(target)).resolves.toBeTruthy();
 
       const pkg = JSON.parse(await readFile(path.join(target, 'package.json'), 'utf8'));
       expect(pkg.name).toBe('my-test-app');
       expect(pkg.scripts.dev).toBe('exo dev');
-      expect(pkg.dependencies['@fumaly/exo']).toBe('^0.1.0');
+      expect(pkg.dependencies['@fumaly/exo']).toBe('^0.3.0');
 
       const expectedFiles = [
         'package.json',
@@ -97,8 +98,9 @@ describe('createProject', () => {
         'src/components/Counter.tsx',
         'src/pages/index.tsx',
         'src/pages/about.tsx',
-        'src/pages/api/hello.ts',
         'public/favicon.svg',
+        '.gitignore',
+        'README.md',
       ];
       for (const file of expectedFiles) {
         const stats = await stat(path.join(target, file));
@@ -106,7 +108,7 @@ describe('createProject', () => {
       }
 
       const config = await readFile(path.join(target, 'exo.config.ts'), 'utf8');
-      expect(config).toContain("'my-test-app'"); // placeholder replaced
+      expect(config).toContain("'My Test App'"); // placeholder replaced
 
       const page = await readFile(path.join(target, 'src', 'pages', 'index.tsx'), 'utf8');
       expect(page).toContain('<h1>');
@@ -117,10 +119,11 @@ describe('createProject', () => {
 
   it('rejects invalid project names', async () => {
     await expect(createProject('not a name!', { install: false })).rejects.toThrowError(
-      /not a valid project name/,
+      /may only contain/,
     );
-    await expect(createProject('', { install: false })).rejects.toThrowError(
-      /not a valid project name/,
+    await expect(createProject('', { install: false })).rejects.toThrowError(/cannot be empty/);
+    await expect(createProject('../escape', { install: false })).rejects.toThrowError(
+      /cannot contain/,
     );
   });
 

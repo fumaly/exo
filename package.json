@@ -1,6 +1,6 @@
 {
   "name": "@fumaly/exo",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "@fumaly/exo \u2014 an independent full-stack JavaScript web framework: JSX components, fine-grained reactivity, file-based routing, SSR, hydration, API routes and a production build system.",
   "type": "module",
   "license": "MIT",
@@ -95,7 +95,9 @@
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "pack:check": "npm pack --dry-run",
-    "prepack": "node scripts/build.mjs"
+    "prepack": "node scripts/build.mjs",
+    "verify:packages": "node scripts/verify-packages.mjs",
+    "build:scaffolder": "pnpm --filter create-exo-app run build"
   },
   "dependencies": {
     "esbuild": "^0.28.0"

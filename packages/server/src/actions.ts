@@ -14,7 +14,7 @@
  *   the compiler and bundler)
  */
 
-import { isRedirect } from '@fumaly/exo-router';
+import { isNotFound, isRedirect } from '@fumaly/exo-router';
 import {
   ACTION_KIND_HEADER,
   CSRF_COOKIE,
@@ -27,7 +27,10 @@ import {
 import { ApiRouteError } from './api';
 import type { CookieJar } from './cookies';
 import { HttpError, RequestBodyTooLargeError } from './errors';
+import { readRequestBodyText, readRequestFormData } from './request';
 import { errorBody, json, publicErrorMessage, readSubmittedCsrf, validateCsrf } from './security';
+
+const maxActionBodyBytes = 1024 * 1024;
 
 export interface ActionDefinition {
   /** Export name inside the module. */
@@ -50,32 +53,6 @@ export interface InvokeActionOptions {
   onError?: (error: unknown, id: string, request: Request) => void;
 }
 
-async function readBodyWithLimit(request: Request, maxBytes: number): Promise<string> {
-  const declared = Number.parseInt(request.headers.get('content-length') ?? '0', 10);
-  if (Number.isFinite(declared) && declared > maxBytes) {
-    throw new RequestBodyTooLargeError(maxBytes);
-  }
-  if (request.body === null) {
-    return '';
-  }
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) {
-      break;
-    }
-    total += value.byteLength;
-    if (total > maxBytes) {
-      void reader.cancel();
-      throw new RequestBodyTooLargeError(maxBytes);
-    }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))).toString('utf8');
-}
-
 function actionErrorResponse(
   error: unknown,
   mode: ExoMode,
@@ -85,6 +62,9 @@ function actionErrorResponse(
   options.onError?.(error, id, options.request);
   if (isRedirect(error)) {
     return json({ redirect: error.location, status: error.status });
+  }
+  if (isNotFound(error)) {
+    return json(errorBody(error.message, 'NOT_FOUND'), { status: 404 });
   }
   if (error instanceof HttpError) {
     return json(errorBody(error.message), { status: error.status });
@@ -133,9 +113,9 @@ export async function invokeActionById(
 
   try {
     if (kind === 'formdata' || contentType.startsWith('multipart/form-data')) {
-      formData = await options.request.formData();
+      formData = await readRequestFormData(options.request, maxActionBodyBytes);
     } else {
-      const text = await readBodyWithLimit(options.request, 1024 * 1024);
+      const text = await readRequestBodyText(options.request, maxActionBodyBytes);
       if (text !== '') {
         let parsed: unknown;
         try {

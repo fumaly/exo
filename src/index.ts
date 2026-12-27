@@ -10,8 +10,11 @@
 export {
   createRouter,
   Form,
+  isNotFound,
   Link,
+  NotFoundError,
   navigate,
+  notFound,
   RouterRoot,
   SubmitButton,
   useActionData,

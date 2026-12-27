@@ -13,24 +13,26 @@ pnpm build      # builds dist/ — required for examples and the integration tes
 
 ## Common tasks
 
-| Command                 | What it does                                                              |
-| ----------------------- | ------------------------------------------------------------------------- |
-| `pnpm build`            | Build the release bundle (`dist/`) from the workspace sources             |
-| `pnpm typecheck`        | TypeScript check for the workspace + examples                             |
-| `pnpm lint`             | Biome lint + format check                                                 |
-| `pnpm lint:fix`         | Apply lint/format fixes                                                   |
-| `pnpm test:unit`        | Unit tests (per package)                                                  |
-| `pnpm test:integration` | End-to-end tests: pack tarball, create project, dev/build/start, examples |
-| `pnpm test`             | Everything                                                                |
-| `pnpm pack:check`       | `npm pack --dry-run` — verify the published package contents              |
+| Command                                                  | What it does                                                              |
+| -------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `pnpm build`                                             | Build the release bundle (`dist/`) from the workspace sources             |
+| `pnpm typecheck`                                         | TypeScript check for the workspace + examples                             |
+| `pnpm lint`                                              | Biome lint + format check                                                 |
+| `pnpm lint:fix`                                          | Apply lint/format fixes                                                   |
+| `pnpm test:unit`                                         | Unit tests (per package)                                                  |
+| `pnpm test:integration`                                  | End-to-end tests: pack tarball, create project, dev/build/start, examples |
+| `pnpm test`                                              | Everything                                                                |
+| `pnpm pack:check`                                        | `npm pack --dry-run` — verify the published package contents              |
+| `pnpm --filter create-exo-app run build`                 | Build the scaffolder package (`dist/`, executable bin)                    |
+| `pnpm vitest run --project unit packages/create-exo-app` | Scaffolder unit tests                                                     |
 
 `pnpm build` runs before `pnpm test` automatically when `dist/` is missing (the integration global setup builds it).
 
 ## Repository layout
 
-- `packages/*` — workspace packages (`shared`, `core`, `jsx-runtime`, `client`, `server`, `router`, `compiler`, `bundler`, `cli`)
+- `packages/*` — workspace packages (`shared`, `core`, `jsx-runtime`, `client`, `server`, `router`, `compiler`, `bundler`, `cli`, `create-exo-app`)
 - `src/` — the public entry points bundled into the published `@fumaly/exo` package
-- `templates/default/` — the project template used by `exo create`
+- `packages/create-exo-app/` — the independently published scaffolder. Its `templates/` directory holds the four official templates (`minimal`, `dashboard`, `blog`, `forms`) and is the single source of truth for `create-exo-app` and `exo create`. The release build copies them to `dist/scaffold-templates`.
 - `examples/` — runnable example apps (workspace packages)
 - `tests/` — integration tests and fixtures
 - `docs/` — the documentation site content

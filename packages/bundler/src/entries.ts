@@ -195,6 +195,8 @@ const router = createRouter({
   },
   notFoundComponent,
   staleTime: ${JSON.stringify(options.staleTime ?? 30000)},
+  appName: ${JSON.stringify(options.appName)},
+  appDescription: ${JSON.stringify(options.appDescription)},
 });
 
 const root = document.getElementById('exo-app');

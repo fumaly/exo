@@ -33,16 +33,30 @@ export async function main(argv: string[]): Promise<void> {
         process.exitCode = 2;
         return;
       case 'create': {
-        const { createProject } = await import('./create');
+        const { createProject, describeCreateResult } = await import('./create');
         const name = parsed.positionals[0];
         if (name === undefined) {
-          console.error('Usage: exo create <project-name>');
-          console.error('Creates a new @fumaly/exo project from the default template.');
+          console.error('Usage: exo create <project-name> [--template minimal]');
+          console.error('Creates a new @fumaly/exo project.');
+          console.error('For the full interactive experience use: npx create-exo-app <name>');
           process.exitCode = 2;
           return;
         }
         const install = flags.get('install') === true;
-        await createProject(name, { install });
+        const template =
+          typeof flags.get('template') === 'string' ? String(flags.get('template')) : undefined;
+        const directory =
+          typeof flags.get('dir') === 'string'
+            ? String(flags.get('dir'))
+            : typeof flags.get('directory') === 'string'
+              ? String(flags.get('directory'))
+              : undefined;
+        const result = await createProject(name, {
+          install,
+          ...(template !== undefined ? { template } : {}),
+          ...(directory !== undefined ? { directory } : {}),
+        });
+        console.log(describeCreateResult(result));
         return;
       }
       case 'dev': {
@@ -133,12 +147,16 @@ if (isMain()) {
 
 function printHelp(command: string | null): void {
   if (command === 'create') {
-    console.log(`exo create <project-name> [--install]
+    console.log(`exo create <project-name> [--template <name>] [--dir <path>] [--install]
 
-Create a new @fumaly/exo project.
+Create a new @fumaly/exo project from the official templates.
 
 Options:
-  --install    Install dependencies after creating the project
+  --template <name>  minimal, dashboard, blog or forms (default: minimal)
+  --dir <path>       Target directory (default: ./<project-name>)
+  --install          Install dependencies after creating the project
+
+The recommended command is: npx create-exo-app <name>
 `);
     return;
   }

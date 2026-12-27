@@ -5,7 +5,7 @@
  */
 import { spawn } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -78,6 +78,15 @@ describe('production build', () => {
     expect(buildReport!.ms).toBeGreaterThan(0);
     expect(buildReport!.routes.length).toBeGreaterThanOrEqual(5);
     expect(buildReport!.outputs.length).toBeGreaterThan(5);
+  });
+
+  it('removes stale output from previous builds', async () => {
+    const stale = path.join(outDir, 'client', 'chunks', 'stale-old-chunk.js');
+    await writeFile(stale, '// from an older build', 'utf8');
+    const { config } = await loadProjectConfig(appDir, 'production', {});
+    await buildProject(config);
+    expect(existsSync(stale)).toBe(false);
+    expect(existsSync(path.join(outDir, 'client', 'manifest.json'))).toBe(true);
   });
 
   it('fails with a clear error when no pages exist', async () => {

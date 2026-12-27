@@ -9,7 +9,7 @@
  * no-op during server rendering). `onCleanup` runs when the enclosing
  * component unmounts, or before the enclosing effect re-runs.
  */
-import { cleanup, effect, isSSRMode, queueMountHook } from './reactivity';
+import { cleanup, isSSRMode, queueMountHook, queueUpdateHook } from './reactivity';
 
 /** Run `fn` once after the component is attached to the DOM. */
 export function onMount(fn: () => void): void {
@@ -32,12 +32,11 @@ export const onUnmount = onCleanup;
 
 /** Run `fn` after every re-render of the component (skips the first render). */
 export function onUpdate(fn: () => void): void {
-  let first = true;
-  effect(() => {
-    if (first) {
-      first = false;
-      return;
-    }
-    fn();
-  });
+  if (typeof fn !== 'function') {
+    throw new TypeError(`[exo] onUpdate() expects a function, received ${typeof fn}.`);
+  }
+  if (isSSRMode()) {
+    return;
+  }
+  queueUpdateHook(fn);
 }

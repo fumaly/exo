@@ -38,6 +38,8 @@ import {
   decodePayload,
   type ExoMode,
   encodePayload,
+  isNotFound,
+  NotFoundError,
   normalizeUrlPath,
   PayloadError,
 } from '@fumaly/exo-shared';
@@ -48,8 +50,10 @@ import { type DocumentState, renderDocument } from './document';
 import { apiErrorJson, errorPageHtml, HttpError, RequestBodyTooLargeError } from './errors';
 import { composeMiddleware, type Middleware, type MiddlewareContext } from './middleware';
 import { renderPageToString } from './render';
+import { readRequestFormData } from './request';
 import {
   ensureCsrfToken,
+  errorBody,
   json,
   publicErrorMessage,
   readSubmittedCsrf,
@@ -109,7 +113,7 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
   );
   const apiRoutes = options.routes.filter((route): route is ApiRouteRecord => route.kind === 'api');
   const middlewares = options.middleware ?? [];
-  const _maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
+  const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
 
   return async (request: Request): Promise<Response> => {
     const url = new URL(request.url);
@@ -283,6 +287,20 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
           status: error.status,
         });
       }
+      if (isNotFound(error)) {
+        return json(
+          encodePayload({
+            path: pathname,
+            params: match.params,
+            query: Object.fromEntries(target.searchParams),
+            status: 404,
+            data: { page: undefined, layouts: [] },
+            actionData: null,
+            metadata: null,
+          }),
+          { status: 404 },
+        );
+      }
       throw error;
     }
   }
@@ -311,6 +329,9 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
     } catch (error) {
       if (isRedirect(error)) {
         return redirectResponse(error.location, error.status, false);
+      }
+      if (isNotFound(error) || (error instanceof HttpError && error.status === 404)) {
+        return await notFoundResponse(request, url, context);
       }
       if (error instanceof HttpError) {
         return httpErrorResponse(error, request, url, options);
@@ -446,14 +467,30 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
 
     let formData: FormData;
     try {
-      formData = await request.formData();
-    } catch {
+      // The limit applies here too: a page form POST is an untrusted body.
+      formData = await readRequestFormData(request, maxBodyBytes);
+    } catch (error) {
+      if (error instanceof RequestBodyTooLargeError) {
+        return wantsJson
+          ? json(errorBody(error.message, 'BODY_TOO_LARGE'), { status: 413 })
+          : new Response(error.message, {
+              status: 413,
+              headers: { 'content-type': 'text/plain; charset=utf-8' },
+            });
+      }
       return wantsJson
         ? json({ error: 'Request body must be form data.' }, { status: 400 })
         : new Response(null, { status: 400 });
     }
 
     const cookieToken = context.cookies.get(CSRF_COOKIE);
+    if (wantsJson && cookieToken === undefined) {
+      // A JSON action call must double-submit the CSRF cookie; without the
+      // cookie the token check would have nothing to compare against.
+      return json(errorBody('Missing CSRF cookie. Reload the page first.', 'CSRF_MISSING'), {
+        status: 403,
+      });
+    }
     const csrfFailure = validateCsrf(request, {
       allowNoOrigin: options.allowNoOrigin === true,
       ...(wantsJson ? { token: cookieToken, submitted: readSubmittedCsrf(request, formData) } : {}),
@@ -476,6 +513,9 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
     } catch (error) {
       if (isRedirect(error)) {
         return redirectResponse(error.location, error.status, wantsJson);
+      }
+      if (isNotFound(error) || (error instanceof HttpError && error.status === 404)) {
+        return await notFoundResponse(request, url, context);
       }
       if (error instanceof HttpError) {
         return httpErrorResponse(error, request, url, options);
@@ -731,7 +771,13 @@ async function errorResponse(
   const isData = request.headers.get(DATA_HEADER) !== null;
   const isAction = request.headers.get(ACTION_HEADER) === '1';
   const status =
-    error instanceof HttpError ? error.status : error instanceof PayloadError ? 400 : 500;
+    error instanceof HttpError
+      ? error.status
+      : error instanceof NotFoundError
+        ? 404
+        : error instanceof PayloadError
+          ? 400
+          : 500;
   const message = publicErrorMessage(error, options.mode);
 
   if (isApi || isData || isAction) {

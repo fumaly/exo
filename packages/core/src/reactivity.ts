@@ -113,6 +113,10 @@ export class EffectNode implements Subscriber, TrackingTarget, Disposable {
   /** Mount hooks registered by onMount(); flushed after DOM insertion. */
   mountHooks: Array<() => void> = [];
   mountFlushed = false;
+  /** Update hooks registered by onUpdate(); flushed after each re-render. */
+  updateHooks: Array<() => void> = [];
+  /** How many times this effect body has run. */
+  runCount = 0;
   /** @internal disposed flag is read by the renderers. */
   disposed = false;
 
@@ -137,6 +141,7 @@ export class EffectNode implements Subscriber, TrackingTarget, Disposable {
     pendingEffects.delete(this);
     pendingMountEffects.delete(this);
     this.mountHooks = [];
+    this.updateHooks = [];
     this.runCleanups();
     this.disposeOwned();
     if (this.renderScope) {
@@ -212,7 +217,12 @@ export class EffectNode implements Subscriber, TrackingTarget, Disposable {
       return;
     }
     this.runCleanups();
+    // onUpdate() callbacks registered during the previous render run after
+    // this render commits; callbacks registered now wait for the next one.
+    let updateHooks: Array<() => void> = [];
     if (this.renderScope) {
+      updateHooks = this.updateHooks;
+      this.updateHooks = [];
       // Effects/memos created during the previous component render are
       // recreated on each render; release them to avoid duplicates.
       this.releaseOwned();
@@ -233,6 +243,20 @@ export class EffectNode implements Subscriber, TrackingTarget, Disposable {
         // Drop cache slots no longer produced by this render (conditional
         // cell creation is not supported, same as React's hook rules).
         this.renderCache.length = this.renderCacheIndex;
+      }
+      this.runCount += 1;
+      if (this.renderScope) {
+        this.flushUpdateHooks(updateHooks);
+      }
+    }
+  }
+
+  private flushUpdateHooks(hooks: Array<() => void>): void {
+    for (const hook of hooks) {
+      try {
+        hook();
+      } catch (error) {
+        console.error('[exo] onUpdate() callback failed:', error);
       }
     }
   }
@@ -263,6 +287,9 @@ class MemoSignal<T> implements Dep, Subscriber, TrackingTarget, Disposable {
   }
 
   private recompute(): void {
+    // Drop dependencies of the previous computation first: a conditional
+    // derivation must not stay subscribed to values it no longer reads.
+    this.detachDeps();
     const previous = activeTarget;
     activeTarget = this;
     try {
@@ -272,6 +299,13 @@ class MemoSignal<T> implements Dep, Subscriber, TrackingTarget, Disposable {
     } finally {
       activeTarget = previous;
     }
+  }
+
+  private detachDeps(): void {
+    for (const dep of this.deps) {
+      dep.unsubscribe(this);
+    }
+    this.deps.clear();
   }
 
   onNotify(): void {
@@ -302,10 +336,7 @@ class MemoSignal<T> implements Dep, Subscriber, TrackingTarget, Disposable {
 
   dispose(): void {
     this.subs.clear();
-    for (const dep of this.deps) {
-      dep.unsubscribe(this);
-    }
-    this.deps.clear();
+    this.detachDeps();
     this.hasValue = false;
   }
 }
@@ -319,7 +350,11 @@ const pendingEffects = new Set<EffectNode>();
 const pendingMountEffects = new Set<EffectNode>();
 let flushQueued = false;
 let batchDepth = 0;
-let ssrMode = false;
+/**
+ * Server-render depth. A counter (not a boolean) so concurrent async
+ * `renderPageToString()` calls cannot switch SSR mode off for each other.
+ */
+let ssrDepth = 0;
 
 function scheduleEffect(node: EffectNode): void {
   if (node.disposed) {
@@ -421,7 +456,7 @@ export function untrack<T>(fn: () => T): T {
 
 /** True while the process is rendering on the server. */
 export function isSSRMode(): boolean {
-  return ssrMode;
+  return ssrDepth > 0;
 }
 
 /** @internal Register a mount hook on the active render effect. */
@@ -431,7 +466,7 @@ export function queueMountHook(fn: () => void): void {
     pendingMountEffects.add(activeTarget);
     return;
   }
-  if (ssrMode) {
+  if (isSSRMode()) {
     return;
   }
   devWarn('onMount() was called outside of a component render and was ignored.');
@@ -517,7 +552,7 @@ export function effect(fn: EffectCallback, options?: { name?: string }): EffectH
   if (typeof fn !== 'function') {
     throw new TypeError(`[exo] effect() expects a function, received ${typeof fn}.`);
   }
-  if (ssrMode && activeTarget === null) {
+  if (isSSRMode() && activeTarget === null) {
     // Running side effects during SSR would leak timers and subscriptions
     // into the server process, so top-level effects are disabled there.
     devWarn('effect() is ignored during server rendering.');
@@ -602,9 +637,39 @@ export function computed<T>(fn: () => T, options?: { name?: string }): Computed<
 /**
  * Enable/disable server-render mode. While enabled, top-level `effect()`
  * calls become no-ops so SSR never schedules work on the server.
+ *
+ * Internal renderers use `beginSSR()`/`endSSR()` so nested renders are
+ * reference counted; this setter is kept for tools and tests.
  */
 export function setSSRMode(enabled: boolean): void {
-  ssrMode = enabled;
+  ssrDepth = enabled ? 1 : 0;
+}
+
+/** @internal Enter server-render mode (reference counted). */
+export function beginSSR(): void {
+  ssrDepth += 1;
+}
+
+/** @internal Leave server-render mode (reference counted). */
+export function endSSR(): void {
+  if (ssrDepth > 0) {
+    ssrDepth -= 1;
+  }
+}
+
+/**
+ * Register an `onUpdate()` callback on the active component render effect.
+ * The callback runs after the next re-render of that component.
+ */
+export function queueUpdateHook(fn: () => void): void {
+  if (activeTarget instanceof EffectNode && activeTarget.renderScope) {
+    activeTarget.updateHooks.push(fn);
+    return;
+  }
+  if (isSSRMode()) {
+    return;
+  }
+  devWarn('onUpdate() was called outside of a component render and was ignored.');
 }
 
 /** @internal Create a component render scope. */

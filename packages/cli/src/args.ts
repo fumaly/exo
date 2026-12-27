@@ -82,6 +82,8 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     'dry-run',
     'no-install',
     'outDir',
+    'dir',
+    'directory',
   ]);
   for (const key of flags.keys()) {
     if (!known.has(key)) {
@@ -93,7 +95,13 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
 }
 
 function isValueFlag(name: string): boolean {
-  return name === 'port' || name === 'host' || name === 'template';
+  return (
+    name === 'port' ||
+    name === 'host' ||
+    name === 'template' ||
+    name === 'dir' ||
+    name === 'directory'
+  );
 }
 
 /** Read a numeric flag value with a helpful error on invalid input. */

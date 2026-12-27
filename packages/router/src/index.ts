@@ -1,5 +1,6 @@
 /** `@fumaly/exo/router` — routing, navigation, data and forms. */
 
+export { isNotFound, NotFoundError, notFound } from '@fumaly/exo-shared';
 export {
   invokeServerAction,
   invokeServerAction as invokeAction,

@@ -1,4 +1,4 @@
-import { cleanup, computed, effect, flushEffects, memo, state } from '@fumaly/exo-core';
+import { batch, cleanup, computed, effect, flushEffects, memo, state } from '@fumaly/exo-core';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('state', () => {
@@ -250,6 +250,134 @@ describe('flushEffects', () => {
     flushEffects();
     expect(seen).toEqual([0, 9]);
     seen = [];
+  });
+});
+
+describe('dependency cleanup', () => {
+  it('memo unsubscribes from dependencies it stopped reading', async () => {
+    const useA = state(true);
+    const a = state(1);
+    const b = state(10);
+    let runs = 0;
+    const picked = memo(() => {
+      runs += 1;
+      return useA.value ? a.value : b.value;
+    });
+    expect(picked.value).toBe(1);
+    useA.value = false;
+    await flushAndWait();
+    expect(picked.value).toBe(10);
+    const runsAfterSwitch = runs;
+    a.value = 5;
+    await flushAndWait();
+    expect(picked.value).toBe(10);
+    expect(runs).toBe(runsAfterSwitch);
+    b.value = 11;
+    await flushAndWait();
+    expect(picked.value).toBe(11);
+  });
+
+  it('computed unsubscribes from dependencies it stopped reading', async () => {
+    const useA = state(true);
+    const a = state(1);
+    const b = state(10);
+    const picked = computed(() => (useA.value ? a.value : b.value));
+    let runs = 0;
+    const tracker = computed(() => {
+      runs += 1;
+      return picked.value;
+    });
+    useA.value = false;
+    await flushAndWait();
+    expect(tracker.value).toBe(10);
+    const runsAfterSwitch = runs;
+    a.value = 99;
+    await flushAndWait();
+    expect(tracker.value).toBe(10);
+    expect(runs).toBe(runsAfterSwitch);
+  });
+
+  it('an effect drops dependencies from a previous run', async () => {
+    const useA = state(true);
+    const a = state(1);
+    const b = state(10);
+    const seen: number[] = [];
+    effect(() => {
+      seen.push(useA.value ? a.value : b.value);
+    });
+    useA.value = false;
+    await flushAndWait();
+    a.value = 42;
+    await flushAndWait();
+    expect(seen).toEqual([1, 10]);
+  });
+
+  it('handles thousands of updates without leaking dependencies', async () => {
+    const counter = state(0);
+    let runs = 0;
+    const derived = memo(() => {
+      runs += 1;
+      return counter.value * 2;
+    });
+    effect(() => {
+      void derived.value;
+    });
+    for (let i = 1; i <= 2000; i += 1) {
+      counter.value = i;
+    }
+    await flushAndWait();
+    expect(derived.value).toBe(4000);
+    expect(runs).toBeLessThanOrEqual(2001);
+  });
+
+  it('nested effects are disposed with their owner', async () => {
+    const outer = state(0);
+    const inner = state(0);
+    let innerRuns = 0;
+    const handle = effect(() => {
+      void outer.value;
+      effect(() => {
+        void inner.value;
+        innerRuns += 1;
+      });
+    });
+    await flushAndWait();
+    const before = innerRuns;
+    handle.dispose();
+    inner.value = 5;
+    await flushAndWait();
+    expect(innerRuns).toBe(before);
+  });
+
+  it('nested batch calls flush once', async () => {
+    const a = state(0);
+    const b = state(0);
+    let runs = 0;
+    effect(() => {
+      void a.value;
+      void b.value;
+      runs += 1;
+    });
+    batch(() => {
+      a.value = 1;
+      batch(() => {
+        b.value = 2;
+      });
+      a.value = 3;
+    });
+    await flushAndWait();
+    expect(runs).toBe(2);
+  });
+
+  it('computed chains update in order', async () => {
+    const base = state(1);
+    const doubled = computed(() => base.value * 2);
+    const plus = computed(() => doubled.value + 1);
+    expect(plus.value).toBe(3);
+    base.value = 5;
+    await flushAndWait();
+    expect(doubled.value).toBe(10);
+    expect(plus.value).toBe(11);
   });
 });
 

@@ -3,24 +3,34 @@
 ## Requirements
 
 - Node.js **22 or newer**
-- npm, pnpm or yarn
+- npm, pnpm, yarn or bun
 
 ## Create a new project
 
-The fastest path is the `create` command, which scaffolds a working app:
+The recommended path is the official scaffolder:
 
 ```bash
-npx @fumaly/exo create my-app
+npx create-exo-app my-app
 cd my-app
-npm install
 npm run dev
 ```
 
-Pass `--install` to install dependencies as part of creation:
+It prompts for a template (`minimal`, `dashboard`, `blog`, `forms`), a package manager and whether
+to initialize git, then installs dependencies. Non-interactive usage:
 
 ```bash
-npx @fumaly/exo create my-app --install
+npx create-exo-app my-app --template dashboard --package-manager pnpm --yes
 ```
+
+The same templates are available through the framework CLI:
+
+```bash
+npx @fumaly/exo create my-app                 # minimal template
+npx @fumaly/exo create my-app --template blog
+npx @fumaly/exo create my-app --install      # install dependencies too
+```
+
+See [create-exo-app](./create-exo-app.md) for every option.
 
 ## Install into an existing project
 
@@ -28,6 +38,8 @@ The framework is published as the `@fumaly/exo` package:
 
 ```bash
 npm install @fumaly/exo
+# or
+pnpm add @fumaly/exo
 ```
 
 The package provides the `exo` CLI (`node_modules/.bin/exo`), the runtime imports (`@fumaly/exo`, `@fumaly/exo/server`, `@fumaly/exo/jsx-runtime`), and TypeScript declarations. Its single runtime dependency is `esbuild`.

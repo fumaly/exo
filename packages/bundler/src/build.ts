@@ -12,7 +12,7 @@
  *     manifest.json
  */
 
-import { copyFile, mkdir, readdir, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   formatEsbuildMessages,
@@ -160,6 +160,10 @@ async function buildProjectInternal(config: ResolvedConfig): Promise<BuildReport
     entryToRoute.set(entryPath, page);
   }
 
+  // Content hashes change whenever sources change, so a stale output
+  // directory would otherwise accumulate unreferenced chunks forever.
+  await rm(clientDir, { recursive: true, force: true });
+  await rm(serverDir, { recursive: true, force: true });
   await mkdir(clientDir, { recursive: true });
   await mkdir(serverDir, { recursive: true });
 

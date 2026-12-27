@@ -22,12 +22,25 @@ pnpm pack:check     # npm pack --dry-run with the prepack build
   reactivity, context, lifecycle, JSX runtime, the DOM renderer, hydration,
   routing, the HTTP pipeline, actions, cookies, sessions, the compiler and the
   bundler.
+- `packages/create-exo-app/test` covers the scaffolder: argument parsing, name
+  validation and normalization, package-manager detection, template generation,
+  existing-directory protection, symlink refusal, install/git failure reporting
+  and the interactive and non-interactive CLI flows.
 - `tests/integration` contains integration and end-to-end tests. The global
-  setup packs the real tarball on every run, so a stale build cannot pass.
+  setup packs both the `@fumaly/exo` and `create-exo-app` tarballs on every run,
+  so a stale build cannot pass.
 - `tests/fixtures/showcase` is a full application used for SSR, middleware,
   security headers, loaders, actions, forms, nested layouts and hydration.
-- `tests/integration/hydrate-harness.mjs` hydrates the production client bundle
-  in happy-dom and reports the resulting DOM behavior as JSON.
+- `tests/integration/hydrate-harness.mjs` hydrates the showcase production client
+  bundle in happy-dom and reports the resulting DOM behavior as JSON.
+- `tests/integration/template-harness.mjs` does the same for a generated
+  `create-exo-app` template, driven by `EXO_TEMPLATE`: reactive updates
+  (`minimal`), navigation and nested layouts (`dashboard`), dynamic routes and
+  not-found handling (`blog`), and a form submission against the route action
+  (`forms`).
+- `tests/integration/create-exo-app.test.ts` installs the packed scaffolder in a
+  clean directory, generates all four templates, installs the packed framework
+  in each, and type-checks, builds and serves them.
 
 ## What the integration suite covers
 
@@ -38,6 +51,11 @@ type-checks the generated project and all public subpath exports, runs
 Every example is built and served over HTTP. The showcase fixture also submits
 forms without JavaScript, invokes server actions from the browser stub, verifies
 CSRF protection and checks session cookies.
+
+The scaffolder consumer test additionally proves the published file lists:
+the template `.gitignore` is shipped as `_gitignore` (npm strips `.gitignore`
+from tarballs) and renamed during generation, the binary is executable, and
+`exo.config.ts`/`README.md` contain no leftover placeholders.
 
 ## Writing a test
 

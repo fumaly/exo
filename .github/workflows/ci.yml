@@ -32,11 +32,19 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Scaffolder build
+        run: pnpm build:scaffolder
+
       - name: Unit tests
         run: pnpm test:unit
 
-      - name: Integration tests
+      - name: Scaffolder unit tests
+        run: pnpm --filter create-exo-app run test
+
+      # Runs the showcase suite, the packed-tarball end-to-end suite, the
+      # happy-dom hydration harness and the create-exo-app consumer tests.
+      - name: Integration, browser and scaffolder consumer tests
         run: pnpm test:integration
 
-      - name: Verify published package
-        run: pnpm pack:check
+      - name: Verify package tarballs
+        run: pnpm verify:packages
