@@ -5,9 +5,17 @@
  * Flags:    --version, --help, --port, --host, --open, --install, --json
  */
 import { parseArgs } from './args';
+import { HELP_TEXT as CREATE_HELP_TEXT } from './scaffold/args';
 import { HOMEPAGE, VERSION } from './version';
 
 export async function main(argv: string[]): Promise<void> {
+  const [first, ...rest] = argv;
+  if (first === 'create') {
+    const { runCreateCommand } = await import('./create');
+    process.exitCode = await runCreateCommand(rest);
+    return;
+  }
+
   const parsed = parseArgs(argv);
   const { command, flags } = parsed;
 
@@ -32,33 +40,6 @@ export async function main(argv: string[]): Promise<void> {
         printHelp(null);
         process.exitCode = 2;
         return;
-      case 'create': {
-        const { createProject, describeCreateResult } = await import('./create');
-        const name = parsed.positionals[0];
-        if (name === undefined) {
-          console.error('Usage: exo create <project-name> [--template minimal]');
-          console.error('Creates a new @fumaly/exo project.');
-          console.error('For the full interactive experience use: npx create-exo-app <name>');
-          process.exitCode = 2;
-          return;
-        }
-        const install = flags.get('install') === true;
-        const template =
-          typeof flags.get('template') === 'string' ? String(flags.get('template')) : undefined;
-        const directory =
-          typeof flags.get('dir') === 'string'
-            ? String(flags.get('dir'))
-            : typeof flags.get('directory') === 'string'
-              ? String(flags.get('directory'))
-              : undefined;
-        const result = await createProject(name, {
-          install,
-          ...(template !== undefined ? { template } : {}),
-          ...(directory !== undefined ? { directory } : {}),
-        });
-        console.log(describeCreateResult(result));
-        return;
-      }
       case 'dev': {
         const { runDev } = await import('./dev');
         const { numericFlag } = await import('./args');
@@ -147,17 +128,7 @@ if (isMain()) {
 
 function printHelp(command: string | null): void {
   if (command === 'create') {
-    console.log(`exo create <project-name> [--template <name>] [--dir <path>] [--install]
-
-Create a new @fumaly/exo project from the official templates.
-
-Options:
-  --template <name>  minimal, dashboard, blog or forms (default: minimal)
-  --dir <path>       Target directory (default: ./<project-name>)
-  --install          Install dependencies after creating the project
-
-The recommended command is: npx create-exo-app <name>
-`);
+    console.log(CREATE_HELP_TEXT);
     return;
   }
   if (command === 'dev') {
@@ -213,7 +184,7 @@ Requires a prior "exo build".
   console.log(`@fumaly/exo v${VERSION} — full-stack web framework
 
 Usage:
-  exo create <name>   Create a new @fumaly/exo project
+  exo create <name>   Create a new @fumaly/exo project from a template
   exo dev             Start the development server
   exo build           Build the project for production
   exo start           Start the production server

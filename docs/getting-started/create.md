@@ -1,18 +1,16 @@
-# Create a project with create-exo-app
+# Create a project with exo create
 
-`create-exo-app` is the official scaffolding tool for exo. It is published as its own npm package
-(`create-exo-app`), so it works without installing the framework first.
+`exo create` is the official scaffolding command for exo. It ships with the `@fumaly/exo` package,
+so the same package provides the framework and the project generator.
 
 ```bash
-npx create-exo-app my-app
+npx @fumaly/exo create my-app
 ```
 
-Package-manager runners resolve to the same binary:
+Inside a project that already depends on `@fumaly/exo`, run:
 
 ```bash
-pnpm create exo-app my-app
-yarn create exo-app my-app
-bun create exo-app my-app
+npm exec -- exo create my-app
 ```
 
 Requirements: Node.js 22 or newer and any of npm, pnpm, yarn or bun.
@@ -51,16 +49,16 @@ anything is written.
 
 ```bash
 # Interactive, then install and initialize git
-npx create-exo-app my-app
+npx @fumaly/exo create my-app
 
 # Non-interactive with a template
-npx create-exo-app my-app --template dashboard --yes
+npx @fumaly/exo create my-app --template dashboard --yes
 
 # Nested directory and an explicit package manager
-npx create-exo-app marketing --dir apps/marketing --package-manager pnpm
+npx @fumaly/exo create marketing --dir apps/marketing --package-manager pnpm
 
 # Generate only; install later
-npx create-exo-app my-app --yes --no-install --no-git
+npx @fumaly/exo create my-app --yes --no-install --no-git
 ```
 
 ## Templates
@@ -73,8 +71,8 @@ npx create-exo-app my-app --yes --no-install --no-git
 | `forms`     | `/`, `/feedback`                         | Route action validation, `use server` action, pending state, field errors |
 
 Each template is a complete, responsive application with accessible markup, realistic content and
-no placeholder TODOs. They are maintained in `packages/create-exo-app/templates` and are the same
-templates used by `exo create`.
+no placeholder TODOs. They are maintained in `templates/` at the repository root and are copied into
+the published package so `exo create` works without a checkout.
 
 ## Generated project
 
@@ -115,7 +113,7 @@ bundler module resolution.
 ## Package manager selection
 
 1. `--package-manager`.
-2. `npm_config_user_agent` (set by `npm exec`, `pnpm create`, `yarn create`, `bunx`).
+2. `npm_config_user_agent` (set by `npm exec`, `pnpm dlx`, `yarn dlx`, `bunx`).
 3. A lockfile in the target directory.
 4. The first available executable, preferring `pnpm`, then `yarn`, `bun`, `npm`.
 5. `npm`.
@@ -147,10 +145,4 @@ install command. Check registry access and credentials.
 **The app cannot resolve `@fumaly/exo`** — the generated `package.json` pins `^<version>`. If that
 version is unavailable in your registry, install the package from the registry you trust.
 
-**`Unknown option "--x"`** — run `create-exo-app --help` for the supported options.
-
-## Relation to `exo create`
-
-`npx @fumaly/exo create my-app` remains supported and produces the same project: the CLI imports
-`scaffoldProject` from `create-exo-app`. `create-exo-app` is the recommended interface because it
-can run (and update) independently of the framework CLI.
+**`Unknown option "--x"`** — run `exo create --help` for the supported options.

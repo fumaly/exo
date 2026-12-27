@@ -1,6 +1,7 @@
 /**
- * Release verification: checks that both publishable packages agree on the
- * version and that their tarballs contain everything the docs promise.
+ * Release verification: checks that the published `@fumaly/exo` tarball
+ * contains the framework bundles, the CLI and the project templates used by
+ * `exo create`.
  *
  * Run after `pnpm build` (the framework `prepack` also builds):
  *   node scripts/verify-packages.mjs
@@ -12,7 +13,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const scaffolderRoot = path.join(root, 'packages', 'create-exo-app');
 
 const problems = [];
 function check(condition, message) {
@@ -71,51 +71,27 @@ function packJson(cwd) {
 }
 
 const frameworkPkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
-const scaffolderPkg = JSON.parse(await readFile(path.join(scaffolderRoot, 'package.json'), 'utf8'));
 
 check(
   frameworkPkg.name === '@fumaly/exo',
   `framework package name is ${frameworkPkg.name}, expected "@fumaly/exo"`,
 );
-check(
-  scaffolderPkg.name === 'create-exo-app',
-  `scaffolder package name is ${scaffolderPkg.name}, expected "create-exo-app"`,
-);
-check(
-  frameworkPkg.version === scaffolderPkg.version,
-  `version mismatch: @fumaly/exo ${frameworkPkg.version} vs create-exo-app ${scaffolderPkg.version}`,
-);
 check(frameworkPkg.license === 'MIT', 'framework license must be MIT');
-check(scaffolderPkg.license === 'MIT', 'scaffolder license must be MIT');
 check(
   frameworkPkg.repository?.url?.includes('github.com/fumaly/exo'),
   'framework repository URL must point at github.com/fumaly/exo',
 );
-check(
-  scaffolderPkg.repository?.url?.includes('github.com/fumaly/exo'),
-  'scaffolder repository URL must point at github.com/fumaly/exo',
-);
 check(frameworkPkg.engines?.node === '>=22', 'framework engines.node must be >=22');
-check(scaffolderPkg.engines?.node === '>=22', 'scaffolder engines.node must be >=22');
 check(frameworkPkg.bin?.exo === './dist/cli.js', 'framework bin must expose exo');
-check(
-  scaffolderPkg.bin?.['create-exo-app'] === './dist/bin.js',
-  'scaffolder bin must expose create-exo-app',
-);
 
-for (const [name, file] of [
-  ['framework CLI', path.join(root, 'dist', 'cli.js')],
-  ['scaffolder bin', path.join(scaffolderRoot, 'dist', 'bin.js')],
-]) {
-  check(existsSync(file), `${name} is missing: ${file}`);
-  if (existsSync(file)) {
-    const mode = statSync(file).mode;
-    check((mode & 0o111) !== 0, `${name} is not executable: ${file}`);
-  }
+const cliFile = path.join(root, 'dist', 'cli.js');
+check(existsSync(cliFile), `framework CLI is missing: ${cliFile}`);
+if (existsSync(cliFile)) {
+  const mode = statSync(cliFile).mode;
+  check((mode & 0o111) !== 0, `framework CLI is not executable: ${cliFile}`);
 }
 
 const frameworkFiles = new Set(packJson(root).files.map((file) => file.path));
-const scaffolderFiles = new Set(packJson(scaffolderRoot).files.map((file) => file.path));
 
 const frameworkRequired = [
   'dist/index.js',
@@ -128,9 +104,16 @@ const frameworkRequired = [
   'dist/jsx-dev-runtime.js',
   'dist/types/src/index.d.ts',
   'dist/scaffold-templates/minimal/package.json',
+  'dist/scaffold-templates/minimal/_gitignore',
+  'dist/scaffold-templates/minimal/src/pages/index.tsx',
   'dist/scaffold-templates/dashboard/package.json',
+  'dist/scaffold-templates/dashboard/src/pages/dashboard/layout.tsx',
   'dist/scaffold-templates/blog/package.json',
+  'dist/scaffold-templates/blog/src/pages/blog/[slug].tsx',
+  'dist/scaffold-templates/blog/src/pages/not-found.tsx',
   'dist/scaffold-templates/forms/package.json',
+  'dist/scaffold-templates/forms/src/actions/feedback.ts',
+  'dist/scaffold-templates/forms/src/pages/feedback.tsx',
   'README.md',
   'LICENSE',
 ];
@@ -138,34 +121,10 @@ for (const file of frameworkRequired) {
   check(frameworkFiles.has(file), `@fumaly/exo tarball is missing ${file}`);
 }
 
-const scaffolderRequired = [
-  'dist/bin.js',
-  'dist/index.js',
-  'dist/scaffold.js',
-  'dist/templates.js',
-  'dist/index.d.ts',
-  'templates/minimal/package.json',
-  'templates/minimal/_gitignore',
-  'templates/minimal/src/pages/index.tsx',
-  'templates/dashboard/src/pages/dashboard/layout.tsx',
-  'templates/blog/src/pages/blog/[slug].tsx',
-  'templates/blog/src/pages/not-found.tsx',
-  'templates/forms/src/actions/feedback.ts',
-  'templates/forms/src/pages/feedback.tsx',
-  'README.md',
-  'LICENSE',
-];
-for (const file of scaffolderRequired) {
-  check(scaffolderFiles.has(file), `create-exo-app tarball is missing ${file}`);
-}
-
 for (const file of frameworkFiles) {
   check(!file.startsWith('packages/'), `@fumaly/exo tarball leaks workspace file ${file}`);
   check(!file.startsWith('tests/'), `@fumaly/exo tarball leaks test file ${file}`);
-}
-for (const file of scaffolderFiles) {
-  check(!file.startsWith('test/'), `create-exo-app tarball leaks test file ${file}`);
-  check(!file.startsWith('src/'), `create-exo-app tarball leaks TypeScript sources (${file})`);
+  check(!file.startsWith('templates/'), `@fumaly/exo tarball leaks source template ${file}`);
 }
 
 if (problems.length > 0) {
@@ -177,6 +136,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `[verify-packages] ok: @fumaly/exo@${frameworkPkg.version} (${frameworkFiles.size} files), ` +
-    `create-exo-app@${scaffolderPkg.version} (${scaffolderFiles.size} files)`,
+  `[verify-packages] ok: @fumaly/exo@${frameworkPkg.version} (${frameworkFiles.size} files)`,
 );

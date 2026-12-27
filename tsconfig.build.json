@@ -17,10 +17,7 @@
       "@fumaly/exo/jsx-dev-runtime": ["./packages/jsx-runtime/stub/jsx-dev-runtime.d.ts"],
       "@fumaly/exo-jsx-runtime/dev": ["./packages/jsx-runtime/src/dev.ts"],
       "@fumaly/exo-router/node": ["./packages/router/src/node.ts"],
-      "@fumaly/exo-*": ["./packages/*/src/index.ts"],
-      "create-exo-app": ["./packages/create-exo-app/src/index.ts"],
-      "create-exo-app/scaffold": ["./packages/create-exo-app/src/scaffold.ts"],
-      "create-exo-app/templates": ["./packages/create-exo-app/src/templates.ts"]
+      "@fumaly/exo-*": ["./packages/*/src/index.ts"]
     }
   },
   "include": ["src/**/*.ts", "packages/*/src/**/*.ts"],

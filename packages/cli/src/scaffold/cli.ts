@@ -1,6 +1,7 @@
-/** `create-exo-app` command-line entry: prompts, generation and next steps. */
+/** `exo create` command-line entry: prompts, generation and next steps. */
 import path from 'node:path';
 import type { Readable, Writable } from 'node:stream';
+import { VERSION } from '../version.js';
 import {
   type CliOptions,
   HELP_TEXT,
@@ -14,7 +15,6 @@ import { detectPackageManager, devCommand, installCommand } from './package-mana
 import { PromptCancelledError, Prompter } from './prompt.js';
 import { hasGitOnPath, ScaffoldError, scaffoldProject } from './scaffold.js';
 import { TEMPLATES, templateNames } from './templates.js';
-import { EXO_VERSION } from './version.js';
 
 export interface CliStreams {
   stdin: Readable;
@@ -57,7 +57,7 @@ export async function runCli(
   const parsed = parseArgs(argv);
   if (!parsed.ok) {
     stderr.write(`${paint(stderr, 31, 'error')} ${parsed.error}\n`);
-    stderr.write('Run "create-exo-app --help" for usage.\n');
+    stderr.write('Run "exo create --help" for usage.\n');
     return 2;
   }
   const args = parsed.options;
@@ -67,7 +67,7 @@ export async function runCli(
     return 0;
   }
   if (args.version) {
-    stdout.write(`create-exo-app ${EXO_VERSION}\n`);
+    stdout.write(`${VERSION}\n`);
     return 0;
   }
 
@@ -152,8 +152,8 @@ async function resolveOptions(args: CliOptions, context: ResolveContext): Promis
     if (prompter === null) {
       throw new ScaffoldError(
         'INVALID_NAME',
-        'Missing project name.\nUsage: create-exo-app <project-name> [--template minimal]\n' +
-          'Or run "create-exo-app --help" for all options.',
+        'Missing project name.\nUsage: exo create <project-name> [--template minimal]\n' +
+          'Or run "exo create --help" for all options.',
       );
     }
     projectName = await prompter.ask('Project name', {

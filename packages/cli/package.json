@@ -11,7 +11,6 @@
     "@fumaly/exo-bundler": "workspace:*",
     "@fumaly/exo-compiler": "workspace:*",
     "@fumaly/exo-router": "workspace:*",
-    "@fumaly/exo-shared": "workspace:*",
-    "create-exo-app": "workspace:*"
+    "@fumaly/exo-shared": "workspace:*"
   }
 }

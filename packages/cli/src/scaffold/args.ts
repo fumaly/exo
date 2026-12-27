@@ -1,5 +1,5 @@
 /**
- * Argument parsing and validation for `create-exo-app`.
+ * Argument parsing and validation for `exo create`.
  *
  * Parsing is deliberately strict: unknown options, missing values and
  * contradictory flags are reported instead of being ignored.
@@ -182,10 +182,10 @@ function splitFlag(arg: string): [string, string | undefined] {
   return [arg.slice(0, equals), arg.slice(equals + 1)];
 }
 
-export const HELP_TEXT = `create-exo-app — create a new exo application
+export const HELP_TEXT = `exo create — create a new exo application
 
 Usage:
-  create-exo-app [project-name] [options]
+  exo create [project-name] [options]
 
 Options:
   -t, --template <name>        Template: ${TEMPLATE_NAMES.join(', ')} (default: minimal)
@@ -197,14 +197,14 @@ Options:
       --git                    Initialize a git repository
       --no-git                 Skip git initialization
   -h, --help                   Show this help
-  -v, --version                Show the create-exo-app version
+  -v, --version                Show the exo version
 
 Examples:
-  npx create-exo-app my-app
-  npx create-exo-app my-app --template dashboard
-  npx create-exo-app my-app --template blog --no-install
-  npx create-exo-app my-app --template forms --package-manager pnpm
-  npx create-exo-app my-app --yes
+  npx @fumaly/exo create my-app
+  npx @fumaly/exo create my-app --template dashboard
+  npx @fumaly/exo create my-app --template blog --no-install
+  npx @fumaly/exo create my-app --template forms --package-manager pnpm
+  npx @fumaly/exo create my-app --yes
 
 Documentation: https://github.com/fumaly/exo
 `;

@@ -8,16 +8,13 @@ npx @fumaly/exo <command>     # or, inside a project: npm exec -- exo <command>
 
 ## Commands
 
-### `exo create <name> [--template <name>] [--dir <path>] [--install]`
+### `exo create [name] [--template <name>] [--dir <path>] [--install|--no-install]`
 
-Scaffolds a project with the same implementation and templates as
-[`create-exo-app`](../getting-started/create-exo-app.md). `--template` accepts `minimal`
-(default), `dashboard`, `blog` or `forms`; `--dir` chooses the target directory; `--install`
-installs dependencies immediately. Prints next steps. Fails for invalid names and non-empty
-target directories, and never overwrites files.
-
-The recommended user-facing command is `npx create-exo-app my-app`; `exo create` is kept for
-compatibility and for environments where only the framework package is installed.
+Scaffolds a project from the official templates. `--template` accepts `minimal` (default),
+`dashboard`, `blog` or `forms`; `--dir` chooses the target directory; `--package-manager` selects
+`npm`, `pnpm`, `yarn` or `bun`; `--git`/`--no-git` controls repository initialization; `--yes`
+skips the interactive prompts. Prints next steps. Fails for invalid names and non-empty target
+directories, and never overwrites files. See [create](../getting-started/create.md).
 
 ### `exo dev [--port] [--host] [--open]`
 

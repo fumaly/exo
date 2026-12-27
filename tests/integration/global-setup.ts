@@ -35,31 +35,6 @@ export default async function setup(): Promise<void> {
     cwd: root,
   });
 
-  // Pack the scaffolder too: consumer tests install it from the tarball so the
-  // published file list and bin wiring are exercised, not workspace symlinks.
-  const scaffolderRoot = path.join(root, 'packages', 'create-exo-app');
-  if (!existsSync(path.join(scaffolderRoot, 'dist', 'bin.js'))) {
-    console.log('[integration] building create-exo-app...');
-    execFileSync('pnpm', ['--filter', 'create-exo-app', 'run', 'build'], {
-      stdio: 'inherit',
-      cwd: root,
-    });
-  }
-  console.log('[integration] packing create-exo-app tarball...');
-  execFileSync('npm', ['pack', '--pack-destination', packDir], {
-    stdio: 'inherit',
-    cwd: scaffolderRoot,
-  });
-
-  const scaffolderVersion = (
-    JSON.parse(await readFile(path.join(scaffolderRoot, 'package.json'), 'utf8')) as {
-      version: string;
-    }
-  ).version;
   process.env.EXO_ROOT = root;
   process.env.EXO_TARBALL = tarball;
-  process.env.CREATE_EXO_APP_TARBALL = path.join(
-    packDir,
-    `create-exo-app-${scaffolderVersion}.tgz`,
-  );
 }

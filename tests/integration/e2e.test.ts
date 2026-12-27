@@ -59,10 +59,10 @@ describe('exo create', () => {
     appDir = path.join(workDir, 'my-app');
     const output = await run(
       'node',
-      [path.join(root, 'dist', 'cli.js'), 'create', 'my-app'],
+      [path.join(root, 'dist', 'cli.js'), 'create', 'my-app', '--no-install', '--no-git', '--yes'],
       workDir,
     );
-    expect(output).toContain('Created my-app in my-app (minimal template).');
+    expect(output).toContain('exo application created successfully!');
 
     const expected = [
       'package.json',

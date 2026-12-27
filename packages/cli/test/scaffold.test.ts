@@ -3,24 +3,24 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { parseArgs, TEMPLATE_NAMES } from '../src/args.js';
-import { normalizePackageName, toDisplayName, validateProjectName } from '../src/names.js';
+import { parseArgs, TEMPLATE_NAMES } from '../src/scaffold/args.js';
+import { normalizePackageName, toDisplayName, validateProjectName } from '../src/scaffold/names.js';
 import {
   detectPackageManager,
   devCommand,
   installCommand,
   packageManagerFromLockfile,
   packageManagerFromUserAgent,
-} from '../src/package-manager.js';
-import { scaffoldProject } from '../src/scaffold.js';
-import { TEMPLATES } from '../src/templates.js';
-import { EXO_VERSION } from '../src/version.js';
+} from '../src/scaffold/package-manager.js';
+import { scaffoldProject } from '../src/scaffold/scaffold.js';
+import { TEMPLATES } from '../src/scaffold/templates.js';
+import { VERSION } from '../src/version.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '../../..');
 
 const tempDirs: string[] = [];
-async function tempDir(prefix = 'create-exo-app-'): Promise<string> {
+async function tempDir(prefix = 'exo-create-'): Promise<string> {
   const dir = await mkdtemp(path.join(tmpdir(), prefix));
   tempDirs.push(dir);
   return dir;
@@ -37,17 +37,13 @@ describe('version alignment', () => {
     const framework = JSON.parse(await readFile(path.join(repoRoot, 'package.json'), 'utf8')) as {
       version: string;
     };
-    const scaffolder = JSON.parse(
-      await readFile(path.join(repoRoot, 'packages/create-exo-app/package.json'), 'utf8'),
-    ) as { version: string };
-    expect(scaffolder.version).toBe(EXO_VERSION);
-    expect(framework.version).toBe(EXO_VERSION);
+    expect(framework.version).toBe(VERSION);
   });
 
   it('ships one template per declared name', async () => {
     expect(TEMPLATES.map((entry) => entry.name)).toEqual([...TEMPLATE_NAMES]);
     for (const name of TEMPLATE_NAMES) {
-      const dir = path.join(repoRoot, 'packages/create-exo-app/templates', name);
+      const dir = path.join(repoRoot, 'templates', name);
       const files = await readdir(dir);
       expect(files).toContain('package.json');
       expect(files).toContain('tsconfig.json');
@@ -268,7 +264,7 @@ describe('scaffoldProject', () => {
         await readFile(path.join(result.directory, 'package.json'), 'utf8'),
       ) as { name: string; dependencies: Record<string, string>; scripts: Record<string, string> };
       expect(pkg.name).toBe('my-fancy-app');
-      expect(pkg.dependencies['@fumaly/exo']).toBe(`^${EXO_VERSION}`);
+      expect(pkg.dependencies['@fumaly/exo']).toBe(`^${VERSION}`);
       expect(pkg.scripts.dev).toBe('exo dev');
       expect(pkg.scripts.build).toBe('exo build');
 
