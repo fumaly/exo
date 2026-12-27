@@ -19,6 +19,15 @@ export default defineConfig({
       { find: '@fumaly/exo-router/node', replacement: r('./packages/router/src/node.ts') },
       { find: '@fumaly/exo-jsx-runtime/dev', replacement: r('./packages/jsx-runtime/src/dev.ts') },
       { find: /^@fumaly\/exo-(.+)$/, replacement: `${r('./packages')}/$1/src/index.ts` },
+      {
+        find: 'create-exo-app/scaffold',
+        replacement: r('./packages/create-exo-app/src/scaffold.ts'),
+      },
+      {
+        find: 'create-exo-app/templates',
+        replacement: r('./packages/create-exo-app/src/templates.ts'),
+      },
+      { find: 'create-exo-app', replacement: r('./packages/create-exo-app/src/index.ts') },
     ],
   },
   test: {

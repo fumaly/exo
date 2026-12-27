@@ -206,14 +206,15 @@ describe('renderToString: components', () => {
 });
 
 describe('renderToString: SVG', () => {
-  it('renders svg with camelCase attributes preserved', () => {
+  it('maps camelCase SVG attributes to their real names', () => {
     const html = renderToString(
       h('svg', { viewBox: '0 0 24 24', strokeWidth: 2 }, h('path', { d: 'M0 0' })),
     );
-    expect(html).toBe('<svg viewBox="0 0 24 24" strokeWidth="2"><path d="M0 0"></path></svg>');
+    // `viewBox` is already correct; `strokeWidth` is not an SVG attribute.
+    expect(html).toBe('<svg viewBox="0 0 24 24" stroke-width="2"><path d="M0 0"></path></svg>');
   });
 
-  it('keeps case for nested SVG elements', () => {
+  it('keeps case for SVG element names and presentation attributes', () => {
     const html = renderToString(
       h(
         'svg',
@@ -222,7 +223,19 @@ describe('renderToString: SVG', () => {
       ),
     );
     expect(html).toBe(
-      '<svg><linearGradient gradientUnits="userSpaceOnUse"><stop stopColor="#fff"></stop></linearGradient></svg>',
+      '<svg><linearGradient gradientUnits="userSpaceOnUse"><stop stop-color="#fff"></stop></linearGradient></svg>',
     );
+  });
+
+  it('maps xlinkHref and refuses javascript: URLs in SVG', () => {
+    const html = renderToString(
+      h(
+        'svg',
+        null,
+        h('use', { xlinkHref: '/icons.svg#star' }),
+        h('a', { href: 'javascript:alert(1)' }, 'x'),
+      ),
+    );
+    expect(html).toBe('<svg><use xlink:href="/icons.svg#star"></use><a>x</a></svg>');
   });
 });

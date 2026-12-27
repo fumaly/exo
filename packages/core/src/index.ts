@@ -43,6 +43,7 @@ export {
 export { onCleanup, onMount, onUnmount, onUpdate } from './lifecycle';
 export {
   batch,
+  beginSSR,
   type Computed,
   cleanup,
   computed,
@@ -50,6 +51,7 @@ export {
   type EffectHandle,
   type EffectNode,
   effect,
+  endSSR,
   flushEffects,
   flushMountHooks,
   hasActiveScope,
@@ -57,6 +59,7 @@ export {
   type Memo,
   memo,
   queueMountHook,
+  queueUpdateHook,
   runEffectNow,
   type Signal,
   type State,

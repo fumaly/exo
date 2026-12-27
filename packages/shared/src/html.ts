@@ -61,6 +61,96 @@ export const HTML_ATTR_MAP: Readonly<Record<string, string>> = {
   useMap: 'usemap',
 };
 
+/**
+ * camelCase SVG presentation/geometry attributes mapped to their real SVG
+ * names. SVG attributes are case sensitive, so `strokeWidth` must serialize as
+ * `stroke-width`; `viewBox` and friends are already correct and pass through.
+ */
+export const SVG_ATTR_MAP: Readonly<Record<string, string>> = {
+  className: 'class',
+  htmlFor: 'for',
+  tabIndex: 'tabindex',
+  strokeWidth: 'stroke-width',
+  strokeLinecap: 'stroke-linecap',
+  strokeLinejoin: 'stroke-linejoin',
+  strokeMiterlimit: 'stroke-miterlimit',
+  strokeDasharray: 'stroke-dasharray',
+  strokeDashoffset: 'stroke-dashoffset',
+  strokeOpacity: 'stroke-opacity',
+  fillOpacity: 'fill-opacity',
+  fillRule: 'fill-rule',
+  clipRule: 'clip-rule',
+  clipPath: 'clip-path',
+  stopColor: 'stop-color',
+  stopOpacity: 'stop-opacity',
+  floodColor: 'flood-color',
+  floodOpacity: 'flood-opacity',
+  lightingColor: 'lighting-color',
+  colorInterpolation: 'color-interpolation',
+  colorInterpolationFilters: 'color-interpolation-filters',
+  fontFamily: 'font-family',
+  fontSize: 'font-size',
+  fontSizeAdjust: 'font-size-adjust',
+  fontWeight: 'font-weight',
+  fontStyle: 'font-style',
+  fontVariant: 'font-variant',
+  letterSpacing: 'letter-spacing',
+  wordSpacing: 'word-spacing',
+  textAnchor: 'text-anchor',
+  textDecoration: 'text-decoration',
+  textLength: 'textLength',
+  lengthAdjust: 'lengthAdjust',
+  dominantBaseline: 'dominant-baseline',
+  alignmentBaseline: 'alignment-baseline',
+  baselineShift: 'baseline-shift',
+  markerStart: 'marker-start',
+  markerMid: 'marker-mid',
+  markerEnd: 'marker-end',
+  paintOrder: 'paint-order',
+  shapeRendering: 'shape-rendering',
+  vectorEffect: 'vector-effect',
+  gradientUnits: 'gradientUnits',
+  gradientTransform: 'gradientTransform',
+  spreadMethod: 'spreadMethod',
+  patternUnits: 'patternUnits',
+  patternContentUnits: 'patternContentUnits',
+  patternTransform: 'patternTransform',
+  markerUnits: 'markerUnits',
+  markerWidth: 'markerWidth',
+  markerHeight: 'markerHeight',
+  refX: 'refX',
+  refY: 'refY',
+  maskUnits: 'maskUnits',
+  maskContentUnits: 'maskContentUnits',
+  filterUnits: 'filterUnits',
+  primitiveUnits: 'primitiveUnits',
+  startOffset: 'startOffset',
+  preserveAspectRatio: 'preserveAspectRatio',
+  pathLength: 'pathLength',
+  requiredFeatures: 'requiredFeatures',
+  systemLanguage: 'systemLanguage',
+  stdDeviation: 'stdDeviation',
+  baseFrequency: 'baseFrequency',
+  numOctaves: 'numOctaves',
+  specularConstant: 'specularConstant',
+  specularExponent: 'specularExponent',
+  surfaceScale: 'surfaceScale',
+  diffuseConstant: 'diffuseConstant',
+  kernelMatrix: 'kernelMatrix',
+  kernelUnitLength: 'kernelUnitLength',
+  tableValues: 'tableValues',
+  targetX: 'targetX',
+  targetY: 'targetY',
+  xChannelSelector: 'xChannelSelector',
+  yChannelSelector: 'yChannelSelector',
+  stitchTiles: 'stitchTiles',
+  zoomAndPan: 'zoomAndPan',
+  xlinkHref: 'xlink:href',
+  xlinkTitle: 'xlink:title',
+  xmlLang: 'xml:lang',
+  xmlSpace: 'xml:space',
+};
+
 /** SVG element tags. Entering an `<svg>` switches the subtree to SVG rules. */
 export const SVG_TAGS: ReadonlySet<string> = new Set([
   'svg',
@@ -192,11 +282,14 @@ export function eventNameFromProp(name: string): string {
 
 /** Map a prop name to the serialized HTML/SVG attribute name. */
 export function mapAttrName(name: string, isSvg: boolean): string {
-  if (isSvg) {
-    // SVG attributes are case sensitive (`viewBox`, `gradientTransform`).
+  if (name.startsWith('data-') || name.startsWith('aria-')) {
     return name;
   }
-  if (name.startsWith('data-') || name.startsWith('aria-')) {
+  if (isSvg) {
+    const mapped = SVG_ATTR_MAP[name];
+    if (mapped) {
+      return mapped;
+    }
     return name;
   }
   const mapped = HTML_ATTR_MAP[name];
@@ -237,7 +330,7 @@ const URL_ATTRS: ReadonlySet<string> = new Set([
   'src',
   'action',
   'formaction',
-  'xlinkHref',
+  'xlink:href',
 ]);
 
 /**

@@ -572,6 +572,10 @@ export function firstDom(inst: Instance | null): ChildNode | null {
   if (inst.kind === 'element' || inst.kind === 'text') {
     return inst.dom;
   }
+  if (inst.kind === 'component') {
+    const inner = firstDom(inst.child);
+    return inner ?? inst.async?.sentinel ?? null;
+  }
   for (const child of inst.children) {
     const dom = firstDom(child);
     if (dom !== null) {
@@ -587,8 +591,17 @@ export function insertTree(inst: Instance, parentDom: Node, anchor: ChildNode | 
     parentDom.insertBefore(inst.dom, anchor);
     return;
   }
-  if (inst.kind === 'component' && inst.async?.sentinel != null && inst.child === null) {
-    parentDom.insertBefore(inst.async.sentinel, anchor);
+  if (inst.kind === 'component') {
+    if (inst.child !== null) {
+      insertTree(inst.child, parentDom, anchor);
+    }
+    if (inst.async?.sentinel != null) {
+      if (anchor !== null) {
+        parentDom.insertBefore(inst.async.sentinel, anchor);
+      } else if (inst.async.sentinel.parentNode !== parentDom) {
+        parentDom.appendChild(inst.async.sentinel);
+      }
+    }
     return;
   }
   for (const child of inst.children) {
@@ -823,14 +836,17 @@ function patchChildrenOf(parent: ElementInstance | FragmentInstance, newChildren
 
   // Reorder: walk the new order backwards and move every instance's
   // top-level DOM nodes before the running anchor. Node identity is
-  // preserved for keyed moves.
+  // preserved for keyed moves. Each instance's nodes are visited in reverse
+  // so multi-root subtrees (fragments, component roots) keep their order.
   let anchor: ChildNode | null = null;
   for (let i = result.length - 1; i >= 0; i--) {
     const inst = result[i];
     if (inst === undefined) {
       continue;
     }
-    for (const node of domNodesOf(inst)) {
+    const nodes = domNodesOf(inst);
+    for (let j = nodes.length - 1; j >= 0; j--) {
+      const node = nodes[j]!;
       if (node !== anchor && node.nextSibling !== anchor) {
         parentDom.insertBefore(node, anchor);
       }
@@ -840,17 +856,24 @@ function patchChildrenOf(parent: ElementInstance | FragmentInstance, newChildren
   parent.children = result;
 }
 
-/** All top-level DOM nodes rendered by an instance, in order. */
+/** All top-level DOM nodes rendered by an instance, in document order. */
 function domNodesOf(inst: Instance): ChildNode[] {
   if (inst.kind === 'element' || inst.kind === 'text') {
     return [inst.dom];
   }
   const out: ChildNode[] = [];
+  if (inst.kind === 'component') {
+    if (inst.child !== null) {
+      out.push(...domNodesOf(inst.child));
+    }
+    // Async sentinels sit after the rendered child (see beginAsyncRender).
+    if (inst.async?.sentinel != null) {
+      out.push(inst.async.sentinel);
+    }
+    return out;
+  }
   for (const child of inst.children) {
     out.push(...domNodesOf(child));
-  }
-  if (inst.kind === 'component' && inst.async?.sentinel != null) {
-    out.push(inst.async.sentinel);
   }
   return out;
 }

@@ -11,7 +11,7 @@
  */
 import { execFile, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,7 +62,7 @@ describe('exo create', () => {
       [path.join(root, 'dist', 'cli.js'), 'create', 'my-app'],
       workDir,
     );
-    expect(output).toContain('Created a new @fumaly/exo project');
+    expect(output).toContain('Created my-app in my-app (minimal template).');
 
     const expected = [
       'package.json',
@@ -73,8 +73,8 @@ describe('exo create', () => {
       'src/components/Counter.tsx',
       'src/pages/index.tsx',
       'src/pages/about.tsx',
-      'src/pages/api/hello.ts',
       'public/favicon.svg',
+      '.gitignore',
       'README.md',
     ];
     for (const file of expected) {
@@ -83,11 +83,23 @@ describe('exo create', () => {
     const pkg = JSON.parse(await readFile(path.join(appDir, 'package.json'), 'utf8'));
     expect(pkg.name).toBe('my-app');
     expect(pkg.scripts.dev).toBe('exo dev');
+
+    // The minimal template has no API route; add one so the e2e suite keeps
+    // covering API route discovery and serialization.
+    await mkdir(path.join(appDir, 'src', 'pages', 'api'), { recursive: true });
+    await writeFile(
+      path.join(appDir, 'src', 'pages', 'api', 'hello.ts'),
+      `export function GET(): Response {
+  return Response.json({ hello: 'world', framework: '@fumaly/exo' });
+}
+`,
+      'utf8',
+    );
   }, 60_000);
 
   it('rejects invalid names and existing directories', async () => {
     await expect(
-      run('node', [path.join(root, 'dist', 'cli.js'), 'create', 'invalid name'], workDir),
+      run('node', [path.join(root, 'dist', 'cli.js'), 'create', 'invalid!name'], workDir),
     ).rejects.toThrow();
     await expect(
       run('node', [path.join(root, 'dist', 'cli.js'), 'create', 'my-app'], workDir),
@@ -170,7 +182,7 @@ export type ExportsSmoke = {
       routes: { path: string }[];
       actions: string[];
     };
-    expect(report.config.app.name).toBe('my-app');
+    expect(report.config.app.name).toBe('My App');
     expect(report.routes.map((route) => route.path)).toContain('/');
     expect(report.actions).toEqual([]);
   }, 60_000);
@@ -239,8 +251,8 @@ describe('exo dev', () => {
     expect(response.status).toBe(200);
     const html = await response.text();
     expect(html).toContain('<!DOCTYPE html>');
-    expect(html).toContain('Welcome to');
-    expect(html).toContain('exo-counter-value');
+    expect(html).toContain('Server rendered by default');
+    expect(html).toContain('counter-value');
     expect(html).toMatch(/<script type="module" src="\/chunks\/[^"]+\.js"><\/script>/);
     expect(html).toMatch(/<link rel="stylesheet" href="\/chunks\/[^"]+\.css"[^>]*>/);
   });
@@ -296,7 +308,7 @@ describe('exo dev', () => {
     const original = await readFile(pageFile, 'utf8');
     await new Promise((resolve) => setTimeout(resolve, 400));
     await import('node:fs/promises').then((fs) =>
-      fs.writeFile(pageFile, original.replace('Welcome to', 'Rebuilt:'), 'utf8'),
+      fs.writeFile(pageFile, original.replace('Server rendered by default', 'Rebuilt:'), 'utf8'),
     );
     try {
       let sawRebuilt = false;
@@ -357,7 +369,7 @@ describe('exo start (production server)', () => {
 
   it('serves pages with hydration and css entrypoints', async () => {
     const html = await (await fetch(`http://localhost:${port}/`)).text();
-    expect(html).toContain('Welcome to');
+    expect(html).toContain('Server rendered by default');
     expect(html).toMatch(
       /<script type="module" src="\/chunks\/exo-page-index-[^"]+\.js"><\/script>/,
     );

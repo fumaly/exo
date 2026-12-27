@@ -57,6 +57,62 @@ async function readBody(req: IncomingMessage, maxBodyBytes: number): Promise<Uin
   return new Uint8Array(Buffer.concat(chunks));
 }
 
+/**
+ * Read a request body, enforcing `maxBytes`. Declared `content-length` is
+ * checked before reading; chunked bodies are counted as they arrive.
+ */
+export async function readRequestBodyBytes(
+  request: Request,
+  maxBytes: number,
+): Promise<Uint8Array> {
+  const declared = Number.parseInt(request.headers.get('content-length') ?? '0', 10);
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    throw new RequestBodyTooLargeError(maxBytes);
+  }
+  if (request.body === null) {
+    return new Uint8Array();
+  }
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    total += value.byteLength;
+    if (total > maxBytes) {
+      void reader.cancel();
+      throw new RequestBodyTooLargeError(maxBytes);
+    }
+    chunks.push(value);
+  }
+  return new Uint8Array(Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))));
+}
+
+/** Read a request body as UTF-8 text with a size limit. */
+export async function readRequestBodyText(request: Request, maxBytes: number): Promise<string> {
+  return Buffer.from(await readRequestBodyBytes(request, maxBytes)).toString('utf8');
+}
+
+/**
+ * Parse a form submission with a size limit. The body is read (and counted)
+ * before `FormData()` runs so a chunked upload cannot bypass the limit.
+ */
+export async function readRequestFormData(request: Request, maxBytes: number): Promise<FormData> {
+  const bytes = await readRequestBodyBytes(request, maxBytes);
+  const headers = new Headers(request.headers);
+  // The body is re-encoded from the bytes we just read.
+  headers.delete('content-length');
+  headers.delete('content-encoding');
+  const rebuilt = new Request(request.url, {
+    method: request.method,
+    headers,
+    body: bytes.byteLength > 0 ? (bytes as unknown as BodyInit) : undefined,
+  });
+  return rebuilt.formData();
+}
+
 /** Write a standard Response into a Node.js response. */
 export async function sendWebResponse(
   res: ServerResponse,

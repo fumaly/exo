@@ -1,0 +1,21 @@
+{
+  "name": "__EXO_APP_NAME__",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "exo dev",
+    "build": "exo build",
+    "start": "exo start",
+    "routes": "exo routes",
+    "check": "exo check",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fumaly/exo": "^__EXO_VERSION__"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}

@@ -35,11 +35,30 @@ function assertCookieName(name: string): void {
   }
 }
 
+/** Cookie Path: printable ASCII, no ';' or ',' (RFC 6265 path-value). */
+const COOKIE_PATH = /^\/[\x20-\x3a\x3c-\x7e]*$/;
+/** Cookie Domain: a host name or a dot-prefixed host name. */
+const COOKIE_DOMAIN = /^\.?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/i;
+
+function assertCookiePath(path: string): void {
+  if (!COOKIE_PATH.test(path)) {
+    throw new CookieError(
+      `Invalid cookie path "${path}". Paths must start with "/" and contain no ";".`,
+    );
+  }
+}
+
+function assertCookieDomain(domain: string): void {
+  if (!COOKIE_DOMAIN.test(domain)) {
+    throw new CookieError(`Invalid cookie domain "${domain}".`);
+  }
+}
+
 function assertCookieValue(value: string): void {
   for (const char of value) {
     const code = char.codePointAt(0) ?? 0;
-    if (char === ';' || char === ',' || code < 0x20 || code === 0x7f) {
-      throw new CookieError('Cookie values must not contain control characters, ";" or ",".');
+    if (code < 0x20 || code === 0x7f) {
+      throw new CookieError('Cookie values must not contain control characters.');
     }
   }
 }
@@ -89,9 +108,12 @@ function normalizeSameSite(value: CookieOptions['sameSite']): SameSite | undefin
 export function serializeCookie(name: string, value: string, options: CookieOptions = {}): string {
   assertCookieName(name);
   assertCookieValue(value);
+  const path = options.path ?? '/';
+  assertCookiePath(path);
   const parts = [`${name}=${encodeURIComponent(value)}`];
-  parts.push(`Path=${options.path ?? '/'}`);
+  parts.push(`Path=${path}`);
   if (options.domain !== undefined) {
+    assertCookieDomain(options.domain);
     parts.push(`Domain=${options.domain}`);
   }
   if (options.maxAge !== undefined) {

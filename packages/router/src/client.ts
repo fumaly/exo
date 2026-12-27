@@ -76,6 +76,10 @@ export interface ClientRouterOptions {
   fetcher?: typeof fetch;
   /** Rendered (inside the app shell) for 404 data responses. */
   notFoundComponent?: ComponentFunction | null;
+  /** Document title fallback for pages without metadata. */
+  appName?: string;
+  /** Document description fallback for pages without metadata. */
+  appDescription?: string;
   /** Called for navigation errors without a route error component. */
   onError?: (error: unknown) => void;
 }
@@ -145,6 +149,10 @@ export class Router {
   readonly metadata: State<PageMetadata | null>;
   readonly navigation: State<NavigationState>;
   readonly notFoundComponent: ComponentFunction | null;
+  private readonly appName: string | undefined;
+  private readonly appDescription: string | undefined;
+  /** Incremented per navigation so late responses from older navigations are dropped. */
+  private navigationToken = 0;
   private readonly dataEndpoint: string;
   private readonly staleTime: number;
   private readonly fetcher: typeof fetch;
@@ -161,6 +169,8 @@ export class Router {
     this.staleTime = options.staleTime ?? DEFAULT_STALE_TIME;
     this.fetcher = options.fetcher ?? ((...args) => fetch(...args));
     this.notFoundComponent = options.notFoundComponent ?? null;
+    this.appName = options.appName;
+    this.appDescription = options.appDescription;
     this.onError = options.onError ?? null;
 
     const initialView = resolveInitialView(options.routes, options.initial, this.notFoundComponent);
@@ -285,6 +295,39 @@ export class Router {
   async submit(formData: FormData, options: SubmitOptions = {}): Promise<DataResponse> {
     const url = new URL(options.action ?? window.location.pathname, window.location.href);
     const method = (options.method ?? 'post').toUpperCase();
+    if (method === 'GET' || method === 'HEAD') {
+      // A GET form submission is a navigation: the fields become the query
+      // string and no request body is sent (GET requests cannot have one).
+      for (const key of new Set(formData.keys())) {
+        for (const value of formData.getAll(key)) {
+          if (typeof value === 'string') {
+            url.searchParams.append(key, value);
+          }
+        }
+      }
+      await this.navigate(`${url.pathname}${url.search}`, { replace: options.replace });
+      const cached = this.cache.get(`${url.pathname}${url.search}`);
+      if (cached !== undefined) {
+        return {
+          path: url.pathname,
+          params: cached.params,
+          query: cached.query,
+          status: cached.status,
+          data: cached.data,
+          actionData: cached.actionData,
+          metadata: cached.metadata,
+        };
+      }
+      return {
+        path: url.pathname,
+        params: {},
+        query: Object.fromEntries(url.searchParams),
+        status: 200,
+        data: { page: undefined, layouts: [] },
+        actionData: null,
+        metadata: null,
+      };
+    }
     const token = readCookie('exo_csrf');
     const response = await this.fetcher(url.href, {
       method,
@@ -448,11 +491,15 @@ export class Router {
     key: string,
     options: { fresh: boolean },
   ): Promise<void> {
+    const token = ++this.navigationToken;
     this.navigation.value = { state: 'loading', path: key, method: null };
     const previous = this.snapshot.value;
     this.snapshot.value = { ...previous, status: 'loading', pending: null };
     try {
       const view = await this.loadView(route);
+      if (this.isStaleNavigation(token)) {
+        return;
+      }
       this.snapshot.value = {
         status: 'loading',
         current: previous.current,
@@ -460,6 +507,9 @@ export class Router {
         error: null,
       };
       const payload = await this.fetchData(key, options.fresh);
+      if (this.isStaleNavigation(token)) {
+        return;
+      }
       this.applyDataResponse(payload);
       const url = new URL(payload.redirect ?? key, window.location.href);
       const resolvedView =
@@ -478,6 +528,9 @@ export class Router {
         this.applyHead(payload.metadata ?? view.metadata);
       }
     } catch (error) {
+      if (this.isStaleNavigation(token)) {
+        return;
+      }
       if (isRedirect(error)) {
         await this.navigate(error.location, { replace: true });
         return;
@@ -497,17 +550,21 @@ export class Router {
     }
   }
 
+  /** True when a newer navigation (or destroy) superseded this one. */
+  private isStaleNavigation(token: number): boolean {
+    return this.destroyed || token !== this.navigationToken;
+  }
+
   private setNavigationIdle(path: string): void {
     this.navigation.value = { state: 'idle', path, method: null };
   }
 
   private applyHead(metadata: PageMetadata | null): void {
-    if (metadata === null) {
-      return;
-    }
+    // Always apply, even without page metadata: otherwise the previous page's
+    // title survives a client-side navigation.
     applyHeadCollector({
-      title: metadata.title,
-      description: metadata.description,
+      title: metadata?.title ?? this.appName,
+      description: metadata?.description ?? this.appDescription,
       meta: [],
       link: [],
       htmlAttributes: {},

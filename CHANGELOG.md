@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.3.0
+
+The stability and developer-experience release. The runtime API is unchanged; the milestone fixes
+confirmed defects, tightens lifecycle/reactivity semantics, and adds the official, independently
+published project scaffolder.
+
+### New package: `create-exo-app`
+
+- `npx create-exo-app my-app` with interactive prompts (name, directory, template, package manager, git)
+- Non-interactive `--yes`, plus `--template`, `--dir`, `--package-manager`, `--install/--no-install`,
+  `--git/--no-git`, `--help`, `--version`
+- Four complete templates: `minimal`, `dashboard`, `blog`, `forms`
+- Package-manager detection (flag → user agent → lockfile → available binary → npm) with actionable
+  errors and no silent switching
+- Safe generation: name validation, package-name normalization, empty-directory reuse,
+  non-empty-directory refusal, symlink refusal, cleanup on copy failure, install/git failures that
+  keep the project
+- Programmatic API (`create-exo-app/scaffold`) shared with `exo create`
+
+### Framework fixes
+
+- `notFound()` / `NotFoundError` in shared, router and server: loaders and actions can render the
+  not-found boundary with a 404 status (page HTML and data payload)
+- `onUpdate()` runs after the next re-render of its component and is disabled during SSR
+- `computed()` detaches dependencies before recomputing, so conditional derivations stop
+  recomputing on values they no longer read
+- SSR mode is reference counted (`beginSSR`/`endSSR`), fixing overlapping async renders
+- `exo create` delegates to the shared scaffolder and gains `--template` / `--dir`
+- Release build bundles the scaffolder into the CLI and ships `dist/scaffold-templates`; template
+  `.gitignore` is shipped as `_gitignore` so it survives `npm pack`
+
+### Tests and docs
+
+- New unit suites: reconciliation, navigation, cookies, security, streaming cancellation,
+  reactivity edge cases, and the scaffolder (47 tests)
+- New consumer integration test: installs both tarballs, generates all four templates, type-checks,
+  builds, serves and hydrates them
+- Dedicated `docs/getting-started/create-exo-app.md`, v0.3.0 audit and progress reports, and
+  updated getting-started, CLI, architecture, testing and migration documentation
+
 ## 0.2.0
 
 The second release turns exo into a full-stack framework: nested routing, server-side data loading, server actions, forms, middleware, streaming SSR and a plugin API.

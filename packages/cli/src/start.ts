@@ -6,7 +6,11 @@ import { loadProjectConfig, runPluginHook } from '@fumaly/exo-bundler';
 
 export async function runStart(options: { port?: number; host?: string }): Promise<void> {
   const root = process.cwd();
-  const entry = path.join(root, 'dist', 'server', 'entry.js');
+  const { config } = await loadProjectConfig(root, 'production', {
+    port: options.port,
+    host: options.host,
+  });
+  const entry = path.join(root, config.build.outDir, 'server', 'entry.js');
   try {
     await stat(entry);
   } catch {
@@ -23,10 +27,6 @@ export async function runStart(options: { port?: number; host?: string }): Promi
     env.EXO_HOST = options.host;
   }
 
-  const { config } = await loadProjectConfig(root, 'production', {
-    port: options.port,
-    host: options.host,
-  });
   const host = options.host ?? config.server.host;
   const port = options.port ?? config.server.port;
   const child = spawn(process.execPath, [entry], { stdio: 'inherit', env, cwd: root });

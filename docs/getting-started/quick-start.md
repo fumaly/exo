@@ -5,13 +5,15 @@ This guide builds a small full-stack app from scratch and exercises every part o
 ## 1. Create the project
 
 ```bash
-npx @fumaly/exo create my-app
+npx create-exo-app my-app
 cd my-app
-npm install
 npm run dev
 ```
 
 Open `http://localhost:3000`. You should see the welcome page with a working counter.
+
+`create-exo-app` installs dependencies itself. If you skipped that with `--no-install`, run
+`npm install` first. The framework CLI works too: `npx @fumaly/exo create my-app`.
 
 ## 2. Add a page
 
