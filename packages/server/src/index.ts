@@ -1,3 +1,13 @@
+/** `@fumaly/exo-server` — SSR, HTTP server, cookies, sessions, actions. */
+
+export type { ExoMode, ResolvedConfig, UserConfig } from '@fumaly/exo-shared';
+export {
+  type ActionDefinition,
+  type ActionRegistry,
+  encodeActionResult,
+  type InvokeActionOptions,
+  invokeActionById,
+} from './actions';
 export {
   API_METHODS,
   type ApiContext,
@@ -7,7 +17,27 @@ export {
   invokeApiModule,
 } from './api';
 export { cacheControlFor, contentTypeFor } from './content-types';
-export { renderDocument } from './document';
+export {
+  createRequestContext,
+  type ExoRequestContext,
+  getRequestContext,
+  runWithRequestContext,
+  tryGetRequestContext,
+} from './context';
+export {
+  CookieError,
+  CookieJar,
+  type CookieOptions,
+  parseCookieHeader,
+  type SameSite,
+  serializeCookie,
+} from './cookies';
+export {
+  type DocumentOptions,
+  type DocumentState,
+  renderDocument,
+  serializeInlineJson,
+} from './document';
 export { errorPageHtml, HttpError, RequestBodyTooLargeError } from './errors';
 export {
   createRequestHandler,
@@ -16,7 +46,49 @@ export {
   type RequestHandler,
 } from './handler';
 export { type CreateServerOptions, createServer, type ExoServer, type ListenInfo } from './http';
-export { renderToString } from './render';
+export {
+  composeMiddleware,
+  defineMiddleware,
+  isMiddlewareList,
+  type Middleware,
+  type MiddlewareContext,
+  type NextFunction,
+} from './middleware';
+export {
+  type RenderedPage,
+  type RenderPageOptions,
+  renderPageToString,
+  renderToStream,
+  renderToString,
+} from './render';
 export { DEFAULT_MAX_BODY_BYTES, nodeToWebRequest, sendWebResponse } from './request';
-export { escapeAttr, escapeText, serializeVNode } from './serialize';
+export {
+  createCsrfToken,
+  ensureCsrfToken,
+  errorBody,
+  json,
+  publicErrorMessage,
+  readSubmittedCsrf,
+  safeEqual,
+  text,
+  validateCsrf,
+} from './security';
+export {
+  escapeAttr,
+  escapeText,
+  serializeRenderResultAsync,
+  serializeVNode,
+  serializeVNodeAsync,
+  streamRenderResult,
+  streamVNode,
+} from './serialize';
+export {
+  commitSession,
+  destroySession,
+  loadSession,
+  type Session,
+  type SessionOptions,
+  signSessionPayload,
+  verifySessionPayload,
+} from './session';
 export { PathTraversalError, resolveStaticFile, staticFileResponse } from './static';

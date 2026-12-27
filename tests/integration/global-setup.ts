@@ -5,7 +5,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -23,14 +23,17 @@ export default async function setup(): Promise<void> {
 
   const packDir = path.join(root, '.exo-test');
   await mkdir(packDir, { recursive: true });
-  const tarball = path.join(packDir, 'fumaly-exo-0.1.0.tgz');
-  if (!existsSync(tarball)) {
-    console.log('[integration] packing @fumaly/exo tarball...');
-    execFileSync('npm', ['pack', '--pack-destination', packDir], {
-      stdio: 'inherit',
-      cwd: root,
-    });
-  }
+  const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8')) as {
+    version: string;
+  };
+  const tarball = path.join(packDir, `fumaly-exo-${pkg.version}.tgz`);
+  // Always repack so the consumer test exercises the current build, not a
+  // tarball left over from an earlier run at the same version.
+  console.log('[integration] packing @fumaly/exo tarball...');
+  execFileSync('npm', ['pack', '--pack-destination', packDir], {
+    stdio: 'inherit',
+    cwd: root,
+  });
 
   process.env.EXO_ROOT = root;
   process.env.EXO_TARBALL = tarball;

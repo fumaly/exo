@@ -49,6 +49,24 @@ const EXAMPLES: ExampleSpec[] = [
     port: 4334,
     checks: [{ path: '/', contains: 'API example' }],
   },
+  {
+    name: 'dashboard',
+    port: 4335,
+    checks: [
+      { path: '/', contains: 'Acme Console' },
+      { path: '/dashboard', contains: 'Ada Lovelace' },
+      { path: '/dashboard', contains: 'Open tickets' },
+      { path: '/dashboard/settings', contains: 'Settings' },
+    ],
+  },
+  {
+    name: 'forms',
+    port: 4336,
+    checks: [
+      { path: '/', contains: 'Contact us' },
+      { path: '/', contains: 'Newsletter' },
+    ],
+  },
 ];
 
 function spawnNode(args: string[], cwd: string): ReturnType<typeof spawn> {
@@ -115,6 +133,33 @@ describe.each(EXAMPLES)('example: $name', (example) => {
     const html = await (await fetch(`http://localhost:${example.port}/`)).text();
     expect(html).toMatch(/<script type="module" src="\/chunks\/[^"]+\.js"><\/script>/);
   });
+
+  if (example.name === 'forms') {
+    it('validates and accepts a progressive-enhancement form post', async () => {
+      const base = `http://localhost:${example.port}`;
+      const invalid = await fetch(`${base}/`, {
+        method: 'POST',
+        body: new URLSearchParams({ name: 'A', email: 'nope', message: 'short' }),
+        headers: { 'content-type': 'application/x-www-form-urlencoded', origin: base },
+      });
+      expect(invalid.status).toBe(200);
+      const invalidHtml = await invalid.text();
+      expect(invalidHtml).toContain('Enter a valid email address.');
+      expect(invalidHtml).toContain('Tell us a little more');
+
+      const valid = await fetch(`${base}/`, {
+        method: 'POST',
+        body: new URLSearchParams({
+          name: 'Ada Lovelace',
+          email: 'ada@example.com',
+          message: 'Hello from the integration test.',
+        }),
+        headers: { 'content-type': 'application/x-www-form-urlencoded', origin: base },
+      });
+      expect(valid.status).toBe(200);
+      expect(await valid.text()).toContain('Thanks — we received your message.');
+    });
+  }
 
   if (example.name === 'api') {
     it('supports create, read, update and delete over HTTP', async () => {

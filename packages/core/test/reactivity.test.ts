@@ -1,4 +1,4 @@
-import { cleanup, computed, effect, flushEffects, memo, state } from '@exo-js/core';
+import { cleanup, computed, effect, flushEffects, memo, state } from '@fumaly/exo-core';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('state', () => {

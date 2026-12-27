@@ -1,0 +1,20 @@
+{
+  "name": "@fumaly/example-forms",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "exo dev",
+    "build": "exo build",
+    "start": "exo start",
+    "routes": "exo routes",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fumaly/exo": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -4,12 +4,12 @@
 
 ```
 packages/
-├── shared       VNode data structures, HTML/SVG tables, config schema + validation
+├── shared       VNode data structures, HTML/SVG tables, config schema, plugin types + validation
 ├── core         createElement/h, child normalization, component(), the reactive system
 ├── jsx-runtime  jsx/jsxs/jsxDEV/Fragment + the JSX type namespace
 ├── client       DOM renderer: instances, keyed diffing, patching, hydration, unmounting
-├── server       renderToString (HTML serialization), HTTP pipeline, Node<->web bridges
-├── router       file-based route discovery, matching, precedence, conflict detection
+├── server       SSR/streaming, HTTP pipeline, middleware, cookies, sessions, actions, Node<->web bridges
+├── router       route discovery/matching, nested layouts, loaders, data client, forms, actions client
 ├── compiler     esbuild integration: transforms, virtual modules, server-only guards, watching
 ├── bundler      build orchestration, generated entries, dev engine, dev WebSocket
 └── cli          argument parsing and the exo commands
@@ -29,15 +29,19 @@ Dependency direction (no cycles): `shared` ← `core` ← `jsx-runtime`/`client`
 
 ```
 Request (standard web)
+  → middleware (same-origin checks, cookies, locals)
   → static file? (traversal-safe resolution, hashed files immutable)
+  → special endpoints: /_exo/data (client loaders), /_exo/actions/:id
   → route match (router)
       api  → module handler for the method (405 + Allow otherwise)
-      page → renderToString(App(Page)) → document shell (css links + entry script)
-  → 404 / 405 / 413 / 500 handling
+      page → run layout/page loaders
+             → renderPageToString(layouts(App(Page))) → document shell
+             → CSRF cookie, head metadata, serialized route state, entry script
+  → 404 / 405 / 413 / 422 / 500 handling
 Response (standard web) → Node
 ```
 
-`createServer` wraps this for Node's HTTP module; the generated production entry pre-binds the routes and assets into `createRequestHandler` and listens.
+`createServer` wraps this for Node's HTTP module; the generated production entry pre-binds the routes, loaders, action registry and assets into `createRequestHandler` and listens.
 
 ## Build system (`compiler` + `bundler`)
 
@@ -52,9 +56,9 @@ Guards ensure server-only modules (Node builtins, `@fumaly/exo/server`, API rout
 
 - bundles the public runtime entries (`index`, `server`, `jsx-runtime`, `jsx-dev-runtime`) in **one** esbuild invocation with code splitting, so all subpaths share one runtime instance (single VNode class identity);
 - bundles the CLI separately, with `esbuild` kept external as a runtime dependency, and ships the project template inside `dist/templates`;
-- emits the declaration tree with `tsc`, then rewrites internal `@exo-js/*` specifiers to relative paths so the published types are self-contained;
+- emits the declaration tree with `tsc`, then rewrites internal `@fumaly/exo-*` and `@fumaly/exo/<subpath>` specifiers (including `import("...")` type references) to paths inside `dist/types`, so the published types are self-contained and do not reference workspace files;
 - the result is a single publishable package with exactly one runtime dependency (`esbuild`).
 
 ## Tests
 
-Unit tests live in each package (`packages/*/test`), integration tests in `tests/integration`: the integration suite packs the real tarball, runs `exo create` in a temp directory, `npm install`s the tarball, type-checks the generated project against the published types, exercises `exo dev` (SSR, hydration entry, CSS, API, public files, 404, live rebuild), `exo build` and `exo start`, then builds and serves all four examples. The bundler test additionally spawns the built production server of a fixture app and verifies it over HTTP.
+Unit tests live in each package (`packages/*/test`). Integration tests in `tests/integration` pack the real tarball on every run, run `exo create` in a temp directory, `npm install` the tarball, type-check the generated project against the published types, and exercise `exo inspect`, `exo check`, `exo upgrade --dry-run`, `exo dev` (SSR, hydration entry, CSS, API, public files, 404, live rebuild), `exo build` and `exo start`. The showcase fixture covers nested layouts, loaders, route groups, actions, forms, middleware, sessions and security headers; the bundler test spawns the built production server of a fixture app and verifies it over HTTP.

@@ -5,5 +5,5 @@
  * (packages/jsx-runtime/src/jsx-types.d.ts); the release build ships it
  * inside dist/types.
  */
-export { default, type ElementType, Fragment, jsx, jsxs } from '@exo-js/jsx-runtime';
+export { default, type ElementType, Fragment, jsx, jsxs } from '@fumaly/exo-jsx-runtime';
 export type { JSX } from '../packages/jsx-runtime/src/jsx-types';

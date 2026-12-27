@@ -75,7 +75,53 @@ export default function Note({ params }: { params: Record<string, string> }) {
 
 `/notes/42` renders "Note 42". Static segments win over dynamic ones (`/notes/new` would prefer `notes/new.tsx` if you create it).
 
-## 6. List the routes
+## 6. Load data and submit a form
+
+Add a loader and a server action:
+
+```tsx
+// src/pages/notes/[id].tsx
+import { Form, SubmitButton, useActionData, useLoaderData } from '@fumaly/exo/router';
+import { loadNote, saveNote } from '../../actions/notes';
+
+export async function loader({ params }: { params: Record<string, string> }) {
+  return loadNote(params.id);
+}
+
+export default function Note() {
+  const note = useLoaderData<{ id: string; text: string }>();
+  const result = useActionData<{ saved?: boolean }>();
+  return (
+    <section>
+      <h1>Note {note.id}</h1>
+      <Form action={saveNote}>
+        <input name="text" value={note.text} />
+        <SubmitButton pendingLabel="Saving...">Save</SubmitButton>
+      </Form>
+      {result?.saved === true && <p>Saved.</p>}
+    </section>
+  );
+}
+```
+
+```ts
+// src/actions/notes.ts
+'use server';
+import { readFile, writeFile } from 'node:fs/promises';
+
+export async function loadNote(id: string) {
+  return { id, text: await readFile(`notes/${id}.txt`, 'utf8').catch(() => '') };
+}
+
+export async function saveNote(formData: FormData) {
+  await writeFile('notes.txt', String(formData.get('text') ?? ''));
+  return { saved: true };
+}
+```
+
+The loader runs during SSR and client navigation. The action runs only on the server; the browser receives a stub.
+
+## 7. List the routes
 
 ```bash
 npm run routes
@@ -93,7 +139,7 @@ npm run routes
   api   /api/time     src/pages/api/time.ts
 ```
 
-## 7. Build and run in production
+## 8. Build and run in production
 
 ```bash
 npm run build   # writes dist/
@@ -106,4 +152,5 @@ The production server needs no development dependencies — `dist/server/entry.j
 
 - [Project structure](./project-structure.md)
 - [Concepts: JSX and components](../concepts/jsx.md)
-- [API routes](../concepts/api-routes.md)
+- [Data loading](../concepts/data-loading.md)
+- [Server actions](../concepts/server-actions.md)

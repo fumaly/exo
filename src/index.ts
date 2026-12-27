@@ -1,49 +1,106 @@
 /**
  * @fumaly/exo — public runtime entry.
  *
- * This module is the import surface of the "@fumaly/exo" package: components,
- * the JSX runtime, reactivity primitives and the client renderer.
- * Server APIs live in "@fumaly/exo/server".
+ * Components, JSX, reactivity, context, lifecycle, head management and the
+ * client DOM renderer. The router lives in "@fumaly/exo/router"; the HTTP
+ * server, SSR, cookies, sessions and server actions live in
+ * "@fumaly/exo/server".
  */
 
-export { hydrate, type MountHandle, mount, render, unmount } from '@exo-js/client';
 export {
+  createRouter,
+  Form,
+  Link,
+  navigate,
+  RouterRoot,
+  SubmitButton,
+  useActionData,
+  useFormError,
+  useFormStatus,
+  useLoaderData,
+  useMetadata,
+  useNavigation,
+  useParams,
+  useQuery,
+  useRoute,
+  useRouter,
+} from '@fumaly/exo/router';
+export { hydrate, type MountHandle, mount, render, unmount } from '@fumaly/exo-client';
+export {
+  applyHeadCollector,
+  applyHeadConfig,
+  batch,
+  type ChildInput,
   type Computed,
+  type Context,
+  type ContextLike,
+  type ContextProvider,
   cleanup,
   component,
   computed,
+  createContext,
   createElement,
+  createHeadCollector,
   createJsxVNode,
+  createRootEnvironment,
+  describeError,
   type EffectHandle,
+  ErrorBoundary,
+  type ErrorBoundaryComponent,
+  type ErrorBoundaryFallback,
+  type ErrorBoundaryProps,
   type ExoComponent,
   effect,
   Fragment,
   flushEffects,
   getComponentName,
+  type HeadAttributes,
+  type HeadCollector,
+  type HeadConfig,
   h,
   isComponentVNode,
+  isContextProvider,
   isElementVNode,
+  isErrorBoundary,
   isExoComponent,
   isFragmentVNode,
   isTextVNode,
   isValidElement,
+  type Key,
   type Memo,
   memo,
+  mergeHead,
   normalizeChildren,
+  onCleanup,
+  onMount,
+  onUnmount,
+  onUpdate,
+  type Props,
+  provideContext,
+  type RenderEnvironment,
+  type RenderFunction,
+  type RenderResult,
+  type Signal,
   type State,
+  serializeHead,
+  signal,
   state,
   Text,
-} from '@exo-js/core';
+  untrack,
+  useContext,
+  useHead,
+  type VNode,
+  withEnvironment,
+} from '@fumaly/exo-core';
 // The automatic JSX runtime resolves against the main entry when users
 // compile with jsxImportSource "@fumaly/exo".
-export { jsx, jsxs } from '@exo-js/jsx-runtime';
-export { jsxDEV } from '@exo-js/jsx-runtime/dev';
-export type {
-  ComponentFunction,
-  Key,
-  Props,
-  RenderResult,
-  VNode,
-} from '@exo-js/shared';
-export { defineConfig, type UserConfig } from '@exo-js/shared';
-export type { JSX } from './jsx-runtime';
+export { jsx, jsxs } from '@fumaly/exo-jsx-runtime';
+export { jsxDEV } from '@fumaly/exo-jsx-runtime/dev';
+export {
+  decodePayload,
+  decodePayloadJson,
+  defineConfig,
+  encodePayload,
+  encodePayloadJson,
+  type UserConfig,
+} from '@fumaly/exo-shared';

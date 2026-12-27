@@ -1,6 +1,48 @@
-export type { ComponentFunction, Key, Props, RenderResult, VNode } from '@exo-js/shared';
+export type { ComponentFunction, Key, Props, RenderResult, VNode } from '@fumaly/exo-shared';
+export {
+  describeError,
+  ErrorBoundary,
+  type ErrorBoundaryComponent,
+  type ErrorBoundaryFallback,
+  type ErrorBoundaryProps,
+  isErrorBoundary,
+  renderBoundaryFallback,
+} from './boundary';
 export { component, type ExoComponent, getComponentName, isExoComponent } from './component';
 export {
+  type Context,
+  type ContextProvider,
+  contextOfProvider,
+  createContext,
+  isContextProvider,
+  useContext,
+} from './context';
+export {
+  type ContextLike,
+  createRootEnvironment,
+  currentEnvironmentValue,
+  currentHeadCollector,
+  type EnvironmentAdditions,
+  extendEnvironment,
+  provideContext,
+  type RenderEnvironment,
+  readContextValue,
+  withEnvironment,
+} from './env';
+export {
+  applyHeadCollector,
+  applyHeadConfig,
+  createHeadCollector,
+  type HeadAttributes,
+  type HeadCollector,
+  type HeadConfig,
+  mergeHead,
+  serializeHead,
+  useHead,
+} from './head';
+export { onCleanup, onMount, onUnmount, onUpdate } from './lifecycle';
+export {
+  batch,
   type Computed,
   cleanup,
   computed,
@@ -9,13 +51,19 @@ export {
   type EffectNode,
   effect,
   flushEffects,
+  flushMountHooks,
   hasActiveScope,
+  isSSRMode,
   type Memo,
   memo,
+  queueMountHook,
   runEffectNow,
+  type Signal,
   type State,
   setSSRMode,
+  signal,
   state,
+  untrack,
 } from './reactivity';
 export {
   type ChildInput,
@@ -29,5 +77,6 @@ export {
   isTextVNode,
   isValidElement,
   normalizeChildren,
+  type RenderFunction,
   Text,
 } from './vnode';

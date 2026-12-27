@@ -6,7 +6,7 @@ import {
   type RenderResult,
   Text,
   type VNode,
-} from '@exo-js/shared';
+} from '@fumaly/exo-shared';
 
 export function isTextVNode(node: VNode): boolean {
   return node.type === Text;

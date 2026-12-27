@@ -4,7 +4,7 @@
  * Plain function components work without it; `component()` keeps a
  * display name and marks the function for better diagnostics.
  */
-import type { ComponentFunction, Props, RenderResult } from '@exo-js/shared';
+import type { ComponentFunction, Props, RenderResult } from '@fumaly/exo-shared';
 
 const _EXO_COMPONENT = Symbol.for('exo.component');
 

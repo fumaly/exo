@@ -1,4 +1,10 @@
 export {
+  type ActionExportInfo,
+  type ActionModuleInfo,
+  discoverActionModules,
+  toActionStubMap,
+} from './actions';
+export {
   BuildFailureError,
   type BuildOutput,
   type BuildReport,
@@ -18,11 +24,12 @@ export {
 } from './dev';
 export { DEV_CLIENT_SCRIPT } from './dev-client';
 export {
-  type EntryGenerationOptions,
+  type EntryOptions,
   generateClientEntry,
-  generateDevServerEntry,
   generateServerEntry,
+  type PageAssets,
   routeEntryName,
 } from './entries';
+export { frameworkTransformPlugin, runPluginHook } from './plugins';
 export { printBuildReport } from './report';
 export { exoRuntimePlugin, type RuntimeLocations, resolveRuntime } from './runtime';

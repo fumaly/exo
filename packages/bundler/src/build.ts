@@ -14,12 +14,25 @@
 
 import { copyFile, mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { formatEsbuildMessages, serverOnlyGuardPlugin, virtualEntryPlugin } from '@exo-js/compiler';
-import type { PageRouteInfo, RouteInfo } from '@exo-js/router';
-import { discoverRoutes } from '@exo-js/router';
-import type { ResolvedConfig } from '@exo-js/shared';
+import {
+  formatEsbuildMessages,
+  serverActionStubPlugin,
+  serverOnlyGuardPlugin,
+  stripServerExportsPlugin,
+  virtualEntryPlugin,
+} from '@fumaly/exo-compiler';
+import type { PageRouteInfo, RouteInfo } from '@fumaly/exo-router';
+import { discoverRoutes } from '@fumaly/exo-router/node';
+import type { ResolvedConfig } from '@fumaly/exo-shared';
 import * as esbuild from 'esbuild';
-import { generateClientEntry, generateServerEntry, routeEntryName } from './entries';
+import { discoverActionModules, toActionStubMap } from './actions';
+import {
+  type EntryOptions,
+  generateClientEntry,
+  generateServerEntry,
+  routeEntryName,
+} from './entries';
+import { buildContext, frameworkTransformPlugin, runPluginHook } from './plugins';
 import { exoRuntimePlugin } from './runtime';
 
 export class BuildFailureError extends Error {
@@ -71,14 +84,14 @@ export interface PageAssets {
 }
 
 /** Run a production build for an exo project. */
-export async function buildProject(config: ResolvedConfig): Promise<BuildReport> {
+async function buildProjectInternal(config: ResolvedConfig): Promise<BuildReport> {
   const started = Date.now();
   const root = config.root;
   const outDir = path.resolve(root, config.build.outDir);
   const clientDir = path.join(outDir, 'client');
   const serverDir = path.join(outDir, 'server');
 
-  const { routes, notFoundRoute } = discoverRoutes({
+  const { routes, notFoundRoute, notFoundComponentFile } = discoverRoutes({
     pagesDir: config.pagesDir,
     notFoundFile: config.notFoundFile,
   });
@@ -89,11 +102,41 @@ export async function buildProject(config: ResolvedConfig): Promise<BuildReport>
   }
 
   const appFile = (await existsOrNull(config.appFile)) ? config.appFile : null;
-
+  const middlewareFile =
+    (await existsOrNull(path.join(config.srcDir, 'middleware.ts'))) ??
+    (await existsOrNull(path.join(config.srcDir, 'middleware.tsx')));
+  const actions = discoverActionModules({ root, srcDir: config.srcDir });
+  const actionStubs = toActionStubMap(actions);
+  const pageRoutes = routes.filter((route): route is PageRouteInfo => route.kind === 'page');
   const allPages: PageRouteInfo[] = [
-    ...routes.filter((route): route is PageRouteInfo => route.kind === 'page'),
+    ...pageRoutes,
     ...(notFoundRoute !== null ? [notFoundRoute] : []),
   ];
+  const clientSourceFiles = allPages.flatMap((route) => [
+    route.file,
+    ...route.layouts,
+    ...(route.errorFile !== null ? [route.errorFile] : []),
+    ...(route.loadingFile !== null ? [route.loadingFile] : []),
+    ...(route.notFoundFile !== null ? [route.notFoundFile] : []),
+  ]);
+
+  const entryOptions: EntryOptions = {
+    appFile,
+    routes: pageRoutes,
+    apiRoutes: routes.filter((route) => route.kind === 'api'),
+    notFoundRoute,
+    notFoundComponentFile,
+    actions,
+    middlewareFile,
+    mode: 'production',
+    appName: config.app.name,
+    appDescription: config.app.description,
+    pageAssets: {},
+    staleTime: config.data.staleTime,
+    csp: config.security.csp,
+    allowNoOrigin: config.security.allowNoOrigin,
+    maxBodyBytes: config.server.bodyLimit,
+  };
 
   // ---- client build -------------------------------------------------------
   const virtual = new Map<
@@ -101,17 +144,16 @@ export async function buildProject(config: ResolvedConfig): Promise<BuildReport>
     { contents: string; loader: esbuild.Loader; resolveDir: string }
   >();
   const entryToRoute = new Map<string, PageRouteInfo>();
-  for (const page of allPages) {
-    const name = routeEntryName(page);
+  const usedEntryNames = new Set<string>();
+  for (const page of pageRoutes) {
+    let name = routeEntryName(page);
+    while (usedEntryNames.has(name)) {
+      name = `${name}-${entryToRoute.size}`;
+    }
+    usedEntryNames.add(name);
     const entryPath = `exo-page-${name}`;
     virtual.set(entryPath, {
-      contents: generateClientEntry(page, {
-        appFile,
-        mode: 'production',
-        appName: config.app.name,
-        appDescription: config.app.description,
-        pageAssets: {},
-      }),
+      contents: generateClientEntry(page, entryOptions),
       loader: 'ts',
       resolveDir: root,
     });
@@ -143,9 +185,12 @@ export async function buildProject(config: ResolvedConfig): Promise<BuildReport>
       define: { 'process.env.NODE_ENV': '"production"' },
       loader: ASSET_LOADERS,
       plugins: [
+        serverActionStubPlugin(actionStubs),
+        stripServerExportsPlugin(clientSourceFiles),
         serverOnlyGuardPlugin({ apiDir: path.join(config.pagesDir, 'api') }),
         exoRuntimePlugin(),
         virtualEntryPlugin(virtual),
+        frameworkTransformPlugin(config.plugins),
       ],
     });
   } catch (error) {
@@ -175,14 +220,7 @@ export async function buildProject(config: ResolvedConfig): Promise<BuildReport>
   >();
   const serverEntry = 'exo-server';
   serverVirtual.set(serverEntry, {
-    contents: generateServerEntry(routes, notFoundRoute, {
-      appFile,
-      mode: 'production',
-      appName: config.app.name,
-      appDescription: config.app.description,
-      pageAssets,
-      serverOutDir: serverDir,
-    }),
+    contents: generateServerEntry(notFoundRoute, { ...entryOptions, pageAssets }, 'production'),
     loader: 'ts',
     resolveDir: root,
   });
@@ -205,7 +243,11 @@ export async function buildProject(config: ResolvedConfig): Promise<BuildReport>
       absWorkingDir: root,
       define: { 'process.env.NODE_ENV': '"production"' },
       loader: { '.css': 'empty', ...ASSET_LOADERS },
-      plugins: [exoRuntimePlugin(), virtualEntryPlugin(serverVirtual)],
+      plugins: [
+        exoRuntimePlugin(),
+        virtualEntryPlugin(serverVirtual),
+        frameworkTransformPlugin(config.plugins),
+      ],
     });
   } catch (error) {
     throw new BuildFailureError(collectEsbuildErrors(error));
@@ -223,17 +265,26 @@ export async function buildProject(config: ResolvedConfig): Promise<BuildReport>
 
   // ---- manifests ------------------------------------------------------------
   const clientManifest = {
-    version: 1,
+    version: 2,
     mode: 'production',
     pages: pageAssets,
     routes: routes.map((route) => ({
       kind: route.kind,
       path: route.path,
+      segments: route.segments,
       file: relativeFile(root, route.file),
+      layouts: route.kind === 'page' ? route.layouts.map((file) => relativeFile(root, file)) : [],
     })),
+    actions: actions.flatMap((module) =>
+      module.exports.map((exported) => ({
+        id: exported.id,
+        name: exported.name,
+        file: module.relativeFile,
+      })),
+    ),
   };
   const serverManifest = {
-    version: 1,
+    version: 2,
     mode: 'production',
     entry: 'entry.js',
     routes: routes.map((route) => ({
@@ -241,8 +292,24 @@ export async function buildProject(config: ResolvedConfig): Promise<BuildReport>
       path: route.path,
       segments: route.segments,
       file: relativeFile(root, route.file),
+      layouts: route.kind === 'page' ? route.layouts.map((file) => relativeFile(root, file)) : [],
+      error:
+        route.kind === 'page' && route.errorFile !== null
+          ? relativeFile(root, route.errorFile)
+          : null,
+      loading:
+        route.kind === 'page' && route.loadingFile !== null
+          ? relativeFile(root, route.loadingFile)
+          : null,
     })),
     notFound: notFoundRoute !== null ? relativeFile(root, notFoundRoute.file) : null,
+    actions: actions.flatMap((module) =>
+      module.exports.map((exported) => ({
+        id: exported.id,
+        name: exported.name,
+        file: module.relativeFile,
+      })),
+    ),
   };
   await writeFile(
     path.join(clientDir, 'manifest.json'),
@@ -293,7 +360,7 @@ export async function buildProject(config: ResolvedConfig): Promise<BuildReport>
     outputs: outputs2,
     routes,
     ms: Date.now() - started,
-    warnings: formatEsbuildMessages(clientResult.warnings),
+    warnings: formatEsbuildMessages(clientResult.warnings, 'Build warning'),
   };
 }
 
@@ -407,4 +474,33 @@ async function copyDir(from: string, to: string): Promise<BuildOutput[]> {
 
 function relativeFile(root: string, file: string): string {
   return path.relative(root, file).split(path.sep).join('/');
+}
+
+/**
+ * Build a project for production, running plugin lifecycle hooks around the
+ * client and server bundles.
+ */
+export async function buildProject(config: ResolvedConfig): Promise<BuildReport> {
+  const outDir = path.resolve(config.root, config.build.outDir);
+  const context = buildContext(config, {
+    clientDir: path.join(outDir, 'client'),
+    serverDir: path.join(outDir, 'server'),
+  });
+  await runPluginHook(config.plugins, 'buildStart', context);
+  let success = false;
+  let failure: unknown;
+  try {
+    const report = await buildProjectInternal(config);
+    success = true;
+    return report;
+  } catch (error) {
+    failure = error;
+    throw error;
+  } finally {
+    await runPluginHook(config.plugins, 'buildEnd', {
+      ...context,
+      success,
+      error: failure,
+    });
+  }
 }

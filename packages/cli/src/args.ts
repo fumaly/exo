@@ -76,6 +76,12 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     'v',
     'install',
     'template',
+    'json',
+    'types',
+    'no-types',
+    'dry-run',
+    'no-install',
+    'outDir',
   ]);
   for (const key of flags.keys()) {
     if (!known.has(key)) {

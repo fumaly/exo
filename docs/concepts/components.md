@@ -75,7 +75,7 @@ Breaking the rules shuffles the cache and produces wrong values; exo trims unuse
 
 ## Server / client contract
 
-- Components must return synchronously. Async components are rejected with a clear error (streaming is not supported in v0.1.0).
+- Components may return a promise; the server awaits async components (see [SSR and hydration](./ssr-and-hydration.md)). `renderToString` remains synchronous and rejects async components.
 - On the server, components render to HTML; `effect()` is a no-op and event handlers are ignored.
 - In the browser, components hydrate onto the server HTML (see [SSR and hydration](./ssr-and-hydration.md)) and can create reactive state that drives DOM updates.
 
@@ -95,6 +95,10 @@ export default component(function App({ children }: Props) {
   );
 });
 ```
+
+## Context and lifecycle
+
+Providers, `useContext`, `onMount`, `onUpdate`, `onCleanup`, error boundaries and head management are documented in [Context and lifecycle](./context-and-lifecycle.md).
 
 ## Page metadata
 

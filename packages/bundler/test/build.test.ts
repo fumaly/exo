@@ -45,7 +45,7 @@ describe('production build', () => {
     const outputs = buildReport!.outputs.filter((output) => output.kind === 'js');
     expect(outputs.length).toBeGreaterThan(0);
     const pageEntries = outputs.filter((output) => output.path.includes('page-'));
-    expect(pageEntries.length).toBeGreaterThanOrEqual(4); // index, about, blog-slug, 404
+    expect(pageEntries.length).toBeGreaterThanOrEqual(3); // index, about, blog-slug
     for (const entry of pageEntries) {
       expect(entry.path).toMatch(/-\w{6,}\./);
     }
@@ -92,9 +92,12 @@ describe('production build', () => {
         appFile: pathMod.join(empty, 'src', 'app.tsx'),
         notFoundFile: '404.tsx',
         app: { name: 'Empty', description: '' },
-        server: { port: 3000, host: 'localhost' },
+        server: { port: 3000, host: 'localhost', bodyLimit: 1024 * 1024 },
         dev: { port: 3000, host: 'localhost', open: false },
         build: { outDir: 'dist', minify: false, sourcemap: false, target: 'es2022' },
+        data: { staleTime: 30000 },
+        security: { csp: false, allowNoOrigin: false },
+        plugins: [],
       }),
     ).rejects.toThrowError(/No pages were found/);
     const { rm } = await import('node:fs/promises');
@@ -128,7 +131,7 @@ describe('production server', () => {
       /<script type="module" src="\/chunks\/exo-page-index-[^"]+\.js"><\/script>/,
     );
     // CSS is linked
-    expect(html).toMatch(/<link rel="stylesheet" href="\/chunks\/[^"]+\.css">/);
+    expect(html).toMatch(/<link rel="stylesheet" href="\/chunks\/[^"]+\.css" data-exo-css>/);
   });
 
   it('renders pages with metadata titles', async () => {

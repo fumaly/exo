@@ -74,5 +74,5 @@ CMD ["node", "dist/server/entry.js"]
 
 ## Platform notes
 
-- @fumaly/exo v0.1.0 targets Node.js (no edge runtimes).
+- @fumaly/exo v0.2.0 targets Node.js (no edge runtimes).
 - Bind `EXO_HOST=0.0.0.0` behind a reverse proxy, and proxy `X-Forwarded-*` headers at your proxy if needed.

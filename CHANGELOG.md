@@ -1,5 +1,85 @@
 # Changelog
 
+## 0.2.0
+
+The second release turns exo into a full-stack framework: nested routing, server-side data loading, server actions, forms, middleware, streaming SSR and a plugin API.
+
+### Core runtime
+
+- Context API (`createContext`, `useContext`, `<Context.Provider>`) for server, hydration and client rendering
+- `ErrorBoundary` component plus `createRouteErrorTree` for route-level error boundaries
+- Lifecycle hooks: `onMount`, `onUpdate`, `onUnmount`, `onCleanup`
+- Head management: `useHead`, `HeadCollector`, `mergeHead`, `serializeHead`, `applyHeadConfig`
+- Async components: server-rendered inside `<!--exo-async-->` markers and completed on the client
+- `signal()` / `Signal` alias, `batch()`, `untrack()`, `computed()` invalidation fixes, owned effect cleanup and render-effect isolation
+- Fixed a client renderer bug where child component render effects were disposed on parent re-render
+- Context providers now replace their subtree when the provided value changes, so consumers always observe the new value
+
+### Rendering
+
+- `renderToString` now supports the document/head pipeline, async components and server actions
+- `renderToStream` emits a shell plus async-component boundaries; the compatibility contract is documented (no progressive hydration)
+- Head and route metadata rendered from loaders; client navigation keeps `<head>` in sync
+- Improved hydration: route data and action data are transferred in the initial payload, mismatch diagnostics remain, fragments/form elements hydrate correctly
+
+### Router
+
+- Static, dynamic, catch-all (`[...path]`) and optional catch-all (`[[...path]]`) routes
+- Nested layouts, route groups `(marketing)`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`
+- Route loader data (layout + page), route params/query, redirects
+- Client navigation with `navigate`, `<Link>`, `useRouter`, history integration, stale-while-revalidate cache
+- `useLoaderData`, `useActionData`, `useNavigation`, `useParams`, `useQuery`, `useRoute`, `useMetadata`
+- Data endpoint (`/_exo/data`) and action endpoint (`/_exo/actions/:id`)
+- API routes are excluded from the browser route table
+
+### Server
+
+- Request context (`getRequestContext`, `tryGetRequestContext`), middleware (`defineMiddleware`, `composeMiddleware`)
+- Cookie parsing/serialization with secure defaults and signed session helpers
+- JSON helpers, redirects, HTTP errors, request body limits (`413`), graceful shutdown
+- CSRF protection for actions and same-origin checks for state-changing requests
+- Server actions: `"use server"` discovery, generated client stubs, server-only execution, argument serialization and validation hooks
+- `"use client"` / `"use server"` boundary enforcement; server-only modules never enter the browser bundle
+
+### Forms and data
+
+- `<Form>` and `<SubmitButton>` with progressive enhancement
+- Pending state, field/form errors, action data, redirect-after-submit
+- Form serialization, CSRF token integration, validation hooks independent of a validation library
+- Route loaders integrate with SSR, client navigation, layouts, actions and error boundaries
+
+### Compiler, bundler and dev server
+
+- Server-only export stripping now preserves template literals and default exports
+- Client/server compilation with automatic JSX runtime, source maps and deterministic output
+- Code splitting, content hashing, CSS extraction, asset copying, manifests and minification
+- Framework plugin API (`definePlugin`) with configuration, resolution, transform, build, dev, server and close hooks
+- Dev server: incremental rebuilds, full-page reload fallback, error overlay, port fallback, source maps
+
+### CLI
+
+- `exo inspect` (human/JSON project inspection)
+- `exo check` (configuration, route and TypeScript validation)
+- `exo upgrade` (update `@fumaly/exo` and install)
+- Existing `create`, `dev`, `build`, `start`, `routes` commands retained
+
+### Fixes and quality
+
+- Fixed compiler template-literal masking that could remove `export default` after a template literal
+- Fixed layout loader data on the client (page/components no longer inherit the last layout's index)
+- Fixed form submissions targeting a different route (the router now navigates before applying action data)
+- `<Form action={serverAction}>` now applies the returned value to `useActionData()`; pending state resets when serialization or the request fails
+- Added tests for provider chains, provider value updates, plugin lifecycle, compiler analysis and a full showcase application (SSR, hydration, navigation, actions, forms, loaders)
+- Added `examples/dashboard` (nested layouts/loaders) and `examples/forms` (route action plus server action forms)
+- Updated `@fumaly/exo` package metadata to 0.2.0
+
+### Known limitations
+
+- Streaming is shell + async boundaries; there is no progressive hydration of streamed subtrees
+- HMR performs a full page reload; state is not preserved across edits
+- No server components in the React sense, no edge runtime target, no CSS preprocessor
+- `dangerouslySetInnerHTML` remains intentionally unsupported; use elements or explicit server-rendered strings
+
 ## 0.1.0
 
 Initial release.

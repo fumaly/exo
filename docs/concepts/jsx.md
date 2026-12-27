@@ -85,7 +85,7 @@ Props like `onClick` attach DOM event listeners in the browser (`onDblClick` →
 - Event handlers never appear in server HTML.
 - There is no `dangerouslySetInnerHTML`; using it logs a warning and is ignored.
 
-## What JSX in @fumaly/exo does not support (v0.1.0)
+## What JSX in @fumaly/exo does not support (v0.2.0)
 
 - Refs (`ref` prop is ignored with a warning)
 - Raw HTML injection (`dangerouslySetInnerHTML`)

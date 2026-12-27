@@ -20,6 +20,17 @@ export const DEV_CLIENT_SCRIPT = `
       location.reload();
       return;
     }
+    if (message.type === 'css') {
+      // CSS-only rebuild: refresh stylesheets without dropping state.
+      var links = document.querySelectorAll('link[rel="stylesheet"]');
+      for (var i = 0; i < links.length; i++) {
+        var link = links[i];
+        var base = link.href.split('?')[0];
+        link.href = base + '?exo=' + Date.now();
+      }
+      hideError();
+      return;
+    }
     if (message.type === 'error') {
       showError(message.errors || [String(message.message || 'Build failed')]);
     }

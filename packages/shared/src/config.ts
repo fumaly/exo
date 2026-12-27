@@ -3,6 +3,8 @@
  * Shared by the CLI, bundler and server entry points.
  */
 
+import type { ExoPlugin } from './plugins';
+
 export interface AppConfig {
   /** Document title. Defaults to "<name> — @fumaly/exo". */
   name?: string;
@@ -13,6 +15,8 @@ export interface AppConfig {
 export interface ServerConfig {
   port?: number;
   host?: string;
+  /** Request body limit in bytes for JSON, action and API requests. */
+  bodyLimit?: number;
 }
 
 export interface BuildConfig {
@@ -26,6 +30,18 @@ export interface DevConfig {
   port?: number;
   host?: string;
   open?: boolean;
+}
+
+export interface DataConfig {
+  /** Milliseconds a client-cached loader result stays fresh. Default 30000. */
+  staleTime?: number;
+}
+
+export interface SecurityConfig {
+  /** Emit a nonce-based Content-Security-Policy header. Default false. */
+  csp?: boolean;
+  /** Allow state-changing requests without Origin/Referer. Default false. */
+  allowNoOrigin?: boolean;
 }
 
 export interface RoutesConfig {
@@ -43,6 +59,10 @@ export interface UserConfig {
   build?: BuildConfig;
   dev?: DevConfig;
   routes?: RoutesConfig;
+  data?: DataConfig;
+  security?: SecurityConfig;
+  /** Framework plugins, run in declaration order. */
+  plugins?: ExoPlugin[];
 }
 
 export type ExoMode = 'development' | 'production';
@@ -56,9 +76,12 @@ export interface ResolvedConfig {
   appFile: string;
   notFoundFile: string;
   app: { name: string; description: string };
-  server: { port: number; host: string };
+  server: { port: number; host: string; bodyLimit: number };
   dev: { port: number; host: string; open: boolean };
   build: { outDir: string; minify: boolean; sourcemap: boolean; target: 'es2022' | 'esnext' };
+  data: { staleTime: number };
+  security: { csp: boolean; allowNoOrigin: boolean };
+  plugins: ExoPlugin[];
 }
 
 export const DEFAULT_APP_NAME = 'exo Application';
@@ -138,7 +161,16 @@ export function validateUserConfig(raw: unknown, sourceLabel = 'exo.config.ts'):
       'config',
     );
   }
-  const known: ReadonlyArray<keyof UserConfig> = ['app', 'server', 'build', 'dev', 'routes'];
+  const known: ReadonlyArray<keyof UserConfig> = [
+    'app',
+    'server',
+    'build',
+    'dev',
+    'routes',
+    'data',
+    'security',
+    'plugins',
+  ];
   for (const key of Object.keys(raw)) {
     if (!known.includes(key as keyof UserConfig)) {
       throw new ConfigError(
@@ -174,9 +206,19 @@ export function validateUserConfig(raw: unknown, sourceLabel = 'exo.config.ts'):
     if (!isRecord(raw.server)) throw new ConfigError('server must be an object.', 'server');
     if (raw.server.port !== undefined) checkPort('server.port', raw.server.port);
     if (raw.server.host !== undefined) checkHost('server.host', raw.server.host);
+    if (raw.server.bodyLimit !== undefined) {
+      const limit = raw.server.bodyLimit;
+      if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1024) {
+        throw new ConfigError(
+          'server.bodyLimit must be an integer of at least 1024 bytes.',
+          'server.bodyLimit',
+        );
+      }
+    }
     config.server = {
       port: raw.server.port as number | undefined,
       host: raw.server.host as string | undefined,
+      bodyLimit: raw.server.bodyLimit as number | undefined,
     };
   }
   if (raw.build !== undefined) {
@@ -226,6 +268,56 @@ export function validateUserConfig(raw: unknown, sourceLabel = 'exo.config.ts'):
       }
     }
     config.routes = raw.routes as RoutesConfig;
+  }
+  if (raw.data !== undefined) {
+    if (!isRecord(raw.data)) throw new ConfigError('data must be an object.', 'data');
+    for (const key of Object.keys(raw.data)) {
+      if (key !== 'staleTime') {
+        throw new ConfigError(`Unknown key "data.${key}". Valid keys: staleTime.`, `data.${key}`);
+      }
+    }
+    if (
+      raw.data.staleTime !== undefined &&
+      (typeof raw.data.staleTime !== 'number' || raw.data.staleTime < 0)
+    ) {
+      throw new ConfigError('data.staleTime must be a non-negative number.', 'data.staleTime');
+    }
+    config.data = { staleTime: raw.data.staleTime as number | undefined };
+  }
+  if (raw.plugins !== undefined) {
+    if (!Array.isArray(raw.plugins)) {
+      throw new ConfigError('plugins must be an array of plugin objects.', 'plugins');
+    }
+    raw.plugins.forEach((plugin, index) => {
+      if (!isRecord(plugin) || typeof plugin.name !== 'string' || plugin.name.trim() === '') {
+        throw new ConfigError(
+          `plugins[${index}] must be an object with a non-empty "name" string.`,
+          `plugins.${index}`,
+        );
+      }
+      if (plugin.enforce !== undefined && plugin.enforce !== 'pre' && plugin.enforce !== 'post') {
+        throw new ConfigError(
+          `plugins[${index}].enforce must be "pre" or "post".`,
+          `plugins.${index}.enforce`,
+        );
+      }
+    });
+    config.plugins = raw.plugins as unknown as ExoPlugin[];
+  }
+  if (raw.security !== undefined) {
+    if (!isRecord(raw.security)) throw new ConfigError('security must be an object.', 'security');
+    for (const key of Object.keys(raw.security)) {
+      if (key !== 'csp' && key !== 'allowNoOrigin') {
+        throw new ConfigError(
+          `Unknown key "security.${key}". Valid keys: csp, allowNoOrigin.`,
+          `security.${key}`,
+        );
+      }
+      if (typeof (raw.security as Record<string, unknown>)[key] !== 'boolean') {
+        throw new ConfigError(`security.${key} must be a boolean.`, `security.${key}`);
+      }
+    }
+    config.security = raw.security as SecurityConfig;
   }
   return config;
 }
@@ -277,7 +369,11 @@ export function resolveConfig(user: UserConfig, options: ResolveConfigOptions): 
       name: user.app?.name ?? DEFAULT_APP_NAME,
       description: user.app?.description ?? '',
     },
-    server: { port: checkPort('server.port', serverPort), host: checkHost('server.host', host) },
+    server: {
+      port: checkPort('server.port', serverPort),
+      host: checkHost('server.host', host),
+      bodyLimit: user.server?.bodyLimit ?? 1024 * 1024,
+    },
     dev: {
       port: checkPort('dev.port', devPort),
       host: checkHost('dev.host', host),
@@ -289,6 +385,12 @@ export function resolveConfig(user: UserConfig, options: ResolveConfigOptions): 
       sourcemap: checkBool('build.sourcemap', sourcemap),
       target: user.build?.target ?? 'es2022',
     },
+    data: { staleTime: user.data?.staleTime ?? 30_000 },
+    security: {
+      csp: user.security?.csp ?? false,
+      allowNoOrigin: user.security?.allowNoOrigin ?? false,
+    },
+    plugins: user.plugins ?? [],
   };
 }
 

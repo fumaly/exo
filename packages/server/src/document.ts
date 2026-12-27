@@ -1,5 +1,24 @@
-/** HTML document shell around server-rendered page content. */
+/**
+ * HTML document shell around server-rendered page content.
+ *
+ * The page tree is rendered inside `<div id="exo-app">`, the hydration root.
+ * SSR state (route, loader data, action data) is embedded as JSON for the
+ * client router; the JSON is escaped so it cannot break out of the script.
+ */
+import { type HeadCollector, serializeHead } from '@fumaly/exo-core';
+import type { PageMetadata, RouteData, RouteParams } from '@fumaly/exo-router';
+import { ACTION_GLOBAL, DATA_GLOBAL, ROUTE_GLOBAL } from '@fumaly/exo-shared';
 import { escapeAttr, escapeText } from './serialize';
+
+export interface DocumentState {
+  path: string;
+  params: RouteParams;
+  query: Record<string, string>;
+  status: number;
+  data: RouteData;
+  actionData: unknown;
+  metadata: PageMetadata | null;
+}
 
 export interface DocumentOptions {
   title: string;
@@ -8,15 +27,30 @@ export interface DocumentOptions {
   body: string;
   script: string | null;
   devScript: string | null;
+  head: HeadCollector;
+  state?: DocumentState;
+  lang?: string;
+  /** CSP nonce applied to the inline state script. */
+  nonce?: string | null;
 }
 
 /**
- * The page document. The app tree is server-rendered inside
- * `<div id="exo-app">`, which is the hydration root used by the client.
+ * JSON that is safe to inline in a `<script>` element: `<`, `>`, `&` and the
+ * JS line separators are escaped so `</script>` cannot terminate the tag.
  */
+export function serializeInlineJson(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+/** The page document. */
 export function renderDocument(options: DocumentOptions): string {
   const cssLinks = options.css
-    .map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}">`)
+    .map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}" data-exo-css>`)
     .join('');
   const script = options.script
     ? `<script type="module" src="${escapeAttr(options.script)}"></script>`
@@ -24,21 +58,38 @@ export function renderDocument(options: DocumentOptions): string {
   const devScript = options.devScript
     ? `<script src="${escapeAttr(options.devScript)}"></script>`
     : '';
-  const description = options.description
-    ? `<meta name="description" content="${escapeAttr(options.description)}">`
-    : '';
+
+  const head = serializeHead(options.head);
+  const title = options.head.title ?? options.title;
+  void options.description;
+
+  const nonceAttribute = options.nonce != null ? ` nonce="${escapeAttr(options.nonce)}"` : '';
+  const stateScript =
+    options.state !== undefined
+      ? `<script${nonceAttribute}>window.${DATA_GLOBAL}=${serializeInlineJson(
+          options.state,
+        )};window.${ROUTE_GLOBAL}=${serializeInlineJson({
+          path: options.state.path,
+          params: options.state.params,
+          query: options.state.query,
+          status: options.state.status,
+          metadata: options.state.metadata,
+        })};window.${ACTION_GLOBAL}=${serializeInlineJson(options.state.actionData)};</script>`
+      : '';
+
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${escapeAttr(options.lang ?? 'en')}"${head.htmlAttributes}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeText(options.title)}</title>
-${description}
+<title>${escapeText(title)}</title>
+${head.metaHtml}
+${head.linkHtml}
 ${cssLinks}
 </head>
-<body>
+<body${head.bodyAttributes}>
 <div id="exo-app">${options.body}</div>
-${script}${devScript}
+${stateScript}${script}${devScript}
 </body>
 </html>`;
 }

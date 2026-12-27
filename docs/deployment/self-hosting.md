@@ -46,14 +46,21 @@ pm2 start dist/server/entry.js --name my-app
 
 The server shuts down gracefully on SIGTERM/SIGINT (stops accepting, closes sockets).
 
-## 5. Security checklist
+## 5. Security
 
-- Keep request bodies within the 1 MiB default unless you need more (pass `maxBodyBytes` to `createServer` if you build a custom server).
+- Keep request bodies within the 1 MiB default unless you need more (`server.bodyLimit` in `exo.config.ts`).
 - Serve only the built `dist/client` directory; production never serves source files.
 - Production error responses never leak stack traces — check the server logs for the details.
-- Upgrade @fumaly/exo like any dependency; v0.1.0 has no database or secret management built in.
+- State-changing requests are checked against the request host via `Origin`/`Referer`. Do not enable `security.allowNoOrigin` unless a trusted non-browser client requires it.
+- Server actions are POST-only, require a same-origin request and use a double-submit CSRF token for browser calls. Action implementations are stripped from client bundles.
+- Sessions use HMAC-signed cookies. Use a secret of at least 32 random characters from the environment; never commit it.
+- Cookies default to `HttpOnly`, `SameSite=Lax` and `Secure` on HTTPS. Use `CookieJar`/`serializeCookie` for explicit control.
+- Loaders, actions and API handlers can read the active request with `getRequestContext()`; treat its authorization data as server-owned.
+- Static file resolution rejects path traversal and symlinks outside the served root.
+- Set a Content-Security-Policy with `security.csp: true` if your app can run without inline event attributes; exo emits a per-request nonce for its own scripts.
 
-## 6. Not supported in v0.1.0
+## 6. Not supported in v0.2.0
 
 - Edge runtimes (Cloudflare Workers, Vercel Edge, Deno Deploy) — the server uses Node.js APIs.
-- Streaming SSR / partial responses.
+- Progressive hydration of streamed responses.
+- Database, secret management or deployment orchestration built into exo.

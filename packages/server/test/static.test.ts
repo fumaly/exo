@@ -1,8 +1,8 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import type { PageRouteRecord } from '@exo-js/router';
-import { createRequestHandler, type HandlerOptions, staticFileResponse } from '@exo-js/server';
+import type { PageRouteRecord } from '@fumaly/exo-router';
+import { createRequestHandler, type HandlerOptions, staticFileResponse } from '@fumaly/exo-server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 let staticRoot: string;
@@ -29,6 +29,15 @@ function page(path: string, segments: string[]): PageRouteRecord {
     path,
     segments,
     file: `virtual:${path}`,
+    layouts: [],
+    errorFile: null,
+    loadingFile: null,
+    notFoundFile: null,
+    group: null,
+    layoutModules: [],
+    errorModule: null,
+    loadingModule: null,
+    notFoundModule: null,
     load: async () => ({ default: () => null }),
   };
 }

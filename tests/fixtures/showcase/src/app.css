@@ -1,0 +1,33 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+}
+.app {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+}
+nav a {
+  margin-right: 0.75rem;
+}
+.dashboard {
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  gap: 1rem;
+}
+.sidebar {
+  border-right: 1px solid #ddd;
+}
+.error-box {
+  background: #fee;
+  border: 1px solid #c00;
+  padding: 1rem;
+}
+.loading {
+  opacity: 0.6;
+}

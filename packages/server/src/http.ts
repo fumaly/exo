@@ -5,6 +5,7 @@
 
 import type { ServerResponse } from 'node:http';
 import * as http from 'node:http';
+import { RequestBodyTooLargeError } from './errors';
 import { DEFAULT_MAX_BODY_BYTES, nodeToWebRequest, sendWebResponse } from './request';
 
 export interface CreateServerOptions {
@@ -113,8 +114,14 @@ async function handle(
     const response = await handler(request);
     await sendWebResponse(res, response, req.method === 'HEAD');
   } catch (error) {
-    console.error('[exo] Unhandled server error:', error);
     if (!res.headersSent) {
+      if (error instanceof RequestBodyTooLargeError) {
+        res.statusCode = 413;
+        res.setHeader('content-type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ error: error.message, status: 413 }));
+        return;
+      }
+      console.error('[exo] Unhandled server error:', error);
       res.statusCode = 500;
       res.setHeader('content-type', 'text/plain; charset=utf-8');
       res.end('Internal Server Error');

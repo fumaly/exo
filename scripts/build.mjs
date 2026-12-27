@@ -5,7 +5,7 @@
  *    (runtime code is bundled from the workspace sources, so the published
  *    package has zero workspace dependencies).
  * 2. Emits the TypeScript declaration tree into dist/types with tsc, then
- *    rewrites internal "@exo-js/*" specifiers to relative paths so the
+ *    rewrites internal "@fumaly/exo-*" specifiers to relative paths so the
  *    published types are fully self-contained.
  */
 
@@ -34,25 +34,40 @@ const PKG_SUBPATHS = {
   'jsx-runtime/dev': 'packages/jsx-runtime/src/dev.ts',
 };
 
-/** Resolve "@exo-js/<name>" and "@exo-js/<name>/sub" to workspace sources. */
+const INTERNAL_PACKAGES = [
+  'jsx-runtime',
+  'bundler',
+  'compiler',
+  'router',
+  'client',
+  'server',
+  'shared',
+  'core',
+  'cli',
+];
+
+/** Resolve "@fumaly/exo-<pkg>[/sub]" to workspace sources. */
 function resolveWorkspaceImport(specifier) {
-  const rest = specifier.slice('@exo-js/'.length);
+  const rest = specifier.slice('@fumaly/exo-'.length);
   if (PKG_SUBPATHS[rest] !== undefined) {
     return path.join(root, PKG_SUBPATHS[rest]);
   }
-  const segments = rest.split('/');
-  const pkg = segments[0];
-  if (segments.length === 1) {
-    return path.join(root, 'packages', pkg, 'src', 'index.ts');
+  for (const pkg of INTERNAL_PACKAGES) {
+    if (rest === pkg) {
+      return path.join(root, 'packages', pkg, 'src', 'index.ts');
+    }
+    if (rest.startsWith(`${pkg}/`)) {
+      return path.join(root, 'packages', pkg, 'src', `${rest.slice(pkg.length + 1)}.ts`);
+    }
   }
-  return path.join(root, 'packages', pkg, 'src', `${segments.slice(1).join('/')}.ts`);
+  throw new Error(`[exo] Unknown internal package: ${specifier}`);
 }
 
 function workspaceResolverPlugin() {
   return {
     name: 'exo-workspace-resolver',
     setup(build) {
-      build.onResolve({ filter: /^@exo-js\// }, (args) => {
+      build.onResolve({ filter: /^@fumaly\/exo-/ }, (args) => {
         const target = resolveWorkspaceImport(args.path);
         return { path: target };
       });
@@ -115,6 +130,9 @@ async function bundleRuntime() {
       path.join(root, 'src/server.ts'),
       path.join(root, 'src/jsx-runtime.ts'),
       path.join(root, 'src/jsx-dev-runtime.ts'),
+      path.join(root, 'src/router.ts'),
+      path.join(root, 'src/client.ts'),
+      path.join(root, 'src/actions.ts'),
     ],
     outdir: dist,
     entryNames: '[name]',
@@ -127,7 +145,7 @@ async function bundleRuntime() {
     sourcemap: 'external',
     logLevel: 'silent',
     absWorkingDir: root,
-    external: NODE_BUILTIN_EXTERNALS,
+    external: [...NODE_BUILTIN_EXTERNALS, 'node:*'],
     plugins: [workspaceResolverPlugin()],
   });
 }
@@ -170,7 +188,7 @@ async function emitDeclarations() {
 }
 
 /**
- * Rewrite "@exo-js/x" specifiers in emitted .d.ts files to relative paths
+ * Rewrite "@fumaly/exo-x" specifiers in emitted .d.ts files to relative paths
  * inside dist/types so published types never reference workspace names.
  */
 async function rewriteDeclarationImports() {
@@ -182,16 +200,25 @@ async function rewriteDeclarationImports() {
       continue;
     }
     const source = await readFile(file, 'utf8');
-    let updated = source;
-    for (const specifier of new Set(source.match(/'@exo-js\/[^']+'/g) ?? [])) {
-      const name = specifier.slice(1, -1);
-      const target = resolveWorkspaceImport(name).replace(/\.ts$/, '.d.ts');
-      const relative = toPosix(path.relative(path.dirname(file), target));
-      updated = updated
-        .split(specifier)
-        .join(`'${relative.startsWith('.') ? relative : `./${relative}`}'`);
-      rewritten += 1;
-    }
+    // Rewrite internal package specifiers in both single/double quotes,
+    // including the `import("@fumaly/exo-core").Type` form emitted by tsc.
+    const updated = source.replace(
+      /(['"])@fumaly\/exo(?:-([a-z-]+))?(?:\/([^'"]+))?\1/g,
+      (match, quote, pkg, sub, _offset, _whole) => {
+        if (pkg === undefined && sub === undefined) {
+          return match;
+        }
+        const rest = pkg !== undefined ? `${pkg}${sub !== undefined ? `/${sub}` : ''}` : sub;
+        const sourceTarget = resolveWorkspaceImport(`@fumaly/exo-${rest}`).replace(
+          /\.ts$/,
+          '.d.ts',
+        );
+        const target = path.join(typesDir, path.relative(root, sourceTarget));
+        const relative = toPosix(path.relative(path.dirname(file), target));
+        rewritten += 1;
+        return `${quote}${relative.startsWith('.') ? relative : `./${relative}`}${quote}`;
+      },
+    );
     if (updated !== source) {
       await writeFile(file, updated, 'utf8');
     }
@@ -241,11 +268,17 @@ async function main() {
     'dist/jsx-runtime.js',
     'dist/jsx-dev-runtime.js',
     'dist/server.js',
+    'dist/router.js',
+    'dist/client.js',
+    'dist/actions.js',
     'dist/cli.js',
     'dist/types/src/index.d.ts',
     'dist/types/src/server.d.ts',
     'dist/types/src/jsx-runtime.d.ts',
     'dist/types/src/jsx-dev-runtime.d.ts',
+    'dist/types/src/router.d.ts',
+    'dist/types/src/client.d.ts',
+    'dist/types/src/actions.d.ts',
   ];
   for (const file of expected) {
     const stats = await stat(path.join(root, file));

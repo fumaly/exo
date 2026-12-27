@@ -40,24 +40,32 @@ npx @fumaly/exo --version
 
 ## Features
 
-- **Components:** TSX/JSX with exo's own automatic JSX runtime, as plain functions or wrapped in `component()`
-- **Reactivity:** `state()`, `effect()`, `memo()`, `computed()` and `cleanup()`, with dependency tracking and batched updates
-- **Rendering:** deterministic SSR (`renderToString`) and a DOM renderer (`mount`, `render`, `hydrate`, `unmount`)
-- **Routing:** files under `src/pages/` define static, nested and dynamic routes, with query parameters, 404s and conflict detection
+- **Components:** TSX/JSX with exo's own automatic JSX runtime, context, keyed children, error boundaries and lifecycle hooks
+- **Reactivity:** `state()`, `signal()`, `effect()`, `memo()`, `computed()`, `batch()`, `untrack()` and `cleanup()`, with dependency tracking and batched updates
+- **Rendering:** deterministic SSR (`renderToString`), streaming shells (`renderToStream`), hydration with server data transfer, and a DOM renderer (`mount`, `render`, `hydrate`, `unmount`)
+- **Routing:** static, dynamic, catch-all and optional catch-all routes; nested layouts, route groups, loading/error/not-found boundaries; client navigation
+- **Data loading:** route loaders for pages and layouts, stale-while-revalidate caching, request deduplication, revalidation
+- **Server actions:** `"use server"` modules with generated client stubs, CSRF protection, validation hooks and server-only execution
+- **Forms:** `<Form>`/`<SubmitButton>`, pending and error states, redirect-after-submit, progressive enhancement
+- **Server:** standard `Request`/`Response`, middleware, cookies, signed sessions, JSON/redirect helpers, body limits, graceful shutdown
 - **API routes:** modules under `src/pages/api/` export a `Request`/`Response` handler for each HTTP method
-- **Dev server:** file watching, incremental rebuilds, server-side module swapping and browser reload
-- **Production build:** code splitting, content hashing, CSS bundling, minification and source maps
+- **Dev server:** file watching, incremental rebuilds, server-side module swapping, error overlay and full-page reload fallback
+- **Production build:** code splitting, content hashing, CSS bundling, minification, source maps and server/client separation
+- **Plugins:** a small lifecycle API for configuration, source transforms, builds, dev startup and server startup
 
 ## Commands
 
-| Command                       | Description                                          |
-| ----------------------------- | ---------------------------------------------------- |
-| `exo create <name>`           | Create a project (`--install` installs dependencies) |
-| `exo dev`                     | Start the dev server (`--port`, `--host`, `--open`)  |
-| `exo build`                   | Build for production into `dist/`                    |
-| `exo start`                   | Start the production server (`--port`, `--host`)     |
-| `exo routes`                  | List routes                                          |
-| `exo --version`, `exo --help` | Show version or help                                 |
+| Command                       | Description                                           |
+| ----------------------------- | ----------------------------------------------------- |
+| `exo create <name>`           | Create a project (`--install` installs dependencies)  |
+| `exo dev`                     | Start the dev server (`--port`, `--host`, `--open`)   |
+| `exo build`                   | Build for production into `dist/`                     |
+| `exo start`                   | Start the production server (`--port`, `--host`)      |
+| `exo routes`                  | List routes                                           |
+| `exo inspect`                 | Show resolved config, routes and actions (`--json`)   |
+| `exo check`                   | Validate config, routes and TypeScript (`--no-types`) |
+| `exo upgrade`                 | Update `@fumaly/exo` (`--dry-run`, `--no-install`)    |
+| `exo --version`, `exo --help` | Show version or help                                  |
 
 ## Project structure
 
@@ -70,8 +78,15 @@ src/
     blog/
       index.tsx        # /blog
       [slug].tsx       # /blog/:slug
+      [...path].tsx    # /blog/*path
+    dashboard/
+      layout.tsx       # nested layout with its own loader
+      index.tsx        # /dashboard
+      error.tsx        # error boundary for the segment
     api/
       posts.ts         # /api/posts
+  actions/
+    user.ts            # "use server" actions
   components/
     LikeButton.tsx
 ```
@@ -98,17 +113,48 @@ export default defineConfig({
 });
 ```
 
-## Limitations in v0.1.0
+## Loaders and actions
 
-- No client-side router, so links load full pages
-- No hot module replacement; the dev server reloads the page on changes
-- No server-to-client state transfer; hydration starts from initial values
-- No catch-all routes (`[...slug]`), per-route layouts, middleware or data loaders
-- No streaming SSR, server components or edge runtimes
-- No Suspense, concurrent rendering, refs or keyed reconciliation of portals
-- No CSS preprocessor or CSS-in-JS; only plain CSS imports
+```tsx
+// src/pages/blog/[slug].tsx
+import { useLoaderData, type LoaderContext } from '@fumaly/exo/router';
 
-The [documentation](./docs/getting-started/introduction.md#limitations) has the complete list.
+export async function loader({ params }: LoaderContext) {
+  return await getPost(params.slug);
+}
+
+export default function Post() {
+  const post = useLoaderData<{ title: string }>();
+  return (
+    <article>
+      <h1>{post.title}</h1>
+    </article>
+  );
+}
+```
+
+```ts
+// src/actions/user.ts
+'use server';
+
+export async function createUser(formData: FormData) {
+  const name = String(formData.get('name') ?? '');
+  if (name.length < 2) {
+    return { error: 'Name is too short.' };
+  }
+  await db.users.insert({ name });
+  return { success: true, name };
+}
+```
+
+## Known limitations
+
+- Streaming sends a shell and async-component boundaries; there is no progressive hydration of streamed subtrees
+- HMR performs a full page reload, so component state is not preserved across edits
+- No server components in the React sense, no edge runtime target, no CSS preprocessor
+- `dangerouslySetInnerHTML` is intentionally unsupported
+
+The [documentation](./docs/getting-started/introduction.md#limitations) describes the behavior in detail.
 
 ## Examples
 
@@ -116,6 +162,8 @@ The [documentation](./docs/getting-started/introduction.md#limitations) has the 
 - [`interactive`](./examples/interactive): reactive state, events, keyed lists
 - [`fullstack`](./examples/fullstack): dynamic routes, API endpoints, SSR and client interactivity
 - [`api`](./examples/api): a REST-style API
+- [`dashboard`](./examples/dashboard): nested layouts and layout/page loaders
+- [`forms`](./examples/forms): route actions and server action forms
 
 ## Documentation
 
@@ -124,6 +172,9 @@ The [documentation](./docs/getting-started/introduction.md#limitations) has the 
 - [API reference](./docs/api/components.md)
 - [Deployment](./docs/deployment/production-builds.md)
 - [Architecture](./docs/architecture.md)
+- [Testing](./docs/development/testing.md)
+- [Benchmarks](./docs/development/benchmarks.md)
+- [Migration from v0.1.0](./docs/getting-started/migration.md)
 
 ## Contributing
 

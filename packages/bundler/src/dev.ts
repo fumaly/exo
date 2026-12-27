@@ -17,25 +17,36 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   formatEsbuildMessages,
+  serverActionStubPlugin,
   serverOnlyGuardPlugin,
+  stripServerExportsPlugin,
   virtualEntryPlugin,
   type WatchHandle,
   watchPaths,
-} from '@exo-js/compiler';
-import type { PageRouteInfo, RouteInfo } from '@exo-js/router';
-import { discoverRoutes } from '@exo-js/router';
+} from '@fumaly/exo-compiler';
+import type { PageRouteInfo, RouteInfo } from '@fumaly/exo-router';
+import { discoverRoutes } from '@fumaly/exo-router/node';
 import {
   DEFAULT_MAX_BODY_BYTES,
   nodeToWebRequest,
+  RequestBodyTooLargeError,
   resolveStaticFile,
   sendWebResponse,
   staticFileResponse,
-} from '@exo-js/server';
-import type { ResolvedConfig } from '@exo-js/shared';
+} from '@fumaly/exo-server';
+import type { ResolvedConfig } from '@fumaly/exo-shared';
 import * as esbuild from 'esbuild';
+import { discoverActionModules, toActionStubMap } from './actions';
 import { collectEsbuildErrors } from './build';
 import { DEV_CLIENT_SCRIPT } from './dev-client';
-import { generateClientEntry, generateDevServerEntry, routeEntryName } from './entries';
+import {
+  type EntryOptions,
+  generateClientEntry,
+  generateServerEntry,
+  type PageAssets,
+  routeEntryName,
+} from './entries';
+import { frameworkTransformPlugin, runPluginHook } from './plugins';
 import { exoRuntimePlugin } from './runtime';
 import { createDevSocketServer } from './ws';
 
@@ -84,7 +95,11 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
   let serverVirtual: VirtualModules = new Map();
   let routes: RouteInfo[] = [];
   let notFoundRoute: PageRouteInfo | null = null;
+  let notFoundComponentFile: string | null = null;
   let appFile: string | null = null;
+  let middlewareFile: string | null = null;
+  let actions: import('./actions').ActionModuleInfo[] = [];
+  let structureSignature = '';
   let closed = false;
   let rebuilding = false;
   let pendingRebuild = false;
@@ -102,7 +117,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
   });
 
   const start = async (): Promise<DevServerInfo> => {
-    ({ routes, notFoundRoute } = discoverRoutes({
+    ({ routes, notFoundRoute, notFoundComponentFile } = discoverRoutes({
       pagesDir: config.pagesDir,
       notFoundFile: config.notFoundFile,
     }));
@@ -112,6 +127,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
       );
     }
     appFile = (await fileExists(config.appFile)) ? config.appFile : null;
+    await refreshAuxiliaryInputs();
 
     await rm(devDir, { recursive: true, force: true });
     await mkdir(devDir, { recursive: true });
@@ -124,9 +140,17 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
     const listenHost = options.host ?? config.dev.host;
     const requestedPort = options.port ?? config.dev.port;
     const info = await listenWithFallback(httpServer, requestedPort, listenHost);
+    await runPluginHook(config.plugins, 'devStart', {
+      root,
+      mode: config.mode,
+      config,
+      host: info.host,
+      port: info.port,
+      url: info.url,
+    });
 
-    watcher = watchPaths([config.srcDir], (events) => {
-      void onFilesChanged(events);
+    watcher = watchPaths([config.srcDir], (events, files) => {
+      void onFilesChanged(events, files);
     });
 
     return { ...info, buildMs };
@@ -147,14 +171,42 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
     }
   }
 
+  async function refreshAuxiliaryInputs(): Promise<void> {
+    middlewareFile = (await fileExists(path.join(config.srcDir, 'middleware.ts')))
+      ? path.join(config.srcDir, 'middleware.ts')
+      : (await fileExists(path.join(config.srcDir, 'middleware.tsx')))
+        ? path.join(config.srcDir, 'middleware.tsx')
+        : null;
+    actions = discoverActionModules({ root, srcDir: config.srcDir });
+  }
+
+  function allPageRoutes(): PageRouteInfo[] {
+    return [...routes, ...(notFoundRoute !== null ? [notFoundRoute] : [])].filter(
+      (route): route is PageRouteInfo => route.kind === 'page',
+    );
+  }
+
+  function clientSourceFiles(): string[] {
+    return allPageRoutes().flatMap((route) => [
+      route.file,
+      ...route.layouts,
+      ...(route.errorFile !== null ? [route.errorFile] : []),
+      ...(route.loadingFile !== null ? [route.loadingFile] : []),
+      ...(route.notFoundFile !== null ? [route.notFoundFile] : []),
+    ]);
+  }
+
   async function createClientContextInner(): Promise<void> {
-    const allPages: PageRouteInfo[] = [
-      ...routes.filter((route): route is PageRouteInfo => route.kind === 'page'),
-      ...(notFoundRoute !== null ? [notFoundRoute] : []),
-    ];
     clientVirtual = new Map();
-    for (const page of allPages) {
-      clientVirtual.set(`exo-page-${routeEntryName(page)}`, {
+    const pageRoutes = allPageRoutes().filter((route) => route.isNotFound !== true);
+    const usedNames = new Set<string>();
+    for (const page of pageRoutes) {
+      let name = routeEntryName(page);
+      while (usedNames.has(name)) {
+        name = `${name}-${clientVirtual.size}`;
+      }
+      usedNames.add(name);
+      clientVirtual.set(`exo-page-${name}`, {
         contents: generateClientEntry(page, devEntryOptions()),
         loader: 'ts',
         resolveDir: root,
@@ -172,7 +224,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
       platform: 'browser',
       entryNames: 'chunks/[name]',
       chunkNames: 'chunks/[name]-[hash]',
-      assetNames: 'assets/[name]-[hash]',
+      assetNames: 'assets/[name]',
       write: false,
       metafile: true,
       sourcemap: 'external',
@@ -183,41 +235,48 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
       define: { 'process.env.NODE_ENV': '"development"' },
       loader: ASSET_LOADERS_DEV,
       plugins: [
+        serverActionStubPlugin(toActionStubMap(actions)),
+        stripServerExportsPlugin(clientSourceFiles()),
         serverOnlyGuardPlugin({ apiDir: path.join(config.pagesDir, 'api') }),
         exoRuntimePlugin(),
         virtualEntryPlugin(clientVirtual),
+        frameworkTransformPlugin(config.plugins),
       ],
     });
   }
 
-  function devEntryOptions(): {
-    appFile: string | null;
-    mode: 'development';
-    appName: string;
-    appDescription: string;
-    pageAssets: Record<string, { js: string; css: string[] }>;
-  } {
+  function devEntryOptions(pageAssets: Record<string, PageAssets> = {}): EntryOptions {
     return {
       appFile,
+      routes: allPageRoutes().filter((route) => route.isNotFound !== true),
+      apiRoutes: routes.filter((route) => route.kind === 'api'),
+      notFoundRoute,
+      notFoundComponentFile,
+      actions,
+      middlewareFile,
       mode: 'development',
       appName: config.app.name,
       appDescription: config.app.description,
-      pageAssets: {},
+      pageAssets,
+      staleTime: config.data.staleTime,
+      csp: config.security.csp,
+      allowNoOrigin: config.security.allowNoOrigin,
+      maxBodyBytes: config.server.bodyLimit,
     };
   }
 
-  async function createServerContext(
-    pageAssets: Record<string, { js: string; css: string[] }>,
-  ): Promise<void> {
+  async function createServerContext(pageAssets: Record<string, PageAssets>): Promise<void> {
+    // Recreate the client virtual entries so newly generated data (assets,
+    // action stubs) is consistent with the server build.
+    for (const [name, entry] of clientVirtual) {
+      const route = allPageRoutes().find((page) => name === `exo-page-${routeEntryName(page)}`);
+      if (route !== undefined) {
+        entry.contents = generateClientEntry(route, devEntryOptions(pageAssets));
+      }
+    }
     serverVirtual = new Map();
     serverVirtual.set('exo-server', {
-      contents: generateDevServerEntry(routes, notFoundRoute, {
-        appFile,
-        mode: 'development',
-        appName: config.app.name,
-        appDescription: config.app.description,
-        pageAssets,
-      }),
+      contents: generateServerEntry(notFoundRoute, devEntryOptions(pageAssets), 'development'),
       loader: 'ts',
       resolveDir: root,
     });
@@ -240,7 +299,11 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
       absWorkingDir: root,
       define: { 'process.env.NODE_ENV': '"development"' },
       loader: { '.css': 'empty', ...ASSET_LOADERS_DEV },
-      plugins: [exoRuntimePlugin(), virtualEntryPlugin(serverVirtual)],
+      plugins: [
+        exoRuntimePlugin(),
+        virtualEntryPlugin(serverVirtual),
+        frameworkTransformPlugin(config.plugins),
+      ],
     });
   }
 
@@ -370,7 +433,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
   // Watching
   // ---------------------------------------------------------------------
 
-  async function onFilesChanged(events: Set<string>): Promise<void> {
+  async function onFilesChanged(events: Set<string>, files: Set<string>): Promise<void> {
     if (closed) {
       return;
     }
@@ -380,16 +443,45 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
     }
     rebuilding = true;
     try {
-      const previousCount = routes.length + (notFoundRoute !== null ? 1 : 0);
-      ({ routes, notFoundRoute } = discoverRoutes({
+      await refreshAuxiliaryInputs();
+      ({ routes, notFoundRoute, notFoundComponentFile } = discoverRoutes({
         pagesDir: config.pagesDir,
         notFoundFile: config.notFoundFile,
       }));
       appFile = (await fileExists(config.appFile)) ? config.appFile : null;
-      const routeCount = routes.length + (notFoundRoute !== null ? 1 : 0);
-      const structural = events.has('rename') || routeCount !== previousCount;
+      const signature = JSON.stringify([
+        routes.map((route) => [
+          route.kind,
+          route.path,
+          route.file,
+          route.kind === 'page' ? route.layouts : [],
+        ]),
+        actions.map((module) => [module.relativeFile, module.exports.map((item) => item.id)]),
+        middlewareFile,
+        appFile,
+        notFoundComponentFile,
+      ]);
+      const structural = events.has('rename') || signature !== structureSignature;
+      structureSignature = signature;
+
+      const cssOnly =
+        !structural &&
+        files.size > 0 &&
+        [...files].every((file) => file.endsWith('.css')) &&
+        [...events].every((event) => event === 'change');
+
       if (structural) {
         await createClientContext();
+        await buildClientAndServer();
+        ws.broadcast({ type: 'reload' });
+        return;
+      }
+      if (cssOnly) {
+        // CSS-only change: rebuild the client bundle and reload stylesheets
+        // in place instead of throwing away application state.
+        await rebuildClientOnly();
+        ws.broadcast({ type: 'css' });
+        return;
       }
       await buildClientAndServer();
       ws.broadcast({ type: 'reload' });
@@ -399,9 +491,20 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
       rebuilding = false;
       if (pendingRebuild) {
         pendingRebuild = false;
-        void onFilesChanged(new Set(['change']));
+        void onFilesChanged(new Set(['change']), new Set());
       }
     }
+  }
+
+  async function rebuildClientOnly(): Promise<void> {
+    if (clientContext === null) {
+      throw new Error('[exo] Internal error: client build context missing.');
+    }
+    const result = await clientContext.rebuild();
+    if (result.errors.length > 0) {
+      throw new DevCompileError(formatEsbuildMessages(result.errors));
+    }
+    updateInMemoryOutputs(result);
   }
 
   function reportCompileError(error: unknown): void {
@@ -458,10 +561,18 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
         return;
       }
 
-      const request = await nodeToWebRequest(req, DEFAULT_MAX_BODY_BYTES);
+      const request = await nodeToWebRequest(
+        req,
+        config.server.bodyLimit ?? DEFAULT_MAX_BODY_BYTES,
+      );
       const response = await currentHandler(request);
       await sendWebResponse(res, response, req.method === 'HEAD');
     } catch (error) {
+      if (error instanceof RequestBodyTooLargeError) {
+        res.writeHead(413, { 'content-type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: error.message, status: 413 }));
+        return;
+      }
       console.error('[exo] Dev server request failed:', error);
       if (!res.headersSent) {
         res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
@@ -484,6 +595,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
       httpServer.close(() => resolve());
       httpServer.closeAllConnections();
     });
+    await runPluginHook(config.plugins, 'close');
   }
 
   return { start, close };

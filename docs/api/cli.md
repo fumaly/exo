@@ -28,6 +28,18 @@ Runs `node dist/server/entry.js` with `EXO_PORT`/`EXO_HOST` applied. Errors clea
 
 Prints the discovered route table (type, route, file).
 
+### `exo inspect [--json]`
+
+Prints the resolved configuration, app/server/build settings, plugin names, routes with layouts, not-found configuration and server actions. `--json` emits machine-readable output for tooling.
+
+### `exo check [--no-types]`
+
+Loads and validates `exo.config.ts`, discovers routes and actions (surfacing route conflicts) and then runs `tsc --noEmit` when a `tsconfig.json` and local TypeScript installation exist. `--no-types` skips the compiler step.
+
+### `exo upgrade [--dry-run] [--no-install]`
+
+Updates `@fumaly/exo` in `package.json` to `^<CLI version>` and installs with the detected package manager. `--dry-run` prints the planned change; `--no-install` writes `package.json` without installing.
+
 ### `exo --version` / `exo --help`
 
 Version and help (command-specific help via `exo <command> --help`).

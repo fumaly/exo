@@ -41,14 +41,18 @@ export function formatEsbuildMessages(
     text: string;
     location?: { file: string; line: number; column: number; lineText?: string } | null;
   }>,
+  title = 'Build failed',
 ): string[] {
   return messages.map((message) =>
-    formatBuildError({
-      message: message.text,
-      file: message.location?.file,
-      line: message.location?.line,
-      column: message.location?.column,
-      lineText: message.location?.lineText,
-    }),
+    formatBuildError(
+      {
+        message: message.text,
+        file: message.location?.file,
+        line: message.location?.line,
+        column: message.location?.column,
+        lineText: message.location?.lineText,
+      },
+      title,
+    ),
   );
 }

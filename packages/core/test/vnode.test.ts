@@ -1,5 +1,12 @@
-import { createElement, Fragment, h, isValidElement, normalizeChildren, Text } from '@exo-js/core';
-import { VNode } from '@exo-js/shared';
+import {
+  createElement,
+  Fragment,
+  h,
+  isValidElement,
+  normalizeChildren,
+  Text,
+} from '@fumaly/exo-core';
+import { VNode } from '@fumaly/exo-shared';
 import { describe, expect, it } from 'vitest';
 
 describe('createElement', () => {

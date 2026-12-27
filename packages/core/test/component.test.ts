@@ -1,5 +1,5 @@
-import { component, getComponentName, h, isExoComponent } from '@exo-js/core';
-import { Fragment, type VNode } from '@exo-js/shared';
+import { component, getComponentName, h, isExoComponent } from '@fumaly/exo-core';
+import { Fragment, type VNode } from '@fumaly/exo-shared';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('component()', () => {

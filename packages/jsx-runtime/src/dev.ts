@@ -3,10 +3,10 @@
  * source locations on top of the production runtime.
  */
 
-import { createJsxVNode } from '@exo-js/core';
-import { devWarn, Fragment, type Props, type VNode } from '@exo-js/shared';
+import { createJsxVNode } from '@fumaly/exo-core';
+import { devWarn, Fragment, type Props, type VNode } from '@fumaly/exo-shared';
 
-export { Fragment } from '@exo-js/shared';
+export { Fragment } from '@fumaly/exo-shared';
 export type { ElementType } from './index';
 export type { JSX } from './jsx-types';
 
