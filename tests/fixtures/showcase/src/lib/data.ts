@@ -5,7 +5,7 @@ export interface Post {
 }
 
 export const posts: Post[] = [
-  { slug: 'hello', title: 'Hello exo', body: 'A framework that owns its runtime.' },
+  { slug: 'hello', title: 'Hello jango', body: 'A framework that owns its runtime.' },
   { slug: 'actions', title: 'Server actions', body: 'Server code stays on the server.' },
 ];
 

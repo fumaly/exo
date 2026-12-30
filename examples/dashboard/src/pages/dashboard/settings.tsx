@@ -1,6 +1,6 @@
-import { state } from '@fumaly/exo';
+import { state } from 'jango.js';
 
-export const metadata = { title: 'Settings — Acme Console' };
+export const metadata = { title: 'Settings: Acme Console' };
 
 export default function Settings() {
   const notifications = state(true);

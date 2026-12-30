@@ -1,4 +1,4 @@
-import { batch, cleanup, computed, effect, flushEffects, memo, state } from '@fumaly/exo-core';
+import { batch, cleanup, computed, effect, flushEffects, memo, state } from '@fumaly/jango-core';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('state', () => {

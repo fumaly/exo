@@ -1,7 +1,7 @@
 /**
  * esbuild plugins enforcing the client/server module boundary.
  *
- * The client graph may never include Node builtins, `@fumaly/exo/server`,
+ * The client graph may never include Node builtins, `jango.js/server`,
  * or API route modules.
  */
 import { readFileSync, statSync } from 'node:fs';
@@ -20,7 +20,7 @@ export interface ServerOnlyGuardOptions {
 /** Guard that blocks server-only modules from the client bundle. */
 export function serverOnlyGuardPlugin(options: ServerOnlyGuardOptions = {}): esbuild.Plugin {
   return {
-    name: 'exo-server-only-guard',
+    name: 'jango-server-only-guard',
     setup(build) {
       build.onResolve({ filter: /.*/ }, (args) => {
         if (build.initialOptions.platform === 'node') {
@@ -30,7 +30,7 @@ export function serverOnlyGuardPlugin(options: ServerOnlyGuardOptions = {}): esb
           return {
             errors: [
               {
-                text: `[exo] Cannot import Node.js module "${args.path}" in client code. This module is server-only.`,
+                text: `[jango] Cannot import Node.js module "${args.path}" in client code. This module is server-only.`,
                 location: args.importer
                   ? { file: args.importer, namespace: args.namespace }
                   : undefined,
@@ -38,11 +38,11 @@ export function serverOnlyGuardPlugin(options: ServerOnlyGuardOptions = {}): esb
             ],
           };
         }
-        if (args.path === '@fumaly/exo/server' || args.path === '@fumaly/exo-server') {
+        if (args.path === 'jango.js/server' || args.path === '@fumaly/jango-server') {
           return {
             errors: [
               {
-                text: '[exo] "@fumaly/exo/server" is server-only and cannot be imported from client code. It contains the HTTP server and SSR APIs.',
+                text: '[jango] "jango.js/server" is server-only and cannot be imported from client code. It contains the HTTP server and SSR APIs.',
                 location: args.importer
                   ? { file: args.importer, namespace: args.namespace }
                   : undefined,
@@ -61,7 +61,7 @@ export function serverOnlyGuardPlugin(options: ServerOnlyGuardOptions = {}): esb
             return {
               errors: [
                 {
-                  text: '[exo] API route modules are server-only and cannot be imported into the client bundle. Move shared logic outside src/pages/api.',
+                  text: '[jango] API route modules are server-only and cannot be imported into the client bundle. Move shared logic outside src/pages/api.',
                   location: args.importer
                     ? { file: args.importer, namespace: args.namespace }
                     : undefined,
@@ -78,24 +78,24 @@ export function serverOnlyGuardPlugin(options: ServerOnlyGuardOptions = {}): esb
 
 /**
  * Virtual module plugin used by the bundler for generated client and
- * server entries (e.g. `exo-page-index`). Entry names avoid `:` so the
+ * server entries (e.g. `jango-page-index`). Entry names avoid `:` so the
  * derived output filenames are clean.
  */
 export function virtualEntryPlugin(
   modules: Map<string, { contents: string; loader: esbuild.Loader; resolveDir: string }>,
 ): esbuild.Plugin {
   return {
-    name: 'exo-virtual-entries',
+    name: 'jango-virtual-entries',
     setup(build) {
-      build.onResolve({ filter: /^exo-(page|server)(-|$)/ }, (args) => ({
+      build.onResolve({ filter: /^jango-(page|server)(-|$)/ }, (args) => ({
         path: args.path,
-        namespace: 'exo-virtual',
+        namespace: 'jango-virtual',
       }));
-      build.onLoad({ filter: /.*/, namespace: 'exo-virtual' }, (args) => {
+      build.onLoad({ filter: /.*/, namespace: 'jango-virtual' }, (args) => {
         const mod = modules.get(args.path);
         if (mod === undefined) {
           return {
-            errors: [{ text: `[exo] Unknown virtual module: ${args.path}` }],
+            errors: [{ text: `[jango] Unknown virtual module: ${args.path}` }],
           };
         }
         return { contents: mod.contents, loader: mod.loader, resolveDir: mod.resolveDir };
@@ -122,12 +122,12 @@ function escapeFilter(value: string): string {
 
 /**
  * Replace server action modules with client stubs. Importing an action module
- * from client code yields functions that POST to `/_exo/actions/<id>`; the
+ * from client code yields functions that POST to `/_jango/actions/<id>`; the
  * server implementation is never included in the browser bundle.
  */
 export function serverActionStubPlugin(actions: ActionStubMap): esbuild.Plugin {
   return {
-    name: 'exo-server-action-stubs',
+    name: 'jango-server-action-stubs',
     setup(build) {
       if (build.initialOptions.platform === 'node') {
         return;
@@ -143,12 +143,12 @@ export function serverActionStubPlugin(actions: ActionStubMap): esbuild.Plugin {
         if (resolved === null || !actions.has(resolved)) {
           return null;
         }
-        return { path: resolved, namespace: 'exo-action-stub' };
+        return { path: resolved, namespace: 'jango-action-stub' };
       });
-      build.onLoad({ filter: /.*/, namespace: 'exo-action-stub' }, (args) => {
+      build.onLoad({ filter: /.*/, namespace: 'jango-action-stub' }, (args) => {
         const stubs = actions.get(args.path);
         if (stubs === undefined) {
-          return { errors: [{ text: `[exo] Unknown server action module: ${args.path}` }] };
+          return { errors: [{ text: `[jango] Unknown server action module: ${args.path}` }] };
         }
         return {
           contents: generateActionStub(stubs),
@@ -192,7 +192,7 @@ export function stripServerExportsPlugin(files: Iterable<string>): esbuild.Plugi
   const filter =
     targets.size === 0 ? /$^/ : new RegExp(`^(${[...targets].map(escapeFilter).join('|')})$`);
   return {
-    name: 'exo-strip-server-exports',
+    name: 'jango-strip-server-exports',
     setup(build) {
       if (build.initialOptions.platform === 'node') {
         return;

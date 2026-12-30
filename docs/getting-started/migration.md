@@ -1,26 +1,30 @@
-# Migration from v0.1.0
+# Migration guides
+
+Each section covers one release. The sections are ordered from oldest to newest.
+
+## Migration from v0.1.0 to v0.2.0
 
 v0.2.0 is additive for applications that used the v0.1.0 API. The package stays
-`@fumaly/exo`, the CLI stays `exo`, and the directory conventions under
+`jango.js`, the CLI stays `jango`, and the directory conventions under
 `src/pages/` are unchanged.
 
 ## Upgrade
 
 ```bash
-pnpm add @fumaly/exo@0.2.0
+pnpm add jango.js@0.2.0
 # or
-npm install @fumaly/exo@0.2.0
+npm install jango.js@0.2.0
 ```
 
-`exo upgrade --dry-run` shows the package.json change before writing it; run
-`exo upgrade` to apply and install it.
+`jango upgrade --dry-run` shows the package.json change before writing it; run
+`jango upgrade` to apply and install it.
 
 ## What keeps working
 
-- Root imports such as `import { component, state } from '@fumaly/exo'`
+- Root imports such as `import { component, state } from 'jango.js'`
 - Plain function components and `component()` wrappers
 - Static, nested and dynamic routes (`[slug].tsx`)
-- `renderToString`, `mount`, `hydrate`, the CLI commands and `exo.config.ts`
+- `renderToString`, `mount`, `hydrate`, the CLI commands and `jango.config.ts`
 - API routes under `src/pages/api/` using standard `Request`/`Response`
 
 ## New public entry points
@@ -28,13 +32,13 @@ npm install @fumaly/exo@0.2.0
 The v0.2.0 package adds subpath exports. Importing from the root still works,
 but the narrower entry points make browser/server boundaries explicit:
 
-| Import                | Contents                                                |
-| --------------------- | ------------------------------------------------------- |
-| `@fumaly/exo`         | components, reactivity, lifecycle, context, head, forms |
-| `@fumaly/exo/router`  | `Form`, `Link`, `navigate`, `useLoaderData`, actions    |
-| `@fumaly/exo/client`  | `mount`, `render`, `hydrate`, `unmount`                 |
-| `@fumaly/exo/server`  | request context, cookies, sessions, middleware, SSR     |
-| `@fumaly/exo/actions` | `invokeServerAction` for generated stubs                |
+| Import             | Contents                                                |
+| ------------------ | ------------------------------------------------------- |
+| `jango.js`         | components, reactivity, lifecycle, context, head, forms |
+| `jango.js/router`  | `Form`, `Link`, `navigate`, `useLoaderData`, actions    |
+| `jango.js/client`  | `mount`, `render`, `hydrate`, `unmount`                 |
+| `jango.js/server`  | request context, cookies, sessions, middleware, SSR     |
+| `jango.js/actions` | `invokeServerAction` for generated stubs                |
 
 ## New conventions
 
@@ -44,7 +48,7 @@ but the narrower entry points make browser/server boundaries explicit:
 - Route groups use `(name)/` directories and do not appear in URLs.
 - Page and layout modules may export `loader`; pages may export `action`.
 - Modules with `"use server"` under `src/actions/` become server actions.
-- `exo.config.ts` accepts `data.staleTime`, `security.csp`,
+- `jango.config.ts` accepts `data.staleTime`, `security.csp`,
   `security.allowNoOrigin` and a `plugins` array.
 
 ## Behavior changes
@@ -66,28 +70,28 @@ supported, and there is no React-style server component or edge runtime target.
 ## Migration from v0.2.0 to v0.3.0
 
 v0.3.0 is a compatibility release: the framework API is unchanged. Applications keep importing the
-same subpaths, using the same route conventions and the same `exo.config.ts`.
+same subpaths, using the same route conventions and the same `jango.config.ts`.
 
 ### Upgrade
 
 ```bash
-pnpm add @fumaly/exo@0.3.0
+pnpm add jango.js@0.3.0
 # or
-npm install @fumaly/exo@0.3.0
+npm install jango.js@0.3.0
 ```
 
 ### Project scaffolding
 
 ```bash
-npx @fumaly/exo create my-app
+npx jango.js create my-app
 ```
 
-`exo create` ships with the framework package and offers four templates (`minimal`, `dashboard`,
+`jango create` ships with the framework package and offers four templates (`minimal`, `dashboard`,
 `blog`, `forms`). See [create](./create.md).
 
 ### Behaviour changes worth knowing
 
-- **`notFound()`** is available from `@fumaly/exo/router` and from `@fumaly/exo`. Throwing it from
+- **`notFound()`** is available from `jango.js/router` and from `jango.js`. Throwing it from
   a loader or action renders the not-found boundary with a 404 status instead of the error
   boundary. Existing error handling is unchanged.
 - **`onUpdate()`** now runs exactly once after the next re-render of the component, and never
@@ -98,7 +102,7 @@ npx @fumaly/exo create my-app
   fewer recomputations.
 - **Concurrent SSR** is reference counted, so overlapping async renders no longer disable each
   other's SSR mode. No API change.
-- **`exo create`** gained `--template` and `--dir`, and installs dependencies only with
+- **`jango create`** gained `--template` and `--dir`, and installs dependencies only with
   `--install` (unchanged). Its output text now reports the template and the package manager.
 - **Template layout**: the generated project now contains `src/pages/index.tsx`, `src/pages/about.tsx`,
   `src/components/Counter.tsx`, `src/app.css` and `public/favicon.svg`. The previous template's
@@ -110,3 +114,29 @@ npx @fumaly/exo create my-app
 None to the runtime or public exports. The only user-visible break is the generated project layout
 described above, which only affects projects created from the template (existing projects are not
 modified).
+
+## Migration from v0.3.0 to v0.3.1
+
+v0.3.1 renames the framework to Jango. Runtime behavior does not change.
+
+### Package and CLI
+
+- The npm package `@fumaly/exo` becomes `jango.js`: `npm install jango.js`.
+- `npx @fumaly/exo` becomes `npx jango.js`.
+- The `exo` command becomes `jango`. Scripts such as `"dev": "exo dev"` become `"dev": "jango dev"`.
+- The standalone generator is `create-jango-app` (`npx create-jango-app my-app`). It is also available as `jango create`.
+
+### Files and configuration
+
+- Rename `exo.config.ts` to `jango.config.ts`.
+- The CSRF cookie is `jango_csrf`, the header is `x-jango-csrf` and the form field is `__jango_csrf`.
+- Internal endpoints are `/_jango/data` and `/_jango/actions`.
+- Environment variables use the `JANGO_` prefix: `JANGO_PORT`, `JANGO_HOST`, `JANGO_DEBUG` and `JANGO_TEMPLATES_DIR`.
+
+### Imports and types
+
+- `@fumaly/exo`, `@fumaly/exo/router`, `@fumaly/exo/server` and `@fumaly/exo/client` become `jango.js`, `jango.js/router`, `jango.js/server` and `jango.js/client`.
+- `jsxImportSource: "@fumaly/exo"` becomes `"jango.js"`.
+- Public types named `Exo*` are now `Jango*`, for example `ExoComponent` becomes `JangoComponent`.
+
+There is no codemod. Searching the project for `@fumaly/exo`, `exo.config`, `exo_csrf`, `x-exo-` and `Exo` finds every occurrence.

@@ -1,4 +1,4 @@
-import { component, type Props } from '@fumaly/exo';
+import { component, type Props } from 'jango.js';
 import './app.css';
 
 export default component(function App({ children }: Props) {

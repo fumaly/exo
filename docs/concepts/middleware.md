@@ -3,7 +3,7 @@
 Middleware wraps every request before routing. A project may define `src/middleware.ts` (or `.tsx`):
 
 ```ts
-import { defineMiddleware } from '@fumaly/exo/server';
+import { defineMiddleware } from 'jango.js/server';
 
 export default defineMiddleware(async (context, next) => {
   const started = Date.now();
@@ -31,7 +31,7 @@ Cookies written through `context.cookies` are attached to the final response, in
 Authentication gate:
 
 ```ts
-import { defineMiddleware } from '@fumaly/exo/server';
+import { defineMiddleware } from 'jango.js/server';
 
 export default defineMiddleware(async ({ url, cookies }, next) => {
   if (url.pathname.startsWith('/dashboard') && cookies.get('session') === undefined) {
@@ -55,16 +55,16 @@ export default defineMiddleware(async (_context, next) => {
 ## Ordering and errors
 
 - Middleware runs before static assets, API routes, pages and actions.
-- A middleware may throw; exo converts uncaught errors into a safe `500` response without leaking stack traces in production.
+- A middleware may throw; Jango converts uncaught errors into a safe `500` response without leaking stack traces in production.
 - Calling `next()` more than once throws a development error.
 - Multiple middleware functions can be composed with `composeMiddleware([a, b], terminal)`.
 
 ## Server handlers
 
-The same primitives are available when embedding exo:
+The same primitives are available when embedding Jango:
 
 ```ts
-import { createServer, composeMiddleware, defineMiddleware } from '@fumaly/exo/server';
+import { createServer, composeMiddleware, defineMiddleware } from 'jango.js/server';
 
 const server = await createServer(handler, { port: 3000 });
 ```

@@ -3,7 +3,7 @@
  * safe JSON/HTML output.
  */
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { CSRF_COOKIE, CSRF_FIELD, CSRF_HEADER, type ExoMode } from '@fumaly/exo-shared';
+import { CSRF_COOKIE, CSRF_FIELD, CSRF_HEADER, type JangoMode } from '@fumaly/jango-shared';
 import type { CookieJar } from './cookies';
 
 /** Generate a random, URL-safe CSRF token. */
@@ -134,7 +134,7 @@ export function errorBody(message: string, code?: string): { error: string; code
  * Error message for a response: full details in development, generic in
  * production so internals never leak.
  */
-export function publicErrorMessage(error: unknown, mode: ExoMode): string {
+export function publicErrorMessage(error: unknown, mode: JangoMode): string {
   if (mode === 'development') {
     return error instanceof Error ? error.message : String(error);
   }

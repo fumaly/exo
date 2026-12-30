@@ -1,5 +1,5 @@
 /**
- * Project generation for `exo create`.
+ * Project generation for `jango create`.
  *
  * It copies one of the shipped templates, fills placeholders, optionally
  * installs dependencies and optionally initializes git. Existing files are
@@ -18,7 +18,6 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
-import { VERSION } from '../version.js';
 import type { PackageManagerName, TemplateName } from './args.js';
 import {
   normalizePackageName,
@@ -38,6 +37,7 @@ import {
   isPackageManagerAvailable,
 } from './package-manager.js';
 import { resolveTemplatesDir, TEMPLATES, templatePath } from './templates.js';
+import { VERSION } from './version.js';
 
 export type ScaffoldErrorCode =
   | 'INVALID_NAME'
@@ -81,7 +81,7 @@ export interface ScaffoldOptions {
   cwd?: string;
   template?: TemplateName;
   /** Defaults to the version this scaffolder was released with. */
-  exoVersion?: string;
+  jangoVersion?: string;
   /** Override the template directory (mainly for tests). */
   templatesDir?: string;
   install?: boolean;
@@ -231,7 +231,7 @@ async function copyTree(from: string, to: string): Promise<void> {
   }
 }
 
-/** Replace `__EXO_*__` placeholders in text files. */
+/** Replace `__JANGO_*__` placeholders in text files. */
 async function fillPlaceholders(root: string, values: Record<string, string>): Promise<void> {
   for (const entry of await readdir(root, { withFileTypes: true })) {
     const full = path.join(root, entry.name);
@@ -266,7 +266,7 @@ async function fillPlaceholders(root: string, values: Record<string, string>): P
   }
 }
 
-/** Generate a new exo project from a template. */
+/** Generate a new jango project from a template. */
 export async function scaffoldProject(options: ScaffoldOptions): Promise<ScaffoldResult> {
   const logger = options.logger ?? ((line: string) => console.log(line));
   const deps = options.deps ?? {};
@@ -307,7 +307,7 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
   } catch {
     throw new ScaffoldError(
       'TEMPLATE_MISSING',
-      `Template "${templateName}" is missing from ${templatesDir}. Reinstall @fumaly/exo.`,
+      `Template "${templateName}" is missing from ${templatesDir}. Reinstall jango.js.`,
     );
   }
 
@@ -316,7 +316,7 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
     await mkdir(path.dirname(target), { recursive: true });
   }
 
-  const exoVersion = options.exoVersion ?? VERSION;
+  const jangoVersion = options.jangoVersion ?? VERSION;
   const packageManagerName =
     options.packageManager ??
     (
@@ -339,12 +339,12 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
   try {
     await copyTree(source, target);
     await fillPlaceholders(target, {
-      EXO_APP_NAME: packageName,
-      EXO_APP_TITLE: toDisplayName(packageName),
-      EXO_VERSION: exoVersion,
-      EXO_TEMPLATE: template.name,
-      EXO_INSTALL_COMMAND: installCommand(packageManagerName),
-      EXO_DEV_COMMAND: devCommand(packageManagerName),
+      JANGO_APP_NAME: packageName,
+      JANGO_APP_TITLE: toDisplayName(packageName),
+      JANGO_VERSION: jangoVersion,
+      JANGO_TEMPLATE: template.name,
+      JANGO_INSTALL_COMMAND: installCommand(packageManagerName),
+      JANGO_DEV_COMMAND: devCommand(packageManagerName),
     });
 
     // package.json must exist and be valid JSON after substitution.

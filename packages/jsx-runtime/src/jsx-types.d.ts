@@ -1,10 +1,10 @@
-/** JSX type declarations for the @fumaly/exo automatic JSX runtime. */
-import type { RenderResult } from '@fumaly/exo-shared';
+/** JSX type declarations for the jango.js automatic JSX runtime. */
+import type { RenderResult } from '@fumaly/jango-shared';
 
 type EventHandler<E extends Event = Event> = (event: E) => void;
 
 /** Common event handler props (names follow the `onClick` convention). */
-export interface ExoEventHandlers {
+export interface JangoEventHandlers {
   onClick?: EventHandler<MouseEvent>;
   onDblClick?: EventHandler<MouseEvent>;
   onMouseDown?: EventHandler<MouseEvent>;
@@ -42,17 +42,17 @@ export interface ExoEventHandlers {
 }
 
 /** Inline style objects. camelCase keys are converted to kebab-case CSS properties. */
-export interface ExoCSSProperties {
+export interface JangoCSSProperties {
   [property: string]: string | number | undefined;
 }
 
 /** Attributes accepted by every HTML element. */
-export interface ExoHTMLAttributes extends ExoEventHandlers {
+export interface JangoHTMLAttributes extends JangoEventHandlers {
   class?: string;
   className?: string;
   id?: string;
   title?: string;
-  style?: ExoCSSProperties | string;
+  style?: JangoCSSProperties | string;
   key?: string | number;
   role?: string;
   hidden?: boolean | 'hidden' | 'until-found';
@@ -67,7 +67,7 @@ export interface ExoHTMLAttributes extends ExoEventHandlers {
   [ariaOrData: string]: unknown;
 }
 
-export interface ExoAnchorAttributes extends ExoHTMLAttributes {
+export interface JangoAnchorAttributes extends JangoHTMLAttributes {
   href?: string;
   target?: string;
   rel?: string;
@@ -75,7 +75,7 @@ export interface ExoAnchorAttributes extends ExoHTMLAttributes {
   hreflang?: string;
 }
 
-export interface ExoMediaAttributes extends ExoHTMLAttributes {
+export interface JangoMediaAttributes extends JangoHTMLAttributes {
   src?: string;
   alt?: string;
   width?: number | string;
@@ -86,7 +86,7 @@ export interface ExoMediaAttributes extends ExoHTMLAttributes {
   sizes?: string;
 }
 
-export interface ExoInputAttributes extends ExoHTMLAttributes {
+export interface JangoInputAttributes extends JangoHTMLAttributes {
   type?: string;
   value?: string | number | readonly string[];
   defaultValue?: string | number;
@@ -110,7 +110,7 @@ export interface ExoInputAttributes extends ExoHTMLAttributes {
   list?: string;
 }
 
-export interface ExoFormAttributes extends ExoHTMLAttributes {
+export interface JangoFormAttributes extends JangoHTMLAttributes {
   action?: string;
   method?: string;
   name?: string;
@@ -119,7 +119,7 @@ export interface ExoFormAttributes extends ExoHTMLAttributes {
   encType?: string;
 }
 
-export interface ExoTextareaAttributes extends ExoHTMLAttributes {
+export interface JangoTextareaAttributes extends JangoHTMLAttributes {
   value?: string;
   rows?: number;
   cols?: number;
@@ -131,7 +131,7 @@ export interface ExoTextareaAttributes extends ExoHTMLAttributes {
   name?: string;
 }
 
-export interface ExoSelectAttributes extends ExoHTMLAttributes {
+export interface JangoSelectAttributes extends JangoHTMLAttributes {
   value?: string;
   multiple?: boolean;
   disabled?: boolean;
@@ -140,26 +140,26 @@ export interface ExoSelectAttributes extends ExoHTMLAttributes {
   size?: number;
 }
 
-export interface ExoOptionAttributes extends ExoHTMLAttributes {
+export interface JangoOptionAttributes extends JangoHTMLAttributes {
   value?: string;
   selected?: boolean;
   disabled?: boolean;
   label?: string;
 }
 
-export interface ExoListAttributes extends ExoHTMLAttributes {
+export interface JangoListAttributes extends JangoHTMLAttributes {
   start?: number;
   reversed?: boolean;
 }
 
-export interface ExoTableAttributes extends ExoHTMLAttributes {
+export interface JangoTableAttributes extends JangoHTMLAttributes {
   colSpan?: number;
   rowSpan?: number;
   headers?: string;
   scope?: string;
 }
 
-export interface ExoScriptAttributes extends ExoHTMLAttributes {
+export interface JangoScriptAttributes extends JangoHTMLAttributes {
   src?: string;
   async?: boolean;
   defer?: boolean;
@@ -168,7 +168,7 @@ export interface ExoScriptAttributes extends ExoHTMLAttributes {
   crossOrigin?: 'anonymous' | 'use-credentials';
 }
 
-export interface ExoLinkAttributes extends ExoHTMLAttributes {
+export interface JangoLinkAttributes extends JangoHTMLAttributes {
   href?: string;
   rel?: string;
   type?: string;
@@ -177,23 +177,23 @@ export interface ExoLinkAttributes extends ExoHTMLAttributes {
   crossOrigin?: 'anonymous' | 'use-credentials';
 }
 
-export interface ExoMetaAttributes extends ExoHTMLAttributes {
+export interface JangoMetaAttributes extends JangoHTMLAttributes {
   name?: string;
   content?: string;
   httpEquiv?: string;
   charSet?: string;
 }
 
-export interface ExoLabelAttributes extends ExoHTMLAttributes {
+export interface JangoLabelAttributes extends JangoHTMLAttributes {
   htmlFor?: string;
 }
 
 /** SVG attributes; names are serialized case-sensitively inside `<svg>`. */
-export interface ExoSVGAttributes extends ExoEventHandlers {
+export interface JangoSVGAttributes extends JangoEventHandlers {
   class?: string;
   className?: string;
   id?: string;
-  style?: ExoCSSProperties | string;
+  style?: JangoCSSProperties | string;
   viewBox?: string;
   width?: number | string;
   height?: number | string;
@@ -239,7 +239,7 @@ export interface ExoSVGAttributes extends ExoEventHandlers {
 
 /**
  * The JSX namespace consumed by the TypeScript compiler when
- * `jsxImportSource` is set to `@fumaly/exo`.
+ * `jsxImportSource` is set to `jango.js`.
  */
 export namespace JSX {
   /** Components may return elements, text, arrays, fragments or nothing. */
@@ -253,137 +253,137 @@ export namespace JSX {
 
   interface IntrinsicElements {
     // Document structure
-    a: ExoAnchorAttributes;
-    abbr: ExoHTMLAttributes;
-    address: ExoHTMLAttributes;
-    article: ExoHTMLAttributes;
-    aside: ExoHTMLAttributes;
-    b: ExoHTMLAttributes;
-    bdi: ExoHTMLAttributes;
-    bdo: ExoHTMLAttributes;
-    blockquote: ExoHTMLAttributes;
-    body: ExoHTMLAttributes;
-    br: ExoHTMLAttributes;
-    button: ExoHTMLAttributes;
-    canvas: ExoHTMLAttributes;
-    caption: ExoHTMLAttributes;
-    cite: ExoHTMLAttributes;
-    code: ExoHTMLAttributes;
-    col: ExoHTMLAttributes;
-    colgroup: ExoHTMLAttributes;
-    dd: ExoHTMLAttributes;
-    del: ExoHTMLAttributes;
-    details: ExoHTMLAttributes;
-    dfn: ExoHTMLAttributes;
-    div: ExoHTMLAttributes;
-    dl: ExoHTMLAttributes;
-    dt: ExoHTMLAttributes;
-    em: ExoHTMLAttributes;
-    embed: ExoHTMLAttributes;
-    fieldset: ExoHTMLAttributes;
-    figcaption: ExoHTMLAttributes;
-    figure: ExoHTMLAttributes;
-    footer: ExoHTMLAttributes;
-    form: ExoFormAttributes;
-    h1: ExoHTMLAttributes;
-    h2: ExoHTMLAttributes;
-    h3: ExoHTMLAttributes;
-    h4: ExoHTMLAttributes;
-    h5: ExoHTMLAttributes;
-    h6: ExoHTMLAttributes;
-    head: ExoHTMLAttributes;
-    header: ExoHTMLAttributes;
-    hgroup: ExoHTMLAttributes;
-    hr: ExoHTMLAttributes;
-    html: ExoHTMLAttributes;
-    i: ExoHTMLAttributes;
-    iframe: ExoHTMLAttributes;
-    img: ExoMediaAttributes;
-    input: ExoInputAttributes;
-    ins: ExoHTMLAttributes;
-    kbd: ExoHTMLAttributes;
-    label: ExoLabelAttributes;
-    legend: ExoHTMLAttributes;
-    li: ExoHTMLAttributes;
-    link: ExoLinkAttributes;
-    main: ExoHTMLAttributes;
-    map: ExoHTMLAttributes;
-    mark: ExoHTMLAttributes;
-    menu: ExoHTMLAttributes;
-    meta: ExoMetaAttributes;
-    meter: ExoHTMLAttributes;
-    nav: ExoHTMLAttributes;
-    noscript: ExoHTMLAttributes;
-    object: ExoHTMLAttributes;
-    ol: ExoListAttributes;
-    optgroup: ExoHTMLAttributes;
-    option: ExoOptionAttributes;
-    output: ExoHTMLAttributes;
-    p: ExoHTMLAttributes;
-    param: ExoHTMLAttributes;
-    picture: ExoHTMLAttributes;
-    pre: ExoHTMLAttributes;
-    progress: ExoHTMLAttributes;
-    q: ExoHTMLAttributes;
-    rp: ExoHTMLAttributes;
-    rt: ExoHTMLAttributes;
-    ruby: ExoHTMLAttributes;
-    s: ExoHTMLAttributes;
-    samp: ExoHTMLAttributes;
-    script: ExoScriptAttributes;
-    section: ExoHTMLAttributes;
-    select: ExoSelectAttributes;
-    slot: ExoHTMLAttributes;
-    small: ExoHTMLAttributes;
-    source: ExoHTMLAttributes;
-    span: ExoHTMLAttributes;
-    strong: ExoHTMLAttributes;
-    style: ExoHTMLAttributes;
-    sub: ExoHTMLAttributes;
-    summary: ExoHTMLAttributes;
-    sup: ExoHTMLAttributes;
-    table: ExoHTMLAttributes;
-    tbody: ExoHTMLAttributes;
-    td: ExoTableAttributes;
-    template: ExoHTMLAttributes;
-    textarea: ExoTextareaAttributes;
-    tfoot: ExoHTMLAttributes;
-    th: ExoTableAttributes;
-    thead: ExoHTMLAttributes;
-    time: ExoHTMLAttributes;
-    tr: ExoHTMLAttributes;
-    track: ExoHTMLAttributes;
-    u: ExoHTMLAttributes;
-    ul: ExoHTMLAttributes;
-    var: ExoHTMLAttributes;
-    video: ExoMediaAttributes;
-    wbr: ExoHTMLAttributes;
+    a: JangoAnchorAttributes;
+    abbr: JangoHTMLAttributes;
+    address: JangoHTMLAttributes;
+    article: JangoHTMLAttributes;
+    aside: JangoHTMLAttributes;
+    b: JangoHTMLAttributes;
+    bdi: JangoHTMLAttributes;
+    bdo: JangoHTMLAttributes;
+    blockquote: JangoHTMLAttributes;
+    body: JangoHTMLAttributes;
+    br: JangoHTMLAttributes;
+    button: JangoHTMLAttributes;
+    canvas: JangoHTMLAttributes;
+    caption: JangoHTMLAttributes;
+    cite: JangoHTMLAttributes;
+    code: JangoHTMLAttributes;
+    col: JangoHTMLAttributes;
+    colgroup: JangoHTMLAttributes;
+    dd: JangoHTMLAttributes;
+    del: JangoHTMLAttributes;
+    details: JangoHTMLAttributes;
+    dfn: JangoHTMLAttributes;
+    div: JangoHTMLAttributes;
+    dl: JangoHTMLAttributes;
+    dt: JangoHTMLAttributes;
+    em: JangoHTMLAttributes;
+    embed: JangoHTMLAttributes;
+    fieldset: JangoHTMLAttributes;
+    figcaption: JangoHTMLAttributes;
+    figure: JangoHTMLAttributes;
+    footer: JangoHTMLAttributes;
+    form: JangoFormAttributes;
+    h1: JangoHTMLAttributes;
+    h2: JangoHTMLAttributes;
+    h3: JangoHTMLAttributes;
+    h4: JangoHTMLAttributes;
+    h5: JangoHTMLAttributes;
+    h6: JangoHTMLAttributes;
+    head: JangoHTMLAttributes;
+    header: JangoHTMLAttributes;
+    hgroup: JangoHTMLAttributes;
+    hr: JangoHTMLAttributes;
+    html: JangoHTMLAttributes;
+    i: JangoHTMLAttributes;
+    iframe: JangoHTMLAttributes;
+    img: JangoMediaAttributes;
+    input: JangoInputAttributes;
+    ins: JangoHTMLAttributes;
+    kbd: JangoHTMLAttributes;
+    label: JangoLabelAttributes;
+    legend: JangoHTMLAttributes;
+    li: JangoHTMLAttributes;
+    link: JangoLinkAttributes;
+    main: JangoHTMLAttributes;
+    map: JangoHTMLAttributes;
+    mark: JangoHTMLAttributes;
+    menu: JangoHTMLAttributes;
+    meta: JangoMetaAttributes;
+    meter: JangoHTMLAttributes;
+    nav: JangoHTMLAttributes;
+    noscript: JangoHTMLAttributes;
+    object: JangoHTMLAttributes;
+    ol: JangoListAttributes;
+    optgroup: JangoHTMLAttributes;
+    option: JangoOptionAttributes;
+    output: JangoHTMLAttributes;
+    p: JangoHTMLAttributes;
+    param: JangoHTMLAttributes;
+    picture: JangoHTMLAttributes;
+    pre: JangoHTMLAttributes;
+    progress: JangoHTMLAttributes;
+    q: JangoHTMLAttributes;
+    rp: JangoHTMLAttributes;
+    rt: JangoHTMLAttributes;
+    ruby: JangoHTMLAttributes;
+    s: JangoHTMLAttributes;
+    samp: JangoHTMLAttributes;
+    script: JangoScriptAttributes;
+    section: JangoHTMLAttributes;
+    select: JangoSelectAttributes;
+    slot: JangoHTMLAttributes;
+    small: JangoHTMLAttributes;
+    source: JangoHTMLAttributes;
+    span: JangoHTMLAttributes;
+    strong: JangoHTMLAttributes;
+    style: JangoHTMLAttributes;
+    sub: JangoHTMLAttributes;
+    summary: JangoHTMLAttributes;
+    sup: JangoHTMLAttributes;
+    table: JangoHTMLAttributes;
+    tbody: JangoHTMLAttributes;
+    td: JangoTableAttributes;
+    template: JangoHTMLAttributes;
+    textarea: JangoTextareaAttributes;
+    tfoot: JangoHTMLAttributes;
+    th: JangoTableAttributes;
+    thead: JangoHTMLAttributes;
+    time: JangoHTMLAttributes;
+    tr: JangoHTMLAttributes;
+    track: JangoHTMLAttributes;
+    u: JangoHTMLAttributes;
+    ul: JangoHTMLAttributes;
+    var: JangoHTMLAttributes;
+    video: JangoMediaAttributes;
+    wbr: JangoHTMLAttributes;
 
     // SVG
-    svg: ExoSVGAttributes;
-    animate: ExoSVGAttributes;
-    circle: ExoSVGAttributes;
-    clipPath: ExoSVGAttributes;
-    defs: ExoSVGAttributes;
-    ellipse: ExoSVGAttributes;
-    g: ExoSVGAttributes;
-    image: ExoSVGAttributes;
-    line: ExoSVGAttributes;
-    linearGradient: ExoSVGAttributes;
-    marker: ExoSVGAttributes;
-    mask: ExoSVGAttributes;
-    path: ExoSVGAttributes;
-    pattern: ExoSVGAttributes;
-    polygon: ExoSVGAttributes;
-    polyline: ExoSVGAttributes;
-    radialGradient: ExoSVGAttributes;
-    rect: ExoSVGAttributes;
-    stop: ExoSVGAttributes;
-    symbol: ExoSVGAttributes;
-    text: ExoSVGAttributes;
-    textPath: ExoSVGAttributes;
-    tspan: ExoSVGAttributes;
-    use: ExoSVGAttributes;
-    view: ExoSVGAttributes;
+    svg: JangoSVGAttributes;
+    animate: JangoSVGAttributes;
+    circle: JangoSVGAttributes;
+    clipPath: JangoSVGAttributes;
+    defs: JangoSVGAttributes;
+    ellipse: JangoSVGAttributes;
+    g: JangoSVGAttributes;
+    image: JangoSVGAttributes;
+    line: JangoSVGAttributes;
+    linearGradient: JangoSVGAttributes;
+    marker: JangoSVGAttributes;
+    mask: JangoSVGAttributes;
+    path: JangoSVGAttributes;
+    pattern: JangoSVGAttributes;
+    polygon: JangoSVGAttributes;
+    polyline: JangoSVGAttributes;
+    radialGradient: JangoSVGAttributes;
+    rect: JangoSVGAttributes;
+    stop: JangoSVGAttributes;
+    symbol: JangoSVGAttributes;
+    text: JangoSVGAttributes;
+    textPath: JangoSVGAttributes;
+    tspan: JangoSVGAttributes;
+    use: JangoSVGAttributes;
+    view: JangoSVGAttributes;
   }
 }

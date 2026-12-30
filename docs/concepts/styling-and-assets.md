@@ -1,6 +1,6 @@
 # Styling and assets
 
-@fumaly/exo ships a practical asset pipeline: plain CSS, a public directory, and hashed build output. It does not invent a CSS language.
+jango.js ships a practical asset pipeline: plain CSS, a public directory, and hashed build output. It does not invent a CSS language.
 
 ## CSS
 
@@ -8,14 +8,14 @@ Import CSS files from your app or page modules:
 
 ```tsx
 // src/app.tsx
-import { component, type Props } from '@fumaly/exo';
+import { component, type Props } from 'jango.js';
 import './app.css';
 ```
 
 - The bundler collects every CSS import reachable from each page and emits one CSS bundle per page (shared CSS is shared, not duplicated).
 - In development, CSS is served from memory and injected as a `<link>` in the page.
 - In production, CSS is written to `dist/client/chunks/`, content-hashed, and linked with immutable cache headers.
-- Plain CSS only — no Sass, no CSS modules, no CSS-in-JS in v0.2.0.
+- Plain CSS only: no Sass, no CSS modules, no CSS-in-JS in v0.2.0.
 
 ## Inline styles
 

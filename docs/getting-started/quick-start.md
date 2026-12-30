@@ -5,14 +5,16 @@ This guide builds a small full-stack app from scratch and exercises every part o
 ## 1. Create the project
 
 ```bash
-npx @fumaly/exo create my-app
+npx create-jango-app my-app
 cd my-app
 npm run dev
 ```
 
+`npx jango.js create my-app` runs the same generator if the project already depends on the framework.
+
 Open `http://localhost:3000`. You should see the welcome page with a working counter.
 
-`exo create` installs dependencies itself. If you skipped that with `--no-install`, run
+The generator installs dependencies itself. If you skipped that with `--no-install`, run
 `npm install` first.
 
 ## 2. Add a page
@@ -29,7 +31,7 @@ export default function Hello() {
   return (
     <section>
       <h1>Hello page</h1>
-      <p>This route is /hello — no configuration needed.</p>
+      <p>This route is /hello. No configuration needed.</p>
     </section>
   );
 }
@@ -42,7 +44,7 @@ The browser reloads automatically; open `/hello`. The optional `metadata` export
 Create `src/pages/ticker.tsx`:
 
 ```tsx
-import { state } from '@fumaly/exo';
+import { state } from 'jango.js';
 
 export default function Ticker() {
   const count = state(0);
@@ -63,7 +65,7 @@ export function GET() {
 }
 ```
 
-`/api/time` now returns JSON. API handlers can be async, read the request body, use dynamic params and set any status code — they use the standard web `Request` and `Response` objects.
+`/api/time` now returns JSON. API handlers can be async, read the request body, use dynamic params and set any status code. They use the standard web `Request` and `Response` objects.
 
 ## 5. Add a dynamic route
 
@@ -83,7 +85,7 @@ Add a loader and a server action:
 
 ```tsx
 // src/pages/notes/[id].tsx
-import { Form, SubmitButton, useActionData, useLoaderData } from '@fumaly/exo/router';
+import { Form, SubmitButton, useActionData, useLoaderData } from 'jango.js/router';
 import { loadNote, saveNote } from '../../actions/notes';
 
 export async function loader({ params }: { params: Record<string, string> }) {
@@ -148,7 +150,7 @@ npm run build   # writes dist/
 npm start       # runs dist/server/entry.js with plain node
 ```
 
-The production server needs no development dependencies — `dist/server/entry.js` is a self-contained bundle, and client assets are served from `dist/client/` with immutable caching for hashed files.
+The production server needs no development dependencies: `dist/server/entry.js` is a self-contained bundle, and client assets are served from `dist/client/` with immutable caching for hashed files.
 
 ## Where to go next
 

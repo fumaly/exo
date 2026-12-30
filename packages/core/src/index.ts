@@ -1,4 +1,4 @@
-export type { ComponentFunction, Key, Props, RenderResult, VNode } from '@fumaly/exo-shared';
+export type { ComponentFunction, Key, Props, RenderResult, VNode } from '@fumaly/jango-shared';
 export {
   describeError,
   ErrorBoundary,
@@ -8,7 +8,7 @@ export {
   isErrorBoundary,
   renderBoundaryFallback,
 } from './boundary';
-export { component, type ExoComponent, getComponentName, isExoComponent } from './component';
+export { component, getComponentName, isJangoComponent, type JangoComponent } from './component';
 export {
   type Context,
   type ContextProvider,

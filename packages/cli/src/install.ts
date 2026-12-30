@@ -1,11 +1,11 @@
-/** Dependency installation for `exo create --install`. */
+/** Dependency installation for `jango create --install`. */
 import { spawn } from 'node:child_process';
 
 export type PackageManager = 'pnpm' | 'npm' | 'yarn';
 
 export async function detectPackageManager(): Promise<PackageManager> {
-  // EXO_PKG_MANAGER overrides detection; otherwise prefer pnpm, then npm.
-  const override = process.env.EXO_PKG_MANAGER;
+  // JANGO_PKG_MANAGER overrides detection; otherwise prefer pnpm, then npm.
+  const override = process.env.JANGO_PKG_MANAGER;
   if (override === 'pnpm' || override === 'npm' || override === 'yarn') {
     return override;
   }

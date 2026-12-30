@@ -8,7 +8,7 @@
  * client-side navigation update the head.
  */
 
-import { devWarn } from '@fumaly/exo-shared';
+import { devWarn } from '@fumaly/jango-shared';
 import { currentHeadCollector } from './env';
 
 export type HeadAttributes = Record<string, string>;
@@ -106,12 +106,12 @@ export function serializeHead(collector: HeadCollector): {
         .filter(([, value]) => value !== undefined && value !== null)
         .map(([name, value]) => ` ${name}="${escapeAttribute(String(value))}"`)
         .join('');
-      return `<meta data-exo-head${rendered}>`;
+      return `<meta data-jango-head${rendered}>`;
     })
     .join('');
   const description =
     collector.description !== undefined
-      ? `<meta data-exo-head name="description" content="${escapeAttribute(collector.description)}">`
+      ? `<meta data-jango-head name="description" content="${escapeAttribute(collector.description)}">`
       : '';
   const link = collector.link
     .map((attributes) => {
@@ -119,7 +119,7 @@ export function serializeHead(collector: HeadCollector): {
         .filter(([, value]) => value !== undefined && value !== null)
         .map(([name, value]) => ` ${name}="${escapeAttribute(String(value))}"`)
         .join('');
-      return `<link data-exo-head${rendered}>`;
+      return `<link data-jango-head${rendered}>`;
     })
     .join('');
   const attributes = (record: HeadAttributes): string =>
@@ -135,7 +135,7 @@ export function serializeHead(collector: HeadCollector): {
   };
 }
 
-const MANAGED_ATTRIBUTE = 'data-exo-head';
+const MANAGED_ATTRIBUTE = 'data-jango-head';
 
 /**
  * Apply a head config to the live document. Framework-managed meta/link tags

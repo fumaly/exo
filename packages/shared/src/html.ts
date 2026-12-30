@@ -347,7 +347,7 @@ export function isDangerousUrl(attr: string, value: string): boolean {
   }
   // Strip control characters and whitespace before checking the scheme.
   const normalized = value
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: intentional — control characters must be stripped to catch obfuscated javascript: URLs.
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: intentional: control characters must be stripped to catch obfuscated javascript: URLs.
     .replace(/[\x00-\x1f\x7f\s]/g, '')
     .trim()
     .toLowerCase();

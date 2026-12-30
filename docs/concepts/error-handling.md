@@ -5,7 +5,7 @@
 Unhandled errors become 500 responses:
 
 - **Development**: the error page shows the message and a stack trace (pages) or the error message (API JSON).
-- **Production**: the message is replaced with a generic `Internal Server Error` — internal details never leak — while the full error is logged to the server console.
+- **Production**: the message is replaced with a generic `Internal Server Error` so internal details never leak, while the full error is logged to the server console.
 
 ```ts
 // API routes: throw or return error responses
@@ -26,22 +26,22 @@ export function GET() {
 
 ## Build errors
 
-`exo dev` and `exo build` report compile errors with file, line and column, a code frame, and a hint when the cause is a server-only import in client code:
+`jango dev` and `jango build` report compile errors with file, line and column, a code frame, and a hint when the cause is a server-only import in client code:
 
 ```
 ✖ Build failed  src/pages/index.tsx:3:22
-  [exo] Cannot import Node.js module "fs" in client code. This module is server-only.
+  [jango] Cannot import Node.js module "fs" in client code. This module is server-only.
   3 | import { readFileSync } from 'node:fs';
 ```
 
-In `exo dev`, the previous working bundle keeps serving while a rebuild fails; errors appear in the terminal and the browser overlay.
+In `jango dev`, the previous working bundle keeps serving while a rebuild fails; errors appear in the terminal and the browser overlay.
 
 ## Configuration errors
 
 Invalid configuration values, unknown keys, or a config file without a default export fail the command immediately with a pointer to the field:
 
 ```
-[exo] server.port must be an integer between 0 and 65535, received 99999.
+[jango] server.port must be an integer between 0 and 65535, received 99999.
 ```
 
 ## Security defaults
@@ -52,5 +52,5 @@ Invalid configuration values, unknown keys, or a config file without a default e
 - Static file serving resolves and confines paths to the static root (traversal attempts get 403s), null bytes are rejected.
 - Request bodies are capped at 1 MiB (413 beyond).
 - Responses get `X-Content-Type-Options: nosniff`.
-- Server-only modules (API routes, `@fumaly/exo/server`, Node builtins) cannot reach the browser bundle.
+- Server-only modules (API routes, `jango.js/server`, Node builtins) cannot reach the browser bundle.
 - Production error responses never include stack traces or internal messages.

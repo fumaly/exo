@@ -1,5 +1,5 @@
 /**
- * Middleware: an ordered chain around the exo request handler.
+ * Middleware: an ordered chain around the jango request handler.
  *
  * ```ts
  * export default defineMiddleware(async (ctx, next) => {
@@ -33,7 +33,7 @@ export type Middleware = (
 /** Identity helper for typed middleware modules. */
 export function defineMiddleware(middleware: Middleware): Middleware {
   if (typeof middleware !== 'function') {
-    throw new TypeError('[exo] defineMiddleware() expects a function.');
+    throw new TypeError('[jango] defineMiddleware() expects a function.');
   }
   return middleware;
 }
@@ -50,7 +50,7 @@ export function composeMiddleware(
     let index = -1;
     const dispatch = async (position: number): Promise<Response> => {
       if (position <= index) {
-        throw new Error('[exo] next() was called more than once in a middleware.');
+        throw new Error('[jango] next() was called more than once in a middleware.');
       }
       index = position;
       const middleware = middlewares[position];

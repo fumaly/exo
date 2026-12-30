@@ -5,8 +5,8 @@ import {
   createRootEnvironment,
   endSSR,
   type HeadCollector,
-} from '@fumaly/exo-core';
-import type { RenderResult, VNode } from '@fumaly/exo-shared';
+} from '@fumaly/jango-core';
+import type { RenderResult, VNode } from '@fumaly/jango-shared';
 import { serializeRenderResult, serializeRenderResultAsync, streamRenderResult } from './serialize';
 
 export { escapeAttr, escapeText, serializeVNode } from './serialize';

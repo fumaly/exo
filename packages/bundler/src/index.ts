@@ -32,4 +32,4 @@ export {
 } from './entries';
 export { frameworkTransformPlugin, runPluginHook } from './plugins';
 export { printBuildReport } from './report';
-export { exoRuntimePlugin, type RuntimeLocations, resolveRuntime } from './runtime';
+export { jangoRuntimePlugin, type RuntimeLocations, resolveRuntime } from './runtime';

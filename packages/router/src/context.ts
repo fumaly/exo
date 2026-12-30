@@ -4,7 +4,7 @@
  * re-render when route data or navigation state changes, even when the
  * provider component itself is not re-created.
  */
-import { createContext, type State, useContext } from '@fumaly/exo-core';
+import { createContext, type State, useContext } from '@fumaly/jango-core';
 import type { PageMetadata, RouteData, RouteParams, RouteSnapshot } from './types';
 
 /** Anything a component can read reactively. */
@@ -31,26 +31,26 @@ export interface RouteContextValue {
 }
 
 export const RouteContext = createContext<Readable<RouteContextValue> | null>(null, {
-  name: 'ExoRoute',
+  name: 'JangoRoute',
 });
 export const RouteDataContext = createContext<Readable<RouteData> | null>(null, {
-  name: 'ExoRouteData',
+  name: 'JangoRouteData',
 });
 export const RouteMetadataContext = createContext<Readable<PageMetadata | null> | null>(null, {
-  name: 'ExoRouteMetadata',
+  name: 'JangoRouteMetadata',
 });
 export const ActionDataContext = createContext<Readable<unknown> | null>(null, {
-  name: 'ExoActionData',
+  name: 'JangoActionData',
 });
 export const NavigationContext = createContext<Readable<NavigationState> | null>(null, {
-  name: 'ExoNavigation',
+  name: 'JangoNavigation',
 });
-export const LayoutIndexContext = createContext<number>(-1, { name: 'ExoLayoutIndex' });
+export const LayoutIndexContext = createContext<number>(-1, { name: 'JangoLayoutIndex' });
 export const FormStatusContext = createContext<Readable<FormStatus> | null>(null, {
-  name: 'ExoFormStatus',
+  name: 'JangoFormStatus',
 });
 export const FormErrorContext = createContext<Readable<unknown> | null>(null, {
-  name: 'ExoFormError',
+  name: 'JangoFormError',
 });
 
 export interface FormStatus {

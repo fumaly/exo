@@ -30,7 +30,7 @@ importers:
 
   examples/api:
     dependencies:
-      '@fumaly/exo':
+      jango.js:
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -43,7 +43,7 @@ importers:
 
   examples/basic:
     dependencies:
-      '@fumaly/exo':
+      jango.js:
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -56,7 +56,7 @@ importers:
 
   examples/dashboard:
     dependencies:
-      '@fumaly/exo':
+      jango.js:
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -69,7 +69,7 @@ importers:
 
   examples/forms:
     dependencies:
-      '@fumaly/exo':
+      jango.js:
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -82,7 +82,7 @@ importers:
 
   examples/fullstack:
     dependencies:
-      '@fumaly/exo':
+      jango.js:
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -95,7 +95,7 @@ importers:
 
   examples/interactive:
     dependencies:
-      '@fumaly/exo':
+      jango.js:
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -108,16 +108,16 @@ importers:
 
   packages/bundler:
     dependencies:
-      '@fumaly/exo-compiler':
+      '@fumaly/jango-compiler':
         specifier: workspace:*
         version: link:../compiler
-      '@fumaly/exo-router':
+      '@fumaly/jango-router':
         specifier: workspace:*
         version: link:../router
-      '@fumaly/exo-server':
+      '@fumaly/jango-server':
         specifier: workspace:*
         version: link:../server
-      '@fumaly/exo-shared':
+      '@fumaly/jango-shared':
         specifier: workspace:*
         version: link:../shared
       esbuild:
@@ -126,31 +126,34 @@ importers:
 
   packages/cli:
     dependencies:
-      '@fumaly/exo-bundler':
+      '@fumaly/jango-bundler':
         specifier: workspace:*
         version: link:../bundler
-      '@fumaly/exo-compiler':
+      '@fumaly/jango-compiler':
         specifier: workspace:*
         version: link:../compiler
-      '@fumaly/exo-router':
+      '@fumaly/jango-router':
         specifier: workspace:*
         version: link:../router
-      '@fumaly/exo-shared':
+      '@fumaly/jango-shared':
         specifier: workspace:*
         version: link:../shared
+      create-jango-app:
+        specifier: workspace:*
+        version: link:../create-jango-app
 
   packages/client:
     dependencies:
-      '@fumaly/exo-core':
+      '@fumaly/jango-core':
         specifier: workspace:*
         version: link:../core
-      '@fumaly/exo-shared':
+      '@fumaly/jango-shared':
         specifier: workspace:*
         version: link:../shared
 
   packages/compiler:
     dependencies:
-      '@fumaly/exo-shared':
+      '@fumaly/jango-shared':
         specifier: workspace:*
         version: link:../shared
       esbuild:
@@ -159,34 +162,36 @@ importers:
 
   packages/core:
     dependencies:
-      '@fumaly/exo-shared':
+      '@fumaly/jango-shared':
         specifier: workspace:*
         version: link:../shared
 
+  packages/create-jango-app: {}
+
   packages/jsx-runtime:
     dependencies:
-      '@fumaly/exo-core':
+      '@fumaly/jango-core':
         specifier: workspace:*
         version: link:../core
-      '@fumaly/exo-shared':
+      '@fumaly/jango-shared':
         specifier: workspace:*
         version: link:../shared
 
   packages/router:
     dependencies:
-      '@fumaly/exo-shared':
+      '@fumaly/jango-shared':
         specifier: workspace:*
         version: link:../shared
 
   packages/server:
     dependencies:
-      '@fumaly/exo-core':
+      '@fumaly/jango-core':
         specifier: workspace:*
         version: link:../core
-      '@fumaly/exo-router':
+      '@fumaly/jango-router':
         specifier: workspace:*
         version: link:../router
-      '@fumaly/exo-shared':
+      '@fumaly/jango-shared':
         specifier: workspace:*
         version: link:../shared
 

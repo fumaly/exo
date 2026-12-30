@@ -9,16 +9,20 @@ export default defineConfig({
       // The published package resolves through package.json exports (dist/).
       // Inside this repository, tests and tooling resolve the same names to
       // source so the workspace works before a release bundle is built.
-      { find: '@fumaly/exo/jsx-dev-runtime', replacement: r('./src/jsx-dev-runtime.ts') },
-      { find: '@fumaly/exo/jsx-runtime', replacement: r('./src/jsx-runtime.ts') },
-      { find: '@fumaly/exo/server', replacement: r('./src/server.ts') },
-      { find: '@fumaly/exo/router', replacement: r('./src/router.ts') },
-      { find: '@fumaly/exo/client', replacement: r('./src/client.ts') },
-      { find: '@fumaly/exo/actions', replacement: r('./src/actions.ts') },
-      { find: '@fumaly/exo', replacement: r('./src/index.ts') },
-      { find: '@fumaly/exo-router/node', replacement: r('./packages/router/src/node.ts') },
-      { find: '@fumaly/exo-jsx-runtime/dev', replacement: r('./packages/jsx-runtime/src/dev.ts') },
-      { find: /^@fumaly\/exo-(.+)$/, replacement: `${r('./packages')}/$1/src/index.ts` },
+      { find: 'jango.js/jsx-dev-runtime', replacement: r('./src/jsx-dev-runtime.ts') },
+      { find: 'jango.js/jsx-runtime', replacement: r('./src/jsx-runtime.ts') },
+      { find: 'jango.js/server', replacement: r('./src/server.ts') },
+      { find: 'jango.js/router', replacement: r('./src/router.ts') },
+      { find: 'jango.js/client', replacement: r('./src/client.ts') },
+      { find: 'jango.js/actions', replacement: r('./src/actions.ts') },
+      { find: 'jango.js', replacement: r('./src/index.ts') },
+      { find: 'create-jango-app', replacement: r('./packages/create-jango-app/src/index.ts') },
+      { find: '@fumaly/jango-router/node', replacement: r('./packages/router/src/node.ts') },
+      {
+        find: '@fumaly/jango-jsx-runtime/dev',
+        replacement: r('./packages/jsx-runtime/src/dev.ts'),
+      },
+      { find: /^@fumaly\/jango-(.+)$/, replacement: `${r('./packages')}/$1/src/index.ts` },
     ],
   },
   test: {

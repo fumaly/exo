@@ -1,10 +1,10 @@
 # Plugins
 
-exo has a small plugin API for extending configuration, source compilation, builds, the dev server and server startup. Plugins are plain objects, ordered by declaration with optional `enforce: 'pre' | 'post'`.
+Jango has a small plugin API for extending configuration, source compilation, builds, the dev server and server startup. Plugins are plain objects, ordered by declaration with optional `enforce: 'pre' | 'post'`.
 
 ```ts
-// exo.config.ts
-import { defineConfig, definePlugin } from '@fumaly/exo';
+// jango.config.ts
+import { defineConfig, definePlugin } from 'jango.js';
 
 const example = definePlugin({
   name: 'example',
@@ -52,7 +52,7 @@ export default defineConfig({ plugins: [example] });
 A hook that throws is reported as:
 
 ```text
-[exo] plugin "example" failed in buildStart: <message>
+[jango] plugin "example" failed in buildStart: <message>
 ```
 
 Build failures retain the plugin name in formatted diagnostics. `close` failures are reported without masking earlier shutdown errors.

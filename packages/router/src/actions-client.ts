@@ -5,11 +5,11 @@
  * The id is a stable hash of the action module and export name; the server
  * implementation never ships to the browser.
  */
-import { encodePayload } from '@fumaly/exo-shared';
+import { encodePayload } from '@fumaly/jango-shared';
 import { getRouter, readCookie, readPayloadJson } from './client';
 
 export interface ServerActionEndpointOptions {
-  /** Default: `/_exo/actions`. */
+  /** Default: `/_jango/actions`. */
   endpoint?: string;
   fetcher?: typeof fetch;
 }
@@ -31,19 +31,19 @@ export async function invokeServerAction<T = unknown>(
   args: unknown[],
   options: ServerActionEndpointOptions = {},
 ): Promise<T> {
-  const endpoint = `${options.endpoint ?? '/_exo/actions'}/${encodeURIComponent(id)}`;
+  const endpoint = `${options.endpoint ?? '/_jango/actions'}/${encodeURIComponent(id)}`;
   const fetcher = options.fetcher ?? ((...input) => fetch(...input));
-  const csrfToken = readCookie('exo_csrf');
+  const csrfToken = readCookie('jango_csrf');
   const headers: Record<string, string> = {
     accept: 'application/json',
-    ...(csrfToken !== null ? { 'x-exo-csrf': csrfToken } : {}),
+    ...(csrfToken !== null ? { 'x-jango-csrf': csrfToken } : {}),
   };
 
   let body: BodyInit;
   const first = args[0];
   if (first instanceof FormData) {
     body = first;
-    headers['x-exo-action-kind'] = 'formdata';
+    headers['x-jango-action-kind'] = 'formdata';
   } else {
     headers['content-type'] = 'application/json';
     body = JSON.stringify({ args: encodePayload(args) });

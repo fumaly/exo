@@ -1,4 +1,4 @@
-import { component } from '@fumaly/exo';
+import { component } from 'jango.js';
 
 export default component(function DashboardError({ error }: { error: unknown }) {
   return (

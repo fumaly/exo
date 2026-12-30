@@ -9,7 +9,7 @@ export interface ParsedArgs {
 
 /**
  * Parse arguments of the form:
- *   exo <command> [positional...] [--flag] [--key value] [--key=value]
+ *   jango <command> [positional...] [--flag] [--key value] [--key=value]
  */
 export function parseArgs(argv: readonly string[]): ParsedArgs {
   const args = [...argv];

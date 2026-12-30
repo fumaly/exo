@@ -1,8 +1,8 @@
 /**
- * The exo client router.
+ * The jango client router.
  *
  * - matches the same route pattern as the server
- * - fetches route data from `/_exo/data?path=…` and caches it
+ * - fetches route data from `/_jango/data?path=…` and caches it
  * - patches the DOM through `RouterRoot` (nested layouts stay mounted)
  * - submits forms to page actions and follows redirects
  *
@@ -11,7 +11,7 @@
  * navigation or `refresh()` refetches.
  */
 
-import type { ComponentFunction } from '@fumaly/exo-core';
+import type { ComponentFunction } from '@fumaly/jango-core';
 import {
   applyHeadCollector,
   component,
@@ -20,8 +20,8 @@ import {
   type RenderResult,
   type State,
   state,
-} from '@fumaly/exo-core';
-import { decodePayloadJson, encodePayloadJson } from '@fumaly/exo-shared';
+} from '@fumaly/jango-core';
+import { decodePayloadJson, encodePayloadJson } from '@fumaly/jango-shared';
 import {
   type NavigationState,
   type Readable,
@@ -69,7 +69,7 @@ export interface ClientRouterOptions {
   routes: ClientRoute[];
   app: WrapperComponent | null;
   initial: InitialRoute;
-  /** Data endpoint. Default: `/_exo/data`. */
+  /** Data endpoint. Default: `/_jango/data`. */
   dataEndpoint?: string;
   /** Milliseconds a cached loader result stays fresh. Default: 30000. */
   staleTime?: number;
@@ -165,7 +165,7 @@ export class Router {
   constructor(options: ClientRouterOptions) {
     this.routes = options.routes;
     this.app = options.app;
-    this.dataEndpoint = options.dataEndpoint ?? '/_exo/data';
+    this.dataEndpoint = options.dataEndpoint ?? '/_jango/data';
     this.staleTime = options.staleTime ?? DEFAULT_STALE_TIME;
     this.fetcher = options.fetcher ?? ((...args) => fetch(...args));
     this.notFoundComponent = options.notFoundComponent ?? null;
@@ -246,9 +246,9 @@ export class Router {
     }
     const key = `${url.pathname}${url.search}`;
     if (!options.replace) {
-      window.history.pushState({ exo: true }, '', key);
+      window.history.pushState({ jango: true }, '', key);
     } else {
-      window.history.replaceState({ exo: true }, '', key);
+      window.history.replaceState({ jango: true }, '', key);
     }
     await this.loadRoute(route, key, { fresh: options.fresh === true });
   }
@@ -328,15 +328,15 @@ export class Router {
         metadata: null,
       };
     }
-    const token = readCookie('exo_csrf');
+    const token = readCookie('jango_csrf');
     const response = await this.fetcher(url.href, {
       method,
       body: formData,
       credentials: 'same-origin',
       headers: {
         accept: 'application/json',
-        'x-exo-action': '1',
-        ...(token !== null ? { 'x-exo-csrf': token } : {}),
+        'x-jango-action': '1',
+        ...(token !== null ? { 'x-jango-csrf': token } : {}),
       },
     });
     const payload = await readPayloadJson<DataResponse & { error?: string }>(response);
@@ -406,7 +406,7 @@ export class Router {
     const Page = module.default;
     if (typeof Page !== 'function') {
       throw new Error(
-        `[exo] Route "${route.path}" did not export a component as its default export.`,
+        `[jango] Route "${route.path}" did not export a component as its default export.`,
       );
     }
     let errorComponent: ComponentFunction | null = null;
@@ -450,7 +450,7 @@ export class Router {
     const promise = (async (): Promise<DataResponse> => {
       const url = `${this.dataEndpoint}?path=${encodeURIComponent(key)}`;
       const response = await this.fetcher(url, {
-        headers: { accept: 'application/json', 'x-exo-data': '1' },
+        headers: { accept: 'application/json', 'x-jango-data': '1' },
         credentials: 'same-origin',
       });
       if (!response.ok) {
@@ -545,7 +545,7 @@ export class Router {
       if (this.onError !== null) {
         this.onError(error);
       } else {
-        console.error('[exo] Navigation failed:', error);
+        console.error('[jango] Navigation failed:', error);
       }
     }
   }
@@ -611,13 +611,13 @@ function resolveInitialView(
   }
   const route = matched?.record ?? routes[0];
   if (route === undefined) {
-    throw new Error('[exo] The client router requires at least one route.');
+    throw new Error('[jango] The client router requires at least one route.');
   }
   const module = route.initialModule;
   const Page = module?.default;
   if (typeof Page !== 'function') {
     throw new Error(
-      `[exo] The initial route "${route.path}" must be statically imported (initialModule).`,
+      `[jango] The initial route "${route.path}" must be statically imported (initialModule).`,
     );
   }
   return {
@@ -675,7 +675,7 @@ export function useRouter(): {
   };
 }
 
-/** `navigate('/dashboard')` — client navigation from an event handler. */
+/** `navigate('/dashboard')`: client navigation from an event handler. */
 export function navigate(to: string, options?: NavigateOptions): Promise<void> {
   if (activeRouter !== null) {
     return activeRouter.navigate(to, options);
@@ -721,7 +721,7 @@ function renderRouterError(router: Router, error: unknown): RenderResult {
   if (view.errorComponent !== null) {
     return createElement(view.errorComponent, { error, reset: () => void router.refresh() });
   }
-  return createElement('div', { class: 'exo-router-error', role: 'alert' }, [
+  return createElement('div', { class: 'jango-router-error', role: 'alert' }, [
     createElement('h1', null, 'Navigation error'),
     createElement('p', null, error instanceof Error ? error.message : String(error)),
   ]);

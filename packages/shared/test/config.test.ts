@@ -1,4 +1,4 @@
-import { ConfigError, defineConfig, resolveConfig, validateUserConfig } from '@fumaly/exo-shared';
+import { ConfigError, defineConfig, resolveConfig, validateUserConfig } from '@fumaly/jango-shared';
 import { describe, expect, it } from 'vitest';
 
 describe('validateUserConfig', () => {
@@ -83,7 +83,7 @@ describe('resolveConfig', () => {
   it('environment variables override user config', () => {
     const config = resolveConfig(
       { server: { port: 8080 } },
-      { ...base, env: { EXO_PORT: '9090' } },
+      { ...base, env: { JANGO_PORT: '9090' } },
     );
     expect(config.server.port).toBe(9090);
   });
@@ -91,13 +91,13 @@ describe('resolveConfig', () => {
   it('CLI flags override everything', () => {
     const config = resolveConfig(
       { server: { port: 8080 } },
-      { ...base, env: { EXO_PORT: '9090' }, overrides: { port: 7070 } },
+      { ...base, env: { JANGO_PORT: '9090' }, overrides: { port: 7070 } },
     );
     expect(config.server.port).toBe(7070);
   });
 
-  it('rejects a non-numeric EXO_PORT', () => {
-    expect(() => resolveConfig({}, { ...base, env: { EXO_PORT: 'nope' } })).toThrowError(
+  it('rejects a non-numeric JANGO_PORT', () => {
+    expect(() => resolveConfig({}, { ...base, env: { JANGO_PORT: 'nope' } })).toThrowError(
       ConfigError,
     );
   });

@@ -1,11 +1,11 @@
 /**
- * @fumaly/exo release build.
+ * jango.js release build.
  *
  * 1. Bundles the public entry points and the CLI into dist/
  *    (runtime code is bundled from the workspace sources, so the published
  *    package has zero workspace dependencies).
  * 2. Emits the TypeScript declaration tree into dist/types with tsc, then
- *    rewrites internal "@fumaly/exo-*" specifiers to relative paths so the
+ *    rewrites internal "@fumaly/jango-*" specifiers to relative paths so the
  *    published types are fully self-contained.
  */
 
@@ -46,9 +46,12 @@ const INTERNAL_PACKAGES = [
   'cli',
 ];
 
-/** Resolve "@fumaly/exo-<pkg>[/sub]" to workspace sources. */
+/** Resolve workspace package specifiers to their source files. */
 function resolveWorkspaceImport(specifier) {
-  const rest = specifier.slice('@fumaly/exo-'.length);
+  if (specifier === 'create-jango-app') {
+    return path.join(root, 'packages', 'create-jango-app', 'src', 'index.ts');
+  }
+  const rest = specifier.slice('@fumaly/jango-'.length);
   if (PKG_SUBPATHS[rest] !== undefined) {
     return path.join(root, PKG_SUBPATHS[rest]);
   }
@@ -60,14 +63,14 @@ function resolveWorkspaceImport(specifier) {
       return path.join(root, 'packages', pkg, 'src', `${rest.slice(pkg.length + 1)}.ts`);
     }
   }
-  throw new Error(`[exo] Unknown internal package: ${specifier}`);
+  throw new Error(`[jango] Unknown internal package: ${specifier}`);
 }
 
 function workspaceResolverPlugin() {
   return {
-    name: 'exo-workspace-resolver',
+    name: 'jango-workspace-resolver',
     setup(build) {
-      build.onResolve({ filter: /^@fumaly\/exo-/ }, (args) => {
+      build.onResolve({ filter: /^(?:@fumaly\/jango-|create-jango-app$)/ }, (args) => {
         const target = resolveWorkspaceImport(args.path);
         return { path: target };
       });
@@ -119,8 +122,8 @@ const NODE_BUILTIN_EXTERNALS = [
 /**
  * Bundle every public runtime entry in ONE esbuild call with code
  * splitting. Shared modules (the VNode class, reactivity, ...) end up in a
- * shared chunk imported by all subpaths, so importing "@fumaly/exo" and
- * "@fumaly/exo/server" in the same process shares a single runtime —
+ * shared chunk imported by all subpaths, so importing "jango.js" and
+ * "jango.js/server" in the same process shares a single runtime, so
  * `instanceof`-style identity across subpath bundles stays intact.
  */
 async function bundleRuntime() {
@@ -151,7 +154,7 @@ async function bundleRuntime() {
 }
 
 /**
- * Copy the official project templates into dist so `exo create` works from
+ * Copy the official project templates into dist so `jango create` works from
  * the published tarball.
  */
 async function copyTemplates() {
@@ -191,7 +194,7 @@ async function emitDeclarations() {
 }
 
 /**
- * Rewrite "@fumaly/exo-x" specifiers in emitted .d.ts files to relative paths
+ * Rewrite "@fumaly/jango-x" specifiers in emitted .d.ts files to relative paths
  * inside dist/types so published types never reference workspace names.
  */
 async function rewriteDeclarationImports() {
@@ -204,9 +207,9 @@ async function rewriteDeclarationImports() {
     }
     const source = await readFile(file, 'utf8');
     // Rewrite internal package specifiers in both single/double quotes,
-    // including the `import("@fumaly/exo-core").Type` form emitted by tsc.
+    // including the `import("@fumaly/jango-core").Type` form emitted by tsc.
     const updated = source.replace(
-      /(['"])(@fumaly\/exo-[a-z-]+)(?:\/([^'"]+))?\1/g,
+      /(['"])(@fumaly\/jango-[a-z-]+|create-jango-app)(?:\/([^'"]+))?\1/g,
       (_match, quote, specifier, sub) => {
         const suffix = sub !== undefined ? `/${sub}` : '';
         const sourceTarget = resolveWorkspaceImport(`${specifier}${suffix}`).replace(
@@ -244,7 +247,7 @@ function toPosix(p) {
 }
 
 async function main() {
-  console.log('[exo] Building @fumaly/exo release bundle...');
+  console.log('[jango] Building jango.js release bundle...');
   await rm(dist, { recursive: true, force: true });
   await mkdir(dist, { recursive: true });
 
@@ -294,7 +297,7 @@ async function main() {
   ).reduce((total, stats) => total + stats.size, 0);
 
   console.log(
-    `[exo] Release built in ${Date.now() - t0}ms (${expected.length} files, ` +
+    `[jango] Release built in ${Date.now() - t0}ms (${expected.length} files, ` +
       `${(totalBytes / 1024).toFixed(1)} kB runtime JS, ${rewrites} type imports rewritten)`,
   );
 }

@@ -1,4 +1,4 @@
-import { component, state } from '@fumaly/exo';
+import { component, state } from 'jango.js';
 
 /** Demonstrates fine-grained reactivity: only the output text updates. */
 export const Counter = component(function Counter() {

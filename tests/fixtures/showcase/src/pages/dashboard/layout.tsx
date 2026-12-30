@@ -1,4 +1,4 @@
-import { component, type Props, useLoaderData } from '@fumaly/exo';
+import { component, type Props, useLoaderData } from 'jango.js';
 
 export async function loader() {
   return { user: 'Ada Lovelace' };

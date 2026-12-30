@@ -1,12 +1,12 @@
 /**
- * @fumaly/exo automatic JSX runtime.
+ * jango.js automatic JSX runtime.
  *
  * TypeScript/TSX compiled with `jsx: "react-jsx"` and
- * `jsxImportSource: "@fumaly/exo"` emits imports from `@fumaly/exo/jsx-runtime`
- * (production) or `@fumaly/exo/jsx-dev-runtime` (development).
+ * `jsxImportSource: "jango.js"` emits imports from `jango.js/jsx-runtime`
+ * (production) or `jango.js/jsx-dev-runtime` (development).
  */
-import { createJsxVNode } from '@fumaly/exo-core';
-import { Fragment, type Props, type RenderResult, type VNode } from '@fumaly/exo-shared';
+import { createJsxVNode } from '@fumaly/jango-core';
+import { Fragment, type Props, type RenderResult, type VNode } from '@fumaly/jango-shared';
 
 export type { JSX } from './jsx-types';
 export { Fragment };
@@ -21,7 +21,7 @@ function assertType(type: unknown): asserts type is ElementType {
     return;
   }
   throw new TypeError(
-    `[exo] Invalid JSX element type: ${String(
+    `[jango] Invalid JSX element type: ${String(
       type,
     )}. Elements must be an HTML/SVG tag string, a component function, or Fragment.`,
   );

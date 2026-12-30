@@ -1,4 +1,4 @@
-import type { SessionOptions } from '@fumaly/exo/server';
+import type { SessionOptions } from 'jango.js/server';
 
 export const SESSION_SECRET = 'showcase-session-secret-0123456789abcdef';
 

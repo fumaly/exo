@@ -1,4 +1,4 @@
-import { useLoaderData } from '@fumaly/exo';
+import { useLoaderData } from 'jango.js';
 
 interface DashboardData {
   widgets: Array<{ label: string; value: string }>;

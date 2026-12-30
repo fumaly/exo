@@ -1,4 +1,4 @@
-export const metadata = { title: 'About — basic example' };
+export const metadata = { title: 'About: basic example' };
 
 export default function About() {
   return (

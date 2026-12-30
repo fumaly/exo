@@ -1,4 +1,4 @@
-import { component } from '@fumaly/exo';
+import { component } from 'jango.js';
 import type { Metric } from '../lib/dashboard-data';
 
 export const StatCard = component(function StatCard(props: { metric: Metric }) {

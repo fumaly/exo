@@ -3,8 +3,8 @@
 `<Form>` provides progressive-enhancement submissions: a normal HTML POST works without JavaScript, and the client router intercepts submissions when JavaScript is available.
 
 ```tsx
-import { Form, SubmitButton, useActionData } from '@fumaly/exo/router';
-import { redirect } from '@fumaly/exo/router';
+import { Form, SubmitButton, useActionData } from 'jango.js/router';
+import { redirect } from 'jango.js/router';
 
 export default function Signup() {
   const result = useActionData<{ errors?: Record<string, string> }>();
@@ -33,7 +33,7 @@ export async function action({ formData }: { formData: FormData }) {
 ## How submissions work
 
 - Without JavaScript, the form posts to its `action` (the current route by default). The server runs the route's `action` export and re-renders with the returned data.
-- With JavaScript, the submit is prevented, sent to the same endpoint with an `x-exo-action` header, and the JSON result is applied to the route. The page re-renders without a full reload. A failed submission resets pending state and exposes the error through `useFormError()`.
+- With JavaScript, the submit is prevented, sent to the same endpoint with an `x-jango-action` header, and the JSON result is applied to the route. The page re-renders without a full reload. A failed submission resets pending state and exposes the error through `useFormError()`.
 - If `action` is a server action function, the form calls it through the generated stub, applies its return value to `useActionData()` and revalidates loader data. This path requires JavaScript: a no-JS fallback has no generated client stub to call, so use a route `action` export when progressive enhancement must include mutations. Server actions called directly (outside `<Form>`) work the same way and follow redirects.
 - `enhance={false}` opts a specific form out of client enhancement.
 
@@ -62,7 +62,7 @@ function Status() {
 
 ## Validation and field errors
 
-exo does not require a validation library. Return a plain object from the action or route `action` and read it with `useActionData()`:
+Jango does not require a validation library. Return a plain object from the action or route `action` and read it with `useActionData()`:
 
 ```ts
 export async function action({ formData }) {
@@ -83,7 +83,7 @@ Return or throw `redirect('/path')` from the action. The server responds with a 
 
 ## CSRF and progressive enhancement
 
-The server issues a readable `exo_csrf` cookie. Enhanced submissions send its value in the `x-exo-csrf` header (double-submit check) and must be same-origin. No-JS submissions are protected by the `Origin`/`Referer` host check; enable `security.allowNoOrigin` only for controlled non-browser clients. No client-side authorization state is trusted by the server.
+The server issues a readable `jango_csrf` cookie. Enhanced submissions send its value in the `x-jango-csrf` header (double-submit check) and must be same-origin. No-JS submissions are protected by the `Origin`/`Referer` host check; enable `security.allowNoOrigin` only for controlled non-browser clients. No client-side authorization state is trusted by the server.
 
 ## Related
 

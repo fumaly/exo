@@ -1,5 +1,5 @@
-import { component, getComponentName, h, isExoComponent } from '@fumaly/exo-core';
-import { Fragment, type VNode } from '@fumaly/exo-shared';
+import { component, getComponentName, h, isJangoComponent } from '@fumaly/jango-core';
+import { Fragment, type VNode } from '@fumaly/jango-shared';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('component()', () => {
@@ -10,11 +10,11 @@ describe('component()', () => {
     expect(node.children[0]?.props.nodeValue).toBe('Hello');
   });
 
-  it('marks the function as an exo component', () => {
+  it('marks the function as a Jango component', () => {
     const Hello = component(() => h('p'));
-    expect(isExoComponent(Hello)).toBe(true);
+    expect(isJangoComponent(Hello)).toBe(true);
     expect(
-      isExoComponent(function Plain() {
+      isJangoComponent(function Plain() {
         return h('p');
       }),
     ).toBe(false);

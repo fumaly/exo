@@ -1,9 +1,9 @@
-import { component } from '@fumaly/exo';
-import { Link } from '@fumaly/exo/router';
+import { component } from 'jango.js';
+import { Link } from 'jango.js/router';
 
 export const metadata = {
   title: 'Workspace',
-  description: 'An exo dashboard with nested layouts and server-loaded data.',
+  description: 'An jango dashboard with nested layouts and server-loaded data.',
 };
 
 export default component(function Home() {

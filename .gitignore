@@ -6,9 +6,9 @@ node_modules/
 dist/
 *.tsbuildinfo
 
-# exo development caches
-.exo/
-.exo-test/
+# jango development caches
+.jango/
+.jango-test/
 
 # testing
 coverage/

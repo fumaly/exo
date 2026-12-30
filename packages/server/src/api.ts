@@ -22,7 +22,7 @@ export interface ApiContext {
   /** Standard web Request. */
   request: Request;
   /** Request context: cookies, locals and matched params. */
-  context: import('./context').ExoRequestContext;
+  context: import('./context').JangoRequestContext;
   /** Dynamic route parameters, e.g. `{ id: "42" }` for `[id].ts`. */
   params: Record<string, string>;
   /** Parsed query string. */

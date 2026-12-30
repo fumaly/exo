@@ -43,7 +43,7 @@ export const posts: Post[] = [
     slug: 'routing-by-files',
     title: 'File-based routing without surprises',
     excerpt:
-      'Static segments beat dynamic ones, catch-alls come last, and layouts compose. The rules are small — here they are in full.',
+      'Static segments beat dynamic ones, catch-alls come last, and layouts compose. The rules are small. Here they are in full.',
     published: '2026-01-22',
     readingMinutes: 5,
     tag: 'Routing',

@@ -7,50 +7,52 @@
 
 ## Create a new project
 
-The official way to start is the framework CLI:
+Use the standalone generator or the framework CLI. Both run the same scaffolder:
 
 ```bash
-npx @fumaly/exo create my-app
+npx create-jango-app my-app
+# or
+npx jango.js create my-app
 cd my-app
 npm run dev
 ```
 
-It prompts for a template (`minimal`, `dashboard`, `blog`, `forms`), a package manager and whether
+The generator prompts for a template (`minimal`, `dashboard`, `blog`, `forms`), a package manager and whether
 to initialize git, then installs dependencies. Non-interactive usage:
 
 ```bash
-npx @fumaly/exo create my-app --template dashboard --package-manager pnpm --yes
+npx create-jango-app my-app --template dashboard --package-manager pnpm --yes
 ```
 
 Generate only, without installing dependencies or initializing git:
 
 ```bash
-npx @fumaly/exo create my-app --no-install --no-git
+npx create-jango-app my-app --no-install --no-git
 ```
 
 See [create](./create.md) for every option.
 
 ## Install into an existing project
 
-The framework is published as the `@fumaly/exo` package:
+The framework is published as the `jango.js` package:
 
 ```bash
-npm install @fumaly/exo
+npm install jango.js
 # or
-pnpm add @fumaly/exo
+pnpm add jango.js
 ```
 
-The package provides the `exo` CLI (`node_modules/.bin/exo`), the runtime imports (`@fumaly/exo`, `@fumaly/exo/server`, `@fumaly/exo/jsx-runtime`), and TypeScript declarations. Its single runtime dependency is `esbuild`.
+The package provides the `jango` CLI (`node_modules/.bin/jango`), the runtime imports (`jango.js`, `jango.js/server`, `jango.js/jsx-runtime`), and TypeScript declarations. Its single runtime dependency is `esbuild`.
 
 ## Editor / TypeScript setup
 
-@fumaly/exo apps use `jsx: "react-jsx"` with `jsxImportSource: "@fumaly/exo"`, which makes TSX compile against exo's JSX runtime. The template's `tsconfig.json` is a good starting point:
+jango.js apps use `jsx: "react-jsx"` with `jsxImportSource: "jango.js"`, which makes TSX compile against Jango's JSX runtime. The template's `tsconfig.json` is a good starting point:
 
 ```json
 {
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "@fumaly/exo",
+    "jsxImportSource": "jango.js",
     "moduleResolution": "bundler",
     "strict": true
   }
@@ -59,4 +61,4 @@ The package provides the `exo` CLI (`node_modules/.bin/exo`), the runtime import
 
 ## Upgrades
 
-@fumaly/exo follows semver within 0.x: patch releases are safe upgrades, minor releases may add features and deprecate behavior. See [CHANGELOG.md](https://github.com/fumaly/exo/blob/main/CHANGELOG.md) for release notes.
+jango.js follows semver within 0.x: patch releases are safe upgrades, minor releases may add features and deprecate behavior. See [CHANGELOG.md](https://github.com/fumaly/jango/blob/main/CHANGELOG.md) for release notes.

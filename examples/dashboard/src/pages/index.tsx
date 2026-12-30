@@ -1,8 +1,8 @@
-import { Link } from '@fumaly/exo/router';
+import { Link } from 'jango.js/router';
 
 export const metadata = {
   title: 'Acme Console',
-  description: 'Nested layouts and loaders with @fumaly/exo.',
+  description: 'Nested layouts and loaders with jango.js.',
 };
 
 export default function Home() {

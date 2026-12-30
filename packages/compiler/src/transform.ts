@@ -1,13 +1,13 @@
 /**
- * Source transformation built on esbuild. @fumaly/exo owns all framework
+ * Source transformation built on esbuild. jango.js owns all framework
  * behavior; esbuild is used strictly as a low-level TS/TSX -> JS
  * transpiler and bundler engine.
  */
 
-import type { ExoMode } from '@fumaly/exo-shared';
+import type { JangoMode } from '@fumaly/jango-shared';
 import * as esbuild from 'esbuild';
 
-export const JSX_IMPORT_SOURCE = '@fumaly/exo';
+export const JSX_IMPORT_SOURCE = 'jango.js';
 
 export type EsbuildLoader = 'ts' | 'tsx' | 'js' | 'jsx' | 'css' | 'json';
 
@@ -36,7 +36,7 @@ export function loaderForExtension(ext: string): EsbuildLoader | null {
 
 export interface TransformSourceOptions {
   filename: string;
-  mode: ExoMode;
+  mode: JangoMode;
   platform: 'browser' | 'node';
   sourcemap?: boolean;
   target?: string;
@@ -70,7 +70,7 @@ export function transformSource(source: string, options: TransformSourceOptions)
 
 /** Shared esbuild options for both dev and production builds. */
 export function baseTransformOptions(options: {
-  mode: ExoMode;
+  mode: JangoMode;
   platform: 'browser' | 'node';
   target?: string;
 }): Pick<esbuild.TransformOptions, 'jsx' | 'jsxImportSource' | 'jsxDev' | 'format' | 'target'> {

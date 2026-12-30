@@ -1,16 +1,16 @@
-import { component } from '@fumaly/exo';
-import { Link } from '@fumaly/exo/router';
+import { component } from 'jango.js';
+import { Link } from 'jango.js/router';
 import { Counter } from '../components/Counter';
 
 export const metadata = {
   title: 'Home',
-  description: 'Your first exo page, rendered on the server and hydrated in the browser.',
+  description: 'Your first jango page, rendered on the server and hydrated in the browser.',
 };
 
 export default component(function Home() {
   return (
     <section class="hero">
-      <p class="eyebrow">exo application</p>
+      <p class="eyebrow">jango application</p>
       <h1>Server rendered by default. Reactive where it matters.</h1>
       <p class="lede">
         This page was rendered on the server, then hydrated in the browser. Components below update
@@ -22,7 +22,7 @@ export default component(function Home() {
         </Link>
         <a
           class="button ghost"
-          href="https://github.com/fumaly/exo"
+          href="https://github.com/fumaly/jango"
           target="_blank"
           rel="noreferrer"
         >

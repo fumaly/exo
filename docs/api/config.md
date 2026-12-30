@@ -2,13 +2,13 @@
 
 ## `defineConfig(config)`
 
-Identity helper for `exo.config.ts`, giving full type inference:
+Identity helper for `jango.config.ts`, giving full type inference:
 
 ```ts
-import { defineConfig } from '@fumaly/exo';
+import { defineConfig } from 'jango.js';
 
 export default defineConfig({
-  app: { name: 'My exo Application' },
+  app: { name: 'My jango Application' },
   server: { port: 3000, host: 'localhost' },
   build: { outDir: 'dist', minify: true },
 });
@@ -27,5 +27,5 @@ interface UserConfig {
   routes?: { pagesDir?: string; appFile?: string; notFoundFile?: string };
 }
 
-type ExoMode = 'development' | 'production';
+type JangoMode = 'development' | 'production';
 ```

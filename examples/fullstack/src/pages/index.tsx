@@ -1,7 +1,7 @@
 import { posts } from '../posts';
 
 export const metadata = {
-  title: 'Home — full-stack example',
+  title: 'Home: full-stack example',
   description: 'SSR pages, dynamic routes, API endpoints and client interactivity.',
 };
 

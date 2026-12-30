@@ -11,7 +11,7 @@ afterEach(async () => {
 });
 
 async function createProject(configSource: string): Promise<string> {
-  const root = await mkdtemp(path.join(tmpdir(), 'exo-plugin-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'jango-plugin-'));
   dirs.push(root);
   await mkdir(path.join(root, 'src/pages'), { recursive: true });
   await writeFile(
@@ -22,15 +22,15 @@ async function createProject(configSource: string): Promise<string> {
       '}',
     ].join('\n'),
   );
-  await writeFile(path.join(root, 'exo.config.ts'), configSource);
+  await writeFile(path.join(root, 'jango.config.ts'), configSource);
   return root;
 }
 
 describe('plugins', () => {
   it('runs config, transform and build lifecycle hooks', async () => {
-    delete (globalThis as { __EXO_PLUGIN_EVENTS__?: string[] }).__EXO_PLUGIN_EVENTS__;
+    delete (globalThis as { __JANGO_PLUGIN_EVENTS__?: string[] }).__JANGO_PLUGIN_EVENTS__;
     const root = await createProject(`
-const events = (globalThis.__EXO_PLUGIN_EVENTS__ ??= []);
+const events = (globalThis.__JANGO_PLUGIN_EVENTS__ ??= []);
 export default {
   plugins: [
     {
@@ -61,7 +61,7 @@ export default {
     expect(config.app.name).toBe('Plugin App');
     await buildProject(config);
 
-    const events = (globalThis as { __EXO_PLUGIN_EVENTS__?: string[] }).__EXO_PLUGIN_EVENTS__;
+    const events = (globalThis as { __JANGO_PLUGIN_EVENTS__?: string[] }).__JANGO_PLUGIN_EVENTS__;
     expect(events).toContain('config');
     expect(events).toContain('configResolved:Plugin App');
     expect(events).toContain('transform');

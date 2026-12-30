@@ -1,5 +1,5 @@
 /**
- * Locates the @fumaly/exo runtime for user builds.
+ * Locates the jango.js runtime for user builds.
  *
  * When the CLI runs from this repository, the runtime is the workspace
  * source; when it runs from the published package, it is the bundled dist
@@ -78,48 +78,48 @@ function detectRuntime(): RuntimeLocations {
   }
 
   throw new Error(
-    '[exo] Cannot locate the @fumaly/exo runtime. Are you running from a valid @fumaly/exo installation?',
+    '[jango] Cannot locate the jango.js runtime. Are you running from a valid jango.js installation?',
   );
 }
 
 /**
- * esbuild plugin resolving the public @fumaly/exo entry points to the runtime
+ * esbuild plugin resolving the public jango.js entry points to the runtime
  * used by this installation, plus internal workspace names when running
  * from the repository.
  */
-export function exoRuntimePlugin(): esbuild.Plugin {
+export function jangoRuntimePlugin(): esbuild.Plugin {
   const runtime = resolveRuntime();
   const repoRoot = runtime.repoRoot;
   return {
-    name: 'exo-runtime-resolver',
+    name: 'jango-runtime-resolver',
     setup(build) {
-      build.onResolve({ filter: /^@fumaly\/exo(\/.*)?$/ }, (args) => {
+      build.onResolve({ filter: /^jango\.js(\/.*)?$/ }, (args) => {
         switch (args.path) {
-          case '@fumaly/exo':
+          case 'jango.js':
             return { path: runtime.main };
-          case '@fumaly/exo/server':
+          case 'jango.js/server':
             return { path: runtime.server };
-          case '@fumaly/exo/router':
+          case 'jango.js/router':
             return { path: runtime.router };
-          case '@fumaly/exo/client':
+          case 'jango.js/client':
             return { path: runtime.client };
-          case '@fumaly/exo/actions':
+          case 'jango.js/actions':
             return { path: runtime.actions };
-          case '@fumaly/exo/jsx-runtime':
+          case 'jango.js/jsx-runtime':
             return { path: runtime.jsxRuntime };
-          case '@fumaly/exo/jsx-dev-runtime':
+          case 'jango.js/jsx-dev-runtime':
             return { path: runtime.jsxDevRuntime };
           default:
             return {
-              errors: [{ text: `[exo] Unknown @fumaly/exo import: ${args.path}` }],
+              errors: [{ text: `[jango] Unknown jango.js import: ${args.path}` }],
             };
         }
       });
       if (repoRoot !== null) {
-        build.onResolve({ filter: /^@fumaly\/exo-/ }, (args) => {
+        build.onResolve({ filter: /^@fumaly\/jango-/ }, (args) => {
           const target = resolveWorkspacePackage(repoRoot, args.path);
           if (target === null) {
-            return { errors: [{ text: `[exo] Unknown workspace package: ${args.path}` }] };
+            return { errors: [{ text: `[jango] Unknown workspace package: ${args.path}` }] };
           }
           return { path: target };
         });
@@ -142,11 +142,11 @@ const INTERNAL_PACKAGES = [
 ] as const;
 
 /**
- * Resolve `@fumaly/exo-<pkg>[/subpath]` to a workspace source file.
+ * Resolve `@fumaly/jango-<pkg>[/subpath]` to a workspace source file.
  * Returns null for unknown packages.
  */
 export function resolveWorkspacePackage(repoRoot: string, specifier: string): string | null {
-  const rest = specifier.slice('@fumaly/exo-'.length);
+  const rest = specifier.slice('@fumaly/jango-'.length);
   for (const pkg of INTERNAL_PACKAGES) {
     const subpath =
       rest === pkg ? '' : rest.startsWith(`${pkg}/`) ? rest.slice(pkg.length + 1) : null;

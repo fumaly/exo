@@ -1,17 +1,17 @@
-/** `exo build` — production build. */
+/** `jango build`: production build. */
 import {
   BuildFailureError,
   buildProject,
   loadProjectConfig,
   printBuildReport,
-} from '@fumaly/exo-bundler';
-import { ConfigError } from '@fumaly/exo-shared';
+} from '@fumaly/jango-bundler';
+import { ConfigError } from '@fumaly/jango-shared';
 
 export async function runBuild(options: { outDir?: string }): Promise<void> {
   const root = process.cwd();
   const { config } = await loadProjectConfig(root, 'production', { outDir: options.outDir });
   console.log(
-    `[exo] Building production bundle (${config.build.minify ? 'minified' : 'not minified'})...`,
+    `[jango] Building production bundle (${config.build.minify ? 'minified' : 'not minified'})...`,
   );
   try {
     const report = await buildProject(config);

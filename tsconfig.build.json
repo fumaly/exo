@@ -8,16 +8,17 @@
     "outDir": "dist/types",
     "baseUrl": ".",
     "paths": {
-      "@fumaly/exo": ["./src/index.ts"],
-      "@fumaly/exo/server": ["./src/server.ts"],
-      "@fumaly/exo/router": ["./src/router.ts"],
-      "@fumaly/exo/client": ["./src/client.ts"],
-      "@fumaly/exo/actions": ["./src/actions.ts"],
-      "@fumaly/exo/jsx-runtime": ["./packages/jsx-runtime/stub/jsx-runtime.d.ts"],
-      "@fumaly/exo/jsx-dev-runtime": ["./packages/jsx-runtime/stub/jsx-dev-runtime.d.ts"],
-      "@fumaly/exo-jsx-runtime/dev": ["./packages/jsx-runtime/src/dev.ts"],
-      "@fumaly/exo-router/node": ["./packages/router/src/node.ts"],
-      "@fumaly/exo-*": ["./packages/*/src/index.ts"]
+      "jango.js": ["./src/index.ts"],
+      "jango.js/server": ["./src/server.ts"],
+      "jango.js/router": ["./src/router.ts"],
+      "jango.js/client": ["./src/client.ts"],
+      "jango.js/actions": ["./src/actions.ts"],
+      "jango.js/jsx-runtime": ["./packages/jsx-runtime/stub/jsx-runtime.d.ts"],
+      "jango.js/jsx-dev-runtime": ["./packages/jsx-runtime/stub/jsx-dev-runtime.d.ts"],
+      "@fumaly/jango-jsx-runtime/dev": ["./packages/jsx-runtime/src/dev.ts"],
+      "@fumaly/jango-router/node": ["./packages/router/src/node.ts"],
+      "create-jango-app": ["./packages/create-jango-app/src/index.ts"],
+      "@fumaly/jango-*": ["./packages/*/src/index.ts"]
     }
   },
   "include": ["src/**/*.ts", "packages/*/src/**/*.ts"],

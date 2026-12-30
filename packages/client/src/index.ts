@@ -1,5 +1,5 @@
 /**
- * @fumaly/exo client renderer public API.
+ * jango.js client renderer public API.
  *
  * - `mount(App, container)` renders a fresh client-side tree
  * - `hydrate(App, container)` attaches to existing server-rendered HTML
@@ -13,8 +13,8 @@ import {
   createRootEnvironment,
   type HeadCollector,
   withEnvironment,
-} from '@fumaly/exo-core';
-import type { ComponentFunction, RenderResult, VNode } from '@fumaly/exo-shared';
+} from '@fumaly/jango-core';
+import type { ComponentFunction, RenderResult, VNode } from '@fumaly/jango-shared';
 import {
   firstDom,
   type HydrationCursor,
@@ -48,7 +48,7 @@ type Instance = import('./types').Instance;
 function ensureDom(): void {
   if (typeof document === 'undefined') {
     throw new Error(
-      '[exo] mount/hydrate/unmount require a browser DOM. This module must run on the client; check that server-only code is not importing the client renderer.',
+      '[jango] mount/hydrate/unmount require a browser DOM. This module must run on the client; check that server-only code is not importing the client renderer.',
     );
   }
 }
@@ -111,11 +111,11 @@ export function render(
 /**
  * Attach an app to existing server-rendered HTML inside a container.
  *
- * exo hydration attaches event listeners and reactive effects while keeping
+ * jango hydration attaches event listeners and reactive effects while keeping
  * the server's DOM nodes. When a node does not match the client VNode,
  * that subtree is re-rendered on the client (with a development warning).
  *
- * Async components are server-rendered between `<!--exo-async-->` markers;
+ * Async components are server-rendered between `<!--jango-async-->` markers;
  * the server markup stays visible until the client promise resolves and is
  * then replaced. Streaming is not progressively hydrated: `hydrate()` runs
  * on fully received DOM.
@@ -166,7 +166,7 @@ function cleanupLeftovers(cursor: HydrationCursor): void {
     return;
   }
   console.warn(
-    `[exo] Hydration finished with ${leftovers.length} unconsumed server node(s): ${leftovers.join(', ')}. They were removed.`,
+    `[jango] Hydration finished with ${leftovers.length} unconsumed server node(s): ${leftovers.join(', ')}. They were removed.`,
   );
   let current = cursor.node;
   while (current !== null) {

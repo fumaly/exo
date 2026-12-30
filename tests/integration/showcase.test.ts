@@ -56,7 +56,7 @@ async function waitForServer(): Promise<void> {
 async function loadCsrf(): Promise<string> {
   const response = await fetch(`${base}/`);
   for (const cookie of response.headers.getSetCookie()) {
-    const match = /(?:^|;\s*)exo_csrf=([^;]+)/.exec(cookie);
+    const match = /(?:^|;\s*)jango_csrf=([^;]+)/.exec(cookie);
     if (match !== null) {
       return match[1]!;
     }
@@ -105,14 +105,14 @@ describe('server rendering', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('text/html');
     const html = await response.text();
-    expect(html).toContain('<title>Home — Showcase</title>');
+    expect(html).toContain('<title>Home: Showcase</title>');
     expect(html).toContain('Hello from the loader');
     expect(html).toContain('<li>alpha</li>');
-    expect(html).toContain('data-exo-head');
-    expect(html).toContain('id="exo-app"');
+    expect(html).toContain('data-jango-head');
+    expect(html).toContain('id="jango-app"');
     expect(html).toContain('/chunks/');
-    expect(html).toContain('window.__EXO_DATA__=');
-    expect(html).toContain('data-exo-css');
+    expect(html).toContain('window.__JANGO_DATA__=');
+    expect(html).toContain('data-jango-css');
   });
 
   it('applies route groups, nested layouts and layout loaders', async () => {
@@ -132,7 +132,7 @@ describe('server rendering', () => {
 
   it('matches dynamic and optional catch-all routes', async () => {
     const post = await (await fetch(`${base}/blog/hello`)).text();
-    expect(post).toContain('id="post-title">Hello exo<');
+    expect(post).toContain('id="post-title">Hello jango<');
     expect(post).toContain('A framework that owns its runtime.');
 
     const docs = await (await fetch(`${base}/docs/a/b`)).text();
@@ -148,7 +148,7 @@ describe('server rendering', () => {
     expect(response.status).toBe(404);
     const html = await response.text();
     expect(html).toContain('id="not-found"');
-    expect(html).toContain('exo-app');
+    expect(html).toContain('jango-app');
   });
 
   it('renders the nearest error boundary when a loader throws', async () => {
@@ -177,7 +177,7 @@ describe('server rendering', () => {
 
     const traversal = await fetch(`${base}/..%2f..%2fpackage.json`);
     expect(traversal.status === 404 || traversal.status === 403).toBe(true);
-    expect(await traversal.text()).not.toContain('"name": "@fumaly/exo"');
+    expect(await traversal.text()).not.toContain('"name": "jango.js"');
   });
 
   it('sets security headers and a nonce-based CSP', async () => {
@@ -217,8 +217,8 @@ describe('server rendering', () => {
   });
 
   it('serves the data endpoint with encoded loader data', async () => {
-    const response = await fetch(`${base}/_exo/data?path=%2Fblog%2Fhello`, {
-      headers: { 'x-exo-data': '1' },
+    const response = await fetch(`${base}/_jango/data?path=%2Fblog%2Fhello`, {
+      headers: { 'x-jango-data': '1' },
     });
     expect(response.status).toBe(200);
     const payload = decodePayloadJson(await response.text()) as {
@@ -227,16 +227,16 @@ describe('server rendering', () => {
       status: number;
     };
     expect(payload.params.slug).toBe('hello');
-    expect(payload.data.page.post.title).toBe('Hello exo');
+    expect(payload.data.page.post.title).toBe('Hello jango');
     expect(payload.status).toBe(200);
 
-    const missingHeader = await fetch(`${base}/_exo/data?path=%2F`);
+    const missingHeader = await fetch(`${base}/_jango/data?path=%2F`);
     expect(missingHeader.status).toBe(400);
   });
 
   it('returns 404 data for unmatched client paths', async () => {
-    const response = await fetch(`${base}/_exo/data?path=%2Fmissing`, {
-      headers: { 'x-exo-data': '1' },
+    const response = await fetch(`${base}/_jango/data?path=%2Fmissing`, {
+      headers: { 'x-jango-data': '1' },
     });
     expect(response.status).toBe(200);
     const payload = decodePayloadJson(await response.text()) as { status: number };
@@ -342,7 +342,7 @@ describe('api routes', () => {
     expect(bodies[0]).toContain('Hello from the loader');
     expect(bodies[1]).toContain('About the showcase');
     expect(bodies[2]).toContain('Signed in as Ada Lovelace');
-    expect(bodies[3]).toContain('Hello exo');
+    expect(bodies[3]).toContain('Hello jango');
     expect(bodies[4]).toContain('id="docs"');
     expect(bodies[5]).toContain('grace');
   });
@@ -350,14 +350,14 @@ describe('api routes', () => {
 
 describe('server actions', () => {
   it('executes an action and returns its encoded result', async () => {
-    const response = await fetch(`${base}/_exo/actions/${action('increment').id}`, {
+    const response = await fetch(`${base}/_jango/actions/${action('increment').id}`, {
       method: 'POST',
       body: JSON.stringify({ args: [4] }),
       headers: {
         'content-type': 'application/json',
         origin: base,
-        cookie: `exo_csrf=${csrf}`,
-        'x-exo-csrf': csrf,
+        cookie: `jango_csrf=${csrf}`,
+        'x-jango-csrf': csrf,
       },
     });
     expect(response.status).toBe(200);
@@ -369,7 +369,7 @@ describe('server actions', () => {
   });
 
   it('rejects actions without a CSRF token', async () => {
-    const response = await fetch(`${base}/_exo/actions/${action('increment').id}`, {
+    const response = await fetch(`${base}/_jango/actions/${action('increment').id}`, {
       method: 'POST',
       body: JSON.stringify({ args: [1] }),
       headers: { 'content-type': 'application/json', origin: base },
@@ -379,14 +379,14 @@ describe('server actions', () => {
   });
 
   it('rejects cross-origin action requests', async () => {
-    const response = await fetch(`${base}/_exo/actions/${action('increment').id}`, {
+    const response = await fetch(`${base}/_jango/actions/${action('increment').id}`, {
       method: 'POST',
       body: JSON.stringify({ args: [1] }),
       headers: {
         'content-type': 'application/json',
         origin: 'http://evil.example',
-        cookie: `exo_csrf=${csrf}`,
-        'x-exo-csrf': csrf,
+        cookie: `jango_csrf=${csrf}`,
+        'x-jango-csrf': csrf,
       },
     });
     expect(response.status).toBe(403);
@@ -396,14 +396,14 @@ describe('server actions', () => {
   it('supports FormData arguments to actions', async () => {
     const form = new FormData();
     form.set('name', 'linus');
-    const response = await fetch(`${base}/_exo/actions/${action('createUser').id}`, {
+    const response = await fetch(`${base}/_jango/actions/${action('createUser').id}`, {
       method: 'POST',
       body: form,
       headers: {
         origin: base,
-        cookie: `exo_csrf=${csrf}`,
-        'x-exo-csrf': csrf,
-        'x-exo-action-kind': 'formdata',
+        cookie: `jango_csrf=${csrf}`,
+        'x-jango-csrf': csrf,
+        'x-jango-action-kind': 'formdata',
       },
     });
     expect(response.status).toBe(200);
@@ -414,27 +414,27 @@ describe('server actions', () => {
   });
 
   it('propagates action errors and redirects', async () => {
-    const failure = await fetch(`${base}/_exo/actions/${action('fail').id}`, {
+    const failure = await fetch(`${base}/_jango/actions/${action('fail').id}`, {
       method: 'POST',
       body: JSON.stringify({ args: [] }),
       headers: {
         'content-type': 'application/json',
         origin: base,
-        cookie: `exo_csrf=${csrf}`,
-        'x-exo-csrf': csrf,
+        cookie: `jango_csrf=${csrf}`,
+        'x-jango-csrf': csrf,
       },
     });
     expect(failure.status).toBe(500);
     expect(await failure.text()).toContain('Internal Server Error');
 
-    const redirecting = await fetch(`${base}/_exo/actions/${action('goHome').id}`, {
+    const redirecting = await fetch(`${base}/_jango/actions/${action('goHome').id}`, {
       method: 'POST',
       body: JSON.stringify({ args: [] }),
       headers: {
         'content-type': 'application/json',
         origin: base,
-        cookie: `exo_csrf=${csrf}`,
-        'x-exo-csrf': csrf,
+        cookie: `jango_csrf=${csrf}`,
+        'x-jango-csrf': csrf,
       },
     });
     expect(redirecting.status).toBe(200);
@@ -442,13 +442,13 @@ describe('server actions', () => {
   });
 
   it('rejects unknown action ids and non-POST methods', async () => {
-    const unknown = await fetch(`${base}/_exo/actions/doesnotexist`, {
+    const unknown = await fetch(`${base}/_jango/actions/doesnotexist`, {
       method: 'POST',
       body: '{}',
       headers: { 'content-type': 'application/json', origin: base },
     });
     expect(unknown.status).toBe(404);
-    const wrongMethod = await fetch(`${base}/_exo/actions/${action('increment').id}`, {
+    const wrongMethod = await fetch(`${base}/_jango/actions/${action('increment').id}`, {
       headers: { origin: base },
     });
     expect(wrongMethod.status).toBe(405);
@@ -464,7 +464,7 @@ describe('server actions', () => {
     }
     expect(bundle).not.toContain('TOP_SECRET_SERVER_VALUE');
     expect(bundle).not.toContain('createUser');
-    expect(bundle).toContain('_exo/actions');
+    expect(bundle).toContain('_jango/actions');
     expect(bundle).not.toContain('node:fs');
     expect(bundle).not.toContain('node:async_hooks');
   });
@@ -474,7 +474,7 @@ describe('client hydration', () => {
   it('hydrates, updates reactively, navigates and submits forms', async () => {
     const response = await fetch(`${base}/`);
     const html = await response.text();
-    const stateJson = /window\.__EXO_DATA__=(.*?);window\.__EXO_ROUTE__/s.exec(html)?.[1];
+    const stateJson = /window\.__JANGO_DATA__=(.*?);window\.__JANGO_ROUTE__/s.exec(html)?.[1];
     expect(stateJson).toBeDefined();
 
     const clientManifest = JSON.parse(
@@ -483,7 +483,7 @@ describe('client hydration', () => {
     const entryUrl = clientManifest.pages['/']?.js;
     expect(entryUrl).toBeDefined();
 
-    const tempDir = path.resolve(appDir, '.exo-test');
+    const tempDir = path.resolve(appDir, '.jango-test');
     await mkdir(tempDir, { recursive: true });
     const htmlPath = path.join(tempDir, 'hydrate.html');
     const statePath = path.join(tempDir, 'hydrate-state.json');
@@ -498,16 +498,16 @@ describe('client hydration', () => {
         cwd: appDir,
         env: {
           ...process.env,
-          EXO_BASE: base,
-          EXO_HTML: htmlPath,
-          EXO_STATE: statePath,
-          EXO_ENTRY: path.join(report.clientDir, entryUrl!),
-          EXO_CSRF: csrf,
+          JANGO_BASE: base,
+          JANGO_HTML: htmlPath,
+          JANGO_STATE: statePath,
+          JANGO_ENTRY: path.join(report.clientDir, entryUrl!),
+          JANGO_CSRF: csrf,
         },
         maxBuffer: 10 * 1024 * 1024,
       },
     );
-    const marker = /__EXO_HYDRATION__(.*)/s.exec(stdout);
+    const marker = /__JANGO_HYDRATION__(.*)/s.exec(stdout);
     expect(marker).not.toBeNull();
     const result = JSON.parse(marker![1]!.trim()) as {
       error: string | null;

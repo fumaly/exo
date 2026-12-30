@@ -1,5 +1,5 @@
-import { component, type Props, useLoaderData } from '@fumaly/exo';
-import { Link } from '@fumaly/exo/router';
+import { component, type Props, useLoaderData } from 'jango.js';
+import { Link } from 'jango.js/router';
 
 export async function loader() {
   return { user: 'Ada Lovelace', plan: 'Team' };

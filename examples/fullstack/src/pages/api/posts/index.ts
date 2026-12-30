@@ -1,6 +1,6 @@
 import { posts } from '../../../posts';
 
-/** GET /api/posts — list posts, optionally filtered with ?slug= */
+/** GET /api/posts lists posts. Supports ?slug= to filter. */
 export function GET({ query }: { query: URLSearchParams }) {
   const slug = query.get('slug');
   if (slug !== null) {

@@ -6,10 +6,10 @@
  * through every function.
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { RouteParams } from '@fumaly/exo-router';
+import type { RouteParams } from '@fumaly/jango-router';
 import { type CookieJar, CookieJar as CookieJarClass } from './cookies';
 
-export interface ExoRequestContext {
+export interface JangoRequestContext {
   request: Request;
   url: URL;
   /** Matched route params (empty for middleware/static requests). */
@@ -21,26 +21,26 @@ export interface ExoRequestContext {
   isDataRequest: boolean;
 }
 
-const storage = new AsyncLocalStorage<ExoRequestContext>();
+const storage = new AsyncLocalStorage<JangoRequestContext>();
 
 /** Run `fn` with the given request context active. */
-export function runWithRequestContext<T>(context: ExoRequestContext, fn: () => T): T {
+export function runWithRequestContext<T>(context: JangoRequestContext, fn: () => T): T {
   return storage.run(context, fn);
 }
 
 /** The active request context. Throws outside of a request. */
-export function getRequestContext(): ExoRequestContext {
+export function getRequestContext(): JangoRequestContext {
   const context = storage.getStore();
   if (context === undefined) {
     throw new Error(
-      '[exo] getRequestContext() was called outside of a request. It is only available in loaders, actions, API routes and middleware.',
+      '[jango] getRequestContext() was called outside of a request. It is only available in loaders, actions, API routes and middleware.',
     );
   }
   return context;
 }
 
 /** The active request context, or null outside of a request. */
-export function tryGetRequestContext(): ExoRequestContext | null {
+export function tryGetRequestContext(): JangoRequestContext | null {
   return storage.getStore() ?? null;
 }
 
@@ -48,7 +48,7 @@ export function tryGetRequestContext(): ExoRequestContext | null {
 export function createRequestContext(
   request: Request,
   params: RouteParams = {},
-): ExoRequestContext {
+): JangoRequestContext {
   const url = new URL(request.url);
   const cookies = new CookieJarClass(request.headers.get('cookie'), {
     secure: url.protocol === 'https:',

@@ -47,7 +47,7 @@ export type ImportTransformHook = (
   | undefined
   | Promise<ImportTransformResult | string | null | undefined>;
 
-export interface ExoPlugin {
+export interface JangoPlugin {
   /** Stable plugin name, used in diagnostics and hook errors. */
   name: string;
   /** Run this plugin before (`pre`) or after (`post`) the default plugins. */
@@ -71,12 +71,12 @@ export interface ExoPlugin {
 }
 
 /** Identity helper giving full type inference for a plugin. */
-export function definePlugin<P extends ExoPlugin>(plugin: P): P {
+export function definePlugin<P extends JangoPlugin>(plugin: P): P {
   return plugin;
 }
 
 /** Sort plugins by `enforce`, preserving declaration order within a group. */
-export function orderPlugins(plugins: readonly ExoPlugin[]): ExoPlugin[] {
+export function orderPlugins(plugins: readonly JangoPlugin[]): JangoPlugin[] {
   const pre = plugins.filter((plugin) => plugin.enforce === 'pre');
   const normal = plugins.filter((plugin) => plugin.enforce === undefined);
   const post = plugins.filter((plugin) => plugin.enforce === 'post');
@@ -84,9 +84,9 @@ export function orderPlugins(plugins: readonly ExoPlugin[]): ExoPlugin[] {
 }
 
 /** Format a plugin hook failure with the plugin name and hook. */
-export function pluginError(plugin: ExoPlugin, hook: string, error: unknown): Error {
+export function pluginError(plugin: JangoPlugin, hook: string, error: unknown): Error {
   const message = error instanceof Error ? error.message : String(error);
-  return new Error(`[exo] plugin "${plugin.name}" failed in ${hook}: ${message}`, {
+  return new Error(`[jango] plugin "${plugin.name}" failed in ${hook}: ${message}`, {
     cause: error,
   });
 }

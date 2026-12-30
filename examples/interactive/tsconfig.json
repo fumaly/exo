@@ -5,7 +5,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "jsxImportSource": "@fumaly/exo",
+    "jsxImportSource": "jango.js",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,

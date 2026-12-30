@@ -2,7 +2,7 @@
  * Route record types shared by discovery, matching, the server, the client
  * router and the CLI.
  */
-import type { ComponentFunction, RenderResult } from '@fumaly/exo-shared';
+import type { ComponentFunction, RenderResult } from '@fumaly/jango-shared';
 
 /** Anything that can be matched: has a kind, a path and parsed segments. */
 export interface Routable {

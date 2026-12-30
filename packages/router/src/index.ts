@@ -1,6 +1,6 @@
-/** `@fumaly/exo/router` — routing, navigation, data and forms. */
+/** `jango.js/router`: routing, navigation, data and forms. */
 
-export { isNotFound, NotFoundError, notFound } from '@fumaly/exo-shared';
+export { isNotFound, NotFoundError, notFound } from '@fumaly/jango-shared';
 export {
   invokeServerAction,
   invokeServerAction as invokeAction,

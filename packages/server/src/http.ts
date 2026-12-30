@@ -21,7 +21,7 @@ export interface ListenInfo {
   url: string;
 }
 
-export interface ExoServer {
+export interface JangoServer {
   /** Start listening. Resolves once the socket is bound. */
   listen(options?: { port?: number; host?: string }): Promise<ListenInfo>;
   /** Stop accepting connections and close open sockets. */
@@ -31,16 +31,16 @@ export interface ExoServer {
 }
 
 /**
- * Create an exo application server around a request handler using standard
+ * Create a Jango application server around a request handler using standard
  * web Request/Response objects.
  *
  * ```ts
- * import { createServer } from '@fumaly/exo/server';
+ * import { createServer } from 'jango.js/server';
  * const server = createServer({ port: 3000, handler });
  * await server.listen();
  * ```
  */
-export function createServer(options: CreateServerOptions): ExoServer {
+export function createServer(options: CreateServerOptions): JangoServer {
   const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
 
   const httpServer = http.createServer((req, res): void => {
@@ -55,7 +55,7 @@ export function createServer(options: CreateServerOptions): ExoServer {
   return {
     async listen(listenOptions) {
       if (httpServer.listening) {
-        throw new Error('[exo] Server is already listening.');
+        throw new Error('[jango] Server is already listening.');
       }
       const port = listenOptions?.port ?? options.port ?? 3000;
       const host = listenOptions?.host ?? options.host ?? 'localhost';
@@ -121,7 +121,7 @@ async function handle(
         res.end(JSON.stringify({ error: error.message, status: 413 }));
         return;
       }
-      console.error('[exo] Unhandled server error:', error);
+      console.error('[jango] Unhandled server error:', error);
       res.statusCode = 500;
       res.setHeader('content-type', 'text/plain; charset=utf-8');
       res.end('Internal Server Error');

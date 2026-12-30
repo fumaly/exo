@@ -1,5 +1,5 @@
 /**
- * @fumaly/exo/server — SSR, the HTTP server, cookies, sessions, middleware
+ * jango.js/server: SSR, the HTTP server, cookies, sessions, middleware
  * and server actions.
  */
 export {
@@ -24,15 +24,15 @@ export {
   type DocumentState,
   defineMiddleware,
   destroySession,
-  type ExoMode,
-  type ExoRequestContext,
-  type ExoServer,
   ensureCsrfToken,
   errorPageHtml,
   getRequestContext,
   type HandlerOptions,
   HttpError,
   invokeActionById,
+  type JangoMode,
+  type JangoRequestContext,
+  type JangoServer,
   json,
   type ListenInfo,
   loadSession as createSession,
@@ -63,5 +63,5 @@ export {
   type UserConfig,
   validateCsrf,
   verifySessionPayload,
-} from '@fumaly/exo-server';
-export { defineConfig } from '@fumaly/exo-shared';
+} from '@fumaly/jango-server';
+export { defineConfig } from '@fumaly/jango-shared';

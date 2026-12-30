@@ -5,7 +5,7 @@ import {
   isEventHandlerProp,
   mapAttrName,
   serializeStyleObject,
-} from '@fumaly/exo-shared';
+} from '@fumaly/jango-shared';
 import { describe, expect, it } from 'vitest';
 
 describe('attribute mapping', () => {

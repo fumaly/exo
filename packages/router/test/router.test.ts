@@ -7,13 +7,13 @@ import {
   fileToSegments,
   matchRoute,
   RouteConflictError,
-} from '@fumaly/exo-router/node';
+} from '@fumaly/jango-router/node';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 let pagesDir: string;
 
 beforeAll(async () => {
-  pagesDir = await mkdtemp(path.join(tmpdir(), 'exo-pages-'));
+  pagesDir = await mkdtemp(path.join(tmpdir(), 'jango-pages-'));
   const write = async (rel: string, content = 'export default function P() {}'): Promise<void> => {
     const full = path.join(pagesDir, rel);
     await mkdir(path.dirname(full), { recursive: true });
@@ -72,7 +72,7 @@ describe('discovery', () => {
   });
 
   it('detects conflicting routes', async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), 'exo-conflict-'));
+    const dir = await mkdtemp(path.join(tmpdir(), 'jango-conflict-'));
     await writeFile(path.join(dir, 'about.tsx'), '', 'utf8');
     await mkdir(path.join(dir, 'about'), { recursive: true });
     await writeFile(path.join(dir, 'about', 'index.tsx'), '', 'utf8');

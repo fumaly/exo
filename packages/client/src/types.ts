@@ -1,6 +1,6 @@
 /** Client renderer instance tree. */
-import type { EffectNode, RenderEnvironment } from '@fumaly/exo-core';
-import type { ComponentFunction, Key, Props, VNode } from '@fumaly/exo-shared';
+import type { EffectNode, RenderEnvironment } from '@fumaly/jango-core';
+import type { ComponentFunction, Key, Props, VNode } from '@fumaly/jango-shared';
 
 export interface BaseInstance {
   kind: 'element' | 'text' | 'fragment' | 'component';

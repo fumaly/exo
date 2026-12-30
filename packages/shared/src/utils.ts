@@ -16,13 +16,13 @@ export function devWarn(message: string): void {
     return;
   }
   warned.add(message);
-  console.warn(`[exo] ${message}`);
+  console.warn(`[jango] ${message}`);
 }
 
 /** Assert a condition that should be impossible to violate. */
 export function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) {
-    throw new Error(`[exo] Internal invariant failed: ${message}`);
+    throw new Error(`[jango] Internal invariant failed: ${message}`);
   }
 }
 

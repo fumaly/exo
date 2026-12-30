@@ -1,6 +1,6 @@
-/** `@fumaly/exo-server` — SSR, HTTP server, cookies, sessions, actions. */
+/** `@fumaly/jango-server`: SSR, HTTP server, cookies, sessions, actions. */
 
-export type { ExoMode, ResolvedConfig, UserConfig } from '@fumaly/exo-shared';
+export type { JangoMode, ResolvedConfig, UserConfig } from '@fumaly/jango-shared';
 export {
   type ActionDefinition,
   type ActionRegistry,
@@ -19,8 +19,8 @@ export {
 export { cacheControlFor, contentTypeFor } from './content-types';
 export {
   createRequestContext,
-  type ExoRequestContext,
   getRequestContext,
+  type JangoRequestContext,
   runWithRequestContext,
   tryGetRequestContext,
 } from './context';
@@ -45,7 +45,7 @@ export {
   type PageAssets,
   type RequestHandler,
 } from './handler';
-export { type CreateServerOptions, createServer, type ExoServer, type ListenInfo } from './http';
+export { type CreateServerOptions, createServer, type JangoServer, type ListenInfo } from './http';
 export {
   composeMiddleware,
   defineMiddleware,

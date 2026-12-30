@@ -1,4 +1,4 @@
-import { defineMiddleware } from '@fumaly/exo/server';
+import { defineMiddleware } from 'jango.js/server';
 
 export default defineMiddleware(async (context, next) => {
   context.locals.set('startedAt', Date.now());

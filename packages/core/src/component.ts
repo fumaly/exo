@@ -4,28 +4,28 @@
  * Plain function components work without it; `component()` keeps a
  * display name and marks the function for better diagnostics.
  */
-import type { ComponentFunction, Props, RenderResult } from '@fumaly/exo-shared';
+import type { ComponentFunction, Props, RenderResult } from '@fumaly/jango-shared';
 
-const _EXO_COMPONENT = Symbol.for('exo.component');
+const _JANGO_COMPONENT = Symbol.for('jango.component');
 
-export interface ExoComponent<P extends Props = Props> {
+export interface JangoComponent<P extends Props = Props> {
   (props: P): RenderResult;
-  readonly __exoComponent: true;
+  readonly __jangoComponent: true;
   readonly displayName: string;
 }
 
-/** Create an exo component from a render function. */
+/** Create a Jango component from a render function. */
 export function component<P extends Props = Props>(
   fn: ComponentFunction<P>,
   options?: { name?: string },
-): ExoComponent<P> {
+): JangoComponent<P> {
   if (typeof fn !== 'function') {
     throw new TypeError(
-      `[exo] component() expects a function, received ${typeof fn}. The JSX runtime already creates elements; do not wrap elements.`,
+      `[jango] component() expects a function, received ${typeof fn}. The JSX runtime already creates elements; do not wrap elements.`,
     );
   }
-  const wrapped = ((props: P) => fn(props)) as ExoComponent<P>;
-  Object.defineProperty(wrapped, '__exoComponent', { value: true });
+  const wrapped = ((props: P) => fn(props)) as JangoComponent<P>;
+  Object.defineProperty(wrapped, '__jangoComponent', { value: true });
   Object.defineProperty(wrapped, 'displayName', {
     value: options?.name ?? fn.name ?? 'Anonymous',
   });
@@ -33,9 +33,10 @@ export function component<P extends Props = Props>(
 }
 
 /** True when a function was created with `component()`. */
-export function isExoComponent(value: unknown): value is ExoComponent {
+export function isJangoComponent(value: unknown): value is JangoComponent {
   return (
-    typeof value === 'function' && (value as { __exoComponent?: boolean }).__exoComponent === true
+    typeof value === 'function' &&
+    (value as { __jangoComponent?: boolean }).__jangoComponent === true
   );
 }
 

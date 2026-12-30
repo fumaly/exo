@@ -1,5 +1,5 @@
-import { component, useActionData, useFormError, useFormStatus } from '@fumaly/exo';
-import { Form, SubmitButton } from '@fumaly/exo/router';
+import { component, useActionData, useFormError, useFormStatus } from 'jango.js';
+import { Form, SubmitButton } from 'jango.js/router';
 import { type FeedbackResult, submitFeedback } from '../actions/feedback';
 
 export const metadata = {
@@ -8,11 +8,11 @@ export const metadata = {
 };
 
 const RATINGS = [
-  { value: 1, label: '1 — Poor' },
-  { value: 2, label: '2 — Fair' },
-  { value: 3, label: '3 — Good' },
-  { value: 4, label: '4 — Great' },
-  { value: 5, label: '5 — Excellent' },
+  { value: 1, label: '1: Poor' },
+  { value: 2, label: '2: Fair' },
+  { value: 3, label: '3: Good' },
+  { value: 4, label: '4: Great' },
+  { value: 5, label: '5: Excellent' },
 ];
 
 function FormError() {

@@ -1,5 +1,5 @@
 /**
- * External consumer tests for `exo create`.
+ * External consumer tests for `jango create`.
  *
  * The framework is installed from its packed tarball (no workspace symlinks),
  * then every template is generated, type-checked, built and run. The minimal
@@ -17,12 +17,17 @@ import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const execFileAsync = promisify(execFile);
-const root = process.env.EXO_ROOT ?? fileURLToPath(new URL('../..', import.meta.url));
-const exoTarball = process.env.EXO_TARBALL;
+const root = process.env.JANGO_ROOT ?? fileURLToPath(new URL('../..', import.meta.url));
+const jangoTarball = process.env.JANGO_TARBALL;
+const createTarball = process.env.JANGO_CREATE_APP_TARBALL;
 
-if (exoTarball === undefined) {
-  throw new Error('The @fumaly/exo tarball path was not set by the integration global setup.');
+if (jangoTarball === undefined) {
+  throw new Error('The jango.js tarball path was not set by the integration global setup.');
 }
+
+const expectedVersion = (
+  JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8')) as { version: string }
+).version;
 
 const TEMPLATES = ['minimal', 'dashboard', 'blog', 'forms'] as const;
 const PORTS: Record<(typeof TEMPLATES)[number], number> = {
@@ -86,7 +91,7 @@ async function stopServer(child: ReturnType<typeof spawn> | null): Promise<void>
 function csrfFrom(response: Response): string {
   const cookie = response.headers.getSetCookie?.() ?? [];
   for (const entry of cookie) {
-    const match = /exo_csrf=([^;]+)/.exec(entry);
+    const match = /jango_csrf=([^;]+)/.exec(entry);
     if (match?.[1] !== undefined) {
       return match[1];
     }
@@ -105,14 +110,18 @@ async function entryChunkFor(appDir: string, prefix: string): Promise<string> {
 }
 
 beforeAll(async () => {
-  workDir = await mkdtemp(path.join(tmpdir(), 'exo-create-'));
+  workDir = await mkdtemp(path.join(tmpdir(), 'jango-create-'));
   appsDir = path.join(workDir, 'apps');
   await mkdir(appsDir, { recursive: true });
   await writeFile(
     path.join(workDir, 'package.json'),
     JSON.stringify({ name: 'consumer', private: true }),
   );
-  await run('npm', ['install', '--no-audit', '--no-fund', '--loglevel=error', exoTarball], workDir);
+  await run(
+    'npm',
+    ['install', '--no-audit', '--no-fund', '--loglevel=error', jangoTarball],
+    workDir,
+  );
 }, 300_000);
 
 afterAll(async () => {
@@ -121,25 +130,87 @@ afterAll(async () => {
   }
 });
 
-describe('exo create from a tarball', () => {
+describe('create-jango-app from a tarball', () => {
+  let createDir = '';
+
+  beforeAll(async () => {
+    if (createTarball === undefined) {
+      throw new Error('JANGO_CREATE_APP_TARBALL was not set by the integration global setup.');
+    }
+    createDir = await mkdtemp(path.join(tmpdir(), 'create-jango-app-'));
+    await writeFile(
+      path.join(createDir, 'package.json'),
+      JSON.stringify({ name: 'consumer', private: true }),
+    );
+    await run(
+      'npm',
+      ['install', '--no-audit', '--no-fund', '--loglevel=error', createTarball],
+      createDir,
+    );
+  }, 300_000);
+
+  afterAll(async () => {
+    if (createDir !== '') {
+      await rm(createDir, { recursive: true, force: true });
+    }
+  });
+
   it('exposes the binary and its metadata', async () => {
-    const bin = path.join(workDir, 'node_modules', '.bin', 'exo');
-    expect(existsSync(bin)).toBe(true);
-    const version = await run('npx', ['--no-install', 'exo', '--version'], workDir);
-    expect(version.trim()).toBe('0.3.0');
+    expect(existsSync(path.join(createDir, 'node_modules', '.bin', 'create-jango-app'))).toBe(true);
+    const version = await run('npx', ['--no-install', 'create-jango-app', '--version'], createDir);
+    expect(version.trim()).toBe(expectedVersion);
 
     const pkg = JSON.parse(
-      await readFile(path.join(workDir, 'node_modules', '@fumaly', 'exo', 'package.json'), 'utf8'),
+      await readFile(
+        path.join(createDir, 'node_modules', 'create-jango-app', 'package.json'),
+        'utf8',
+      ),
     ) as { name: string; version: string; license: string; bin: Record<string, string> };
-    expect(pkg.name).toBe('@fumaly/exo');
-    expect(pkg.version).toBe('0.3.0');
+    expect(pkg.name).toBe('create-jango-app');
+    expect(pkg.version).toBe(expectedVersion);
     expect(pkg.license).toBe('MIT');
-    expect(pkg.bin.exo).toBe('./dist/cli.js');
+    expect(pkg.bin['create-jango-app']).toBe('./dist/bin.js');
+  }, 120_000);
+
+  it('scaffolds a project without installing dependencies', async () => {
+    const out = await run(
+      'npx',
+      ['--no-install', 'create-jango-app', 'standalone-app', '--no-install', '--no-git', '--yes'],
+      createDir,
+    );
+    expect(out).toContain('jango application created successfully!');
+
+    const appDir = path.join(createDir, 'standalone-app');
+    expect(existsSync(path.join(appDir, 'jango.config.ts'))).toBe(true);
+    expect(existsSync(path.join(appDir, '.gitignore'))).toBe(true);
+    expect(existsSync(path.join(appDir, 'node_modules'))).toBe(false);
+
+    const pkg = JSON.parse(await readFile(path.join(appDir, 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>;
+    };
+    expect(pkg.dependencies['jango.js']).toBe(`^${expectedVersion}`);
+  }, 120_000);
+});
+
+describe('jango create from a tarball', () => {
+  it('exposes the binary and its metadata', async () => {
+    const bin = path.join(workDir, 'node_modules', '.bin', 'jango');
+    expect(existsSync(bin)).toBe(true);
+    const version = await run('npx', ['--no-install', 'jango', '--version'], workDir);
+    expect(version.trim()).toBe(expectedVersion);
+
+    const pkg = JSON.parse(
+      await readFile(path.join(workDir, 'node_modules', 'jango.js', 'package.json'), 'utf8'),
+    ) as { name: string; version: string; license: string; bin: Record<string, string> };
+    expect(pkg.name).toBe('jango.js');
+    expect(pkg.version).toBe(expectedVersion);
+    expect(pkg.license).toBe('MIT');
+    expect(pkg.bin.jango).toBe('./dist/cli.js');
   }, 120_000);
 
   it('prints help', async () => {
-    const out = await run('npx', ['--no-install', 'exo', 'create', '--help'], workDir);
-    expect(out).toContain('npx @fumaly/exo create my-app');
+    const out = await run('npx', ['--no-install', 'jango', 'create', '--help'], workDir);
+    expect(out).toContain('npx jango.js create my-app');
     expect(out).toContain('--package-manager');
   }, 120_000);
 
@@ -150,7 +221,7 @@ describe('exo create from a tarball', () => {
         'npx',
         [
           '--no-install',
-          'exo',
+          'jango',
           'create',
           name,
           '--template',
@@ -161,12 +232,12 @@ describe('exo create from a tarball', () => {
         ],
         appsDir,
       );
-      expect(out).toContain('exo application created successfully!');
+      expect(out).toContain('jango application created successfully!');
 
       const appDir = path.join(appsDir, name);
       appDirs.set(template, appDir);
       expect(existsSync(path.join(appDir, 'package.json'))).toBe(true);
-      expect(existsSync(path.join(appDir, 'exo.config.ts'))).toBe(true);
+      expect(existsSync(path.join(appDir, 'jango.config.ts'))).toBe(true);
       expect(existsSync(path.join(appDir, 'src', 'app.tsx'))).toBe(true);
       expect(existsSync(path.join(appDir, 'src', 'pages', 'index.tsx'))).toBe(true);
       expect(existsSync(path.join(appDir, '.gitignore'))).toBe(true);
@@ -177,10 +248,10 @@ describe('exo create from a tarball', () => {
         dependencies: Record<string, string>;
       };
       expect(pkg.name).toBe(name);
-      expect(pkg.dependencies['@fumaly/exo']).toBe('^0.3.0');
+      expect(pkg.dependencies['jango.js']).toBe(`^${expectedVersion}`);
 
-      const config = await readFile(path.join(appDir, 'exo.config.ts'), 'utf8');
-      expect(config).not.toContain('__EXO_');
+      const config = await readFile(path.join(appDir, 'jango.config.ts'), 'utf8');
+      expect(config).not.toContain('__JANGO_');
     }, 120_000);
   }
 
@@ -204,7 +275,7 @@ describe('exo create from a tarball', () => {
 
     const occupied = await runExpectingFailure(
       'npx',
-      ['--no-install', 'exo', 'create', 'occupied', '--yes', '--no-install', '--no-git'],
+      ['--no-install', 'jango', 'create', 'occupied', '--yes', '--no-install', '--no-git'],
       appsDir,
     );
     expect(occupied.code).not.toBe(0);
@@ -215,7 +286,7 @@ describe('exo create from a tarball', () => {
 
     const invalidName = await runExpectingFailure(
       'npx',
-      ['--no-install', 'exo', 'create', 'bad!name', '--yes'],
+      ['--no-install', 'jango', 'create', 'bad!name', '--yes'],
       appsDir,
     );
     expect(invalidName.code).not.toBe(0);
@@ -223,7 +294,7 @@ describe('exo create from a tarball', () => {
 
     const unknownFlag = await runExpectingFailure(
       'npx',
-      ['--no-install', 'exo', 'create', 'x', '--bogus'],
+      ['--no-install', 'jango', 'create', 'x', '--bogus'],
       appsDir,
     );
     expect(unknownFlag.code).toBe(2);
@@ -237,21 +308,21 @@ describe('generated projects build against the packed framework', () => {
       const appDir = appDirs.get(template) ?? '';
       await run(
         'npm',
-        ['install', '--no-audit', '--no-fund', '--loglevel=error', exoTarball],
+        ['install', '--no-audit', '--no-fund', '--loglevel=error', jangoTarball],
         appDir,
       );
       const installed = JSON.parse(
-        await readFile(path.join(appDir, 'node_modules', '@fumaly', 'exo', 'package.json'), 'utf8'),
+        await readFile(path.join(appDir, 'node_modules', 'jango.js', 'package.json'), 'utf8'),
       ) as { version: string };
-      expect(installed.version).toBe('0.3.0');
+      expect(installed.version).toBe(expectedVersion);
 
       const typecheck = await run('npx', ['tsc', '--noEmit'], appDir);
       expect(typecheck).toBe('');
 
-      const routes = await run('npx', ['exo', 'routes'], appDir);
+      const routes = await run('npx', ['jango', 'routes'], appDir);
       expect(routes).toContain('/');
 
-      const build = await run('npx', ['exo', 'build'], appDir);
+      const build = await run('npx', ['jango', 'build'], appDir);
       expect(build).not.toMatch(/Build failed/);
       expect(existsSync(path.join(appDir, 'dist', 'server', 'entry.js'))).toBe(true);
     }, 600_000);
@@ -262,7 +333,7 @@ describe('generated applications serve and hydrate', () => {
   it('minimal: hydrates, updates a signal and navigates in the browser', async () => {
     const appDir = appDirs.get('minimal') ?? '';
     const port = PORTS.minimal;
-    const server = spawn('npx', ['exo', 'start', '--port', String(port)], {
+    const server = spawn('npx', ['jango', 'start', '--port', String(port)], {
       cwd: appDir,
       env: { ...process.env, NO_COLOR: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -273,17 +344,17 @@ describe('generated applications serve and hydrate', () => {
       const html = await response.text();
       expect(html).toContain('Server rendered by default');
       expect(html).toContain('counter-value');
-      const stateJson = /window\.__EXO_DATA__=(.*?);window\.__EXO_ROUTE__/s.exec(html)?.[1];
+      const stateJson = /window\.__JANGO_DATA__=(.*?);window\.__JANGO_ROUTE__/s.exec(html)?.[1];
       expect(stateJson).toBeDefined();
 
-      const harnessDir = path.join(appDir, '.exo-test');
+      const harnessDir = path.join(appDir, '.jango-test');
       await mkdir(harnessDir, { recursive: true });
       const htmlPath = path.join(harnessDir, 'minimal.html');
       const dataPath = path.join(harnessDir, 'minimal.json');
       await writeFile(htmlPath, html);
       await writeFile(dataPath, stateJson ?? '{}');
 
-      const entry = await entryChunkFor(appDir, 'exo-page-index');
+      const entry = await entryChunkFor(appDir, 'jango-page-index');
       const { stdout } = await execFileAsync(
         process.execPath,
         [path.join(root, 'tests', 'integration', 'template-harness.mjs')],
@@ -291,16 +362,16 @@ describe('generated applications serve and hydrate', () => {
           cwd: appDir,
           env: {
             ...process.env,
-            EXO_BASE: `http://localhost:${port}`,
-            EXO_HTML: htmlPath,
-            EXO_DATA: dataPath,
-            EXO_ENTRY: entry,
-            EXO_TEMPLATE: 'minimal',
+            JANGO_BASE: `http://localhost:${port}`,
+            JANGO_HTML: htmlPath,
+            JANGO_DATA: dataPath,
+            JANGO_ENTRY: entry,
+            JANGO_TEMPLATE: 'minimal',
           },
           maxBuffer: 16 * 1024 * 1024,
         },
       );
-      const marker = /__EXO_TEMPLATE__(.*)/s.exec(stdout);
+      const marker = /__JANGO_TEMPLATE__(.*)/s.exec(stdout);
       expect(marker).not.toBeNull();
       const result = JSON.parse(marker?.[1]?.trim() ?? '{}') as {
         error?: string;
@@ -322,7 +393,7 @@ describe('generated applications serve and hydrate', () => {
   it('dashboard: serves the nested layout routes', async () => {
     const appDir = appDirs.get('dashboard') ?? '';
     const port = PORTS.dashboard;
-    const server = spawn('npx', ['exo', 'start', '--port', String(port)], {
+    const server = spawn('npx', ['jango', 'start', '--port', String(port)], {
       cwd: appDir,
       env: { ...process.env, NO_COLOR: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -347,7 +418,7 @@ describe('generated applications serve and hydrate', () => {
   it('blog: renders a dynamic route and returns a real 404', async () => {
     const appDir = appDirs.get('blog') ?? '';
     const port = PORTS.blog;
-    const server = spawn('npx', ['exo', 'start', '--port', String(port)], {
+    const server = spawn('npx', ['jango', 'start', '--port', String(port)], {
       cwd: appDir,
       env: { ...process.env, NO_COLOR: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -375,7 +446,7 @@ describe('generated applications serve and hydrate', () => {
   it('forms: validates a route action and accepts a valid submission', async () => {
     const appDir = appDirs.get('forms') ?? '';
     const port = PORTS.forms;
-    const server = spawn('npx', ['exo', 'start', '--port', String(port)], {
+    const server = spawn('npx', ['jango', 'start', '--port', String(port)], {
       cwd: appDir,
       env: { ...process.env, NO_COLOR: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -394,8 +465,8 @@ describe('generated applications serve and hydrate', () => {
         headers: {
           'content-type': 'application/x-www-form-urlencoded',
           origin: `http://localhost:${port}`,
-          cookie: `exo_csrf=${csrf}`,
-          'x-exo-csrf': csrf,
+          cookie: `jango_csrf=${csrf}`,
+          'x-jango-csrf': csrf,
         },
         body: 'name=Ada&email=nope&topic=Bug+report&message=short',
         redirect: 'manual',
@@ -410,8 +481,8 @@ describe('generated applications serve and hydrate', () => {
         headers: {
           'content-type': 'application/x-www-form-urlencoded',
           origin: `http://localhost:${port}`,
-          cookie: `exo_csrf=${csrf}`,
-          'x-exo-csrf': csrf,
+          cookie: `jango_csrf=${csrf}`,
+          'x-jango-csrf': csrf,
         },
         body:
           'name=Ada+Lovelace&email=ada%40example.com&topic=Bug+report&message=' +

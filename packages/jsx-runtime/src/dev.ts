@@ -1,12 +1,12 @@
 /**
- * @fumaly/exo automatic JSX dev runtime: adds development-time validation with
+ * jango.js automatic JSX dev runtime: adds development-time validation with
  * source locations on top of the production runtime.
  */
 
-import { createJsxVNode } from '@fumaly/exo-core';
-import { devWarn, Fragment, type Props, type VNode } from '@fumaly/exo-shared';
+import { createJsxVNode } from '@fumaly/jango-core';
+import { devWarn, Fragment, type Props, type VNode } from '@fumaly/jango-shared';
 
-export { Fragment } from '@fumaly/exo-shared';
+export { Fragment } from '@fumaly/jango-shared';
 export type { ElementType } from './index';
 export type { JSX } from './jsx-types';
 
@@ -30,7 +30,7 @@ function assertType(
     ? ` (${source.fileName}:${source.lineNumber ?? 0}:${source.columnNumber ?? 0})`
     : '';
   throw new TypeError(
-    `[exo] Invalid JSX element type: ${String(type)}.${where} Elements must be an HTML/SVG tag string, a component function, or Fragment. If you expected a component here, check that it is imported and referenced with an uppercase name.`,
+    `[jango] Invalid JSX element type: ${String(type)}.${where} Elements must be an HTML/SVG tag string, a component function, or Fragment. If you expected a component here, check that it is imported and referenced with an uppercase name.`,
   );
 }
 

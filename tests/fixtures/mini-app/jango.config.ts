@@ -1,4 +1,4 @@
-import { defineConfig } from '@fumaly/exo';
+import { defineConfig } from 'jango.js';
 
 export default defineConfig({
   app: {

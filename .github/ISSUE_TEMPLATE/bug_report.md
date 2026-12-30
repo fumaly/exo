@@ -18,7 +18,7 @@ assignees: ''
 **Reproduction**
 
 ```bash
-# Minimal steps: exo create a fresh app, add the smallest code that fails, run exo dev / exo build
+# Minimal steps: jango create a fresh app, add the smallest code that fails, run jango dev / jango build
 ```
 
 ```tsx
@@ -27,10 +27,10 @@ assignees: ''
 
 **Environment**
 
-- @fumaly/exo version: `npx @fumaly/exo --version`
+- jango.js version: `npx jango.js --version`
 - Node version: `node --version`
 - Package manager: npm / pnpm / yarn
-- Command used: exo dev / exo build / exo start
+- Command used: jango dev / jango build / jango start
 
 **Logs / screenshots**
 

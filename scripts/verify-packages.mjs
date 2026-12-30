@@ -1,20 +1,19 @@
 /**
- * Release verification: checks that the published `@fumaly/exo` tarball
- * contains the framework bundles, the CLI and the project templates used by
- * `exo create`.
+ * Release verification for the two published packages:
+ *   - jango.js (framework, CLI and bundled templates)
+ *   - create-jango-app (standalone scaffolder)
  *
- * Run after `pnpm build` (the framework `prepack` also builds):
+ * Run after `pnpm build`:
  *   node scripts/verify-packages.mjs
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, statSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-
 const problems = [];
+
 function check(condition, message) {
   if (!condition) {
     problems.push(message);
@@ -52,9 +51,8 @@ function endOfJson(text, start) {
   return text.length;
 }
 
-function packJson(cwd) {
-  // `--ignore-scripts`: the framework's prepack build logs to stdout and would
-  // corrupt the JSON. The build output is verified separately below.
+function packFiles(cwd) {
+  // --ignore-scripts: prepack builds log to stdout and would corrupt the JSON.
   const output = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
     cwd,
     encoding: 'utf8',
@@ -62,70 +60,98 @@ function packJson(cwd) {
   });
   const start = output.search(/[[{]/);
   const parsed = JSON.parse(output.slice(start, endOfJson(output, start)));
-  // npm <11 prints an array; npm 11+ prints an object keyed by package name.
   const [entry] = Array.isArray(parsed) ? parsed : Object.values(parsed);
   if (entry === undefined) {
     throw new Error(`npm pack produced no metadata for ${cwd}`);
   }
-  return entry;
+  return { entry, files: new Set(entry.files.map((file) => file.path)) };
 }
 
-const frameworkPkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+function checkPackage({ dir, name, bin, binFile, required, forbiddenPrefixes }) {
+  const manifest = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8'));
+  check(manifest.name === name, `${dir}: name is ${manifest.name}, expected "${name}"`);
+  check(manifest.license === 'MIT', `${dir}: license must be MIT`);
+  check(
+    manifest.repository?.url?.includes('github.com/fumaly/jango'),
+    `${dir}: repository URL must point at github.com/fumaly/jango`,
+  );
+  check(manifest.engines?.node === '>=22', `${dir}: engines.node must be >=22`);
+  check(manifest.bin?.[bin] === `./${binFile}`, `${dir}: bin.${bin} must be "./${binFile}"`);
+
+  const cliFile = path.join(dir, binFile ?? '');
+  check(existsSync(cliFile), `${dir}: binary is missing: ${cliFile}`);
+  if (existsSync(cliFile)) {
+    check((statSync(cliFile).mode & 0o111) !== 0, `${dir}: binary is not executable: ${cliFile}`);
+  }
+
+  const { entry, files } = packFiles(dir);
+  check(entry.name === name, `${dir}: packed name is ${entry.name}`);
+  for (const file of required) {
+    check(files.has(file), `${dir}: tarball is missing ${file}`);
+  }
+  for (const file of files) {
+    for (const prefix of forbiddenPrefixes) {
+      check(!file.startsWith(prefix), `${dir}: tarball leaks ${file}`);
+    }
+  }
+  return { manifest, fileCount: files.size };
+}
+
+const framework = checkPackage({
+  dir: root,
+  name: 'jango.js',
+  bin: 'jango',
+  binFile: 'dist/cli.js',
+  required: [
+    'dist/index.js',
+    'dist/cli.js',
+    'dist/server.js',
+    'dist/router.js',
+    'dist/client.js',
+    'dist/actions.js',
+    'dist/jsx-runtime.js',
+    'dist/jsx-dev-runtime.js',
+    'dist/types/src/index.d.ts',
+    'dist/scaffold-templates/minimal/package.json',
+    'dist/scaffold-templates/minimal/_gitignore',
+    'dist/scaffold-templates/minimal/src/pages/index.tsx',
+    'dist/scaffold-templates/dashboard/package.json',
+    'dist/scaffold-templates/dashboard/src/pages/dashboard/layout.tsx',
+    'dist/scaffold-templates/blog/package.json',
+    'dist/scaffold-templates/blog/src/pages/blog/[slug].tsx',
+    'dist/scaffold-templates/blog/src/pages/not-found.tsx',
+    'dist/scaffold-templates/forms/package.json',
+    'dist/scaffold-templates/forms/src/actions/feedback.ts',
+    'dist/scaffold-templates/forms/src/pages/feedback.tsx',
+    'README.md',
+    'LICENSE',
+  ],
+  forbiddenPrefixes: ['packages/', 'tests/', 'templates/'],
+});
+
+const createApp = checkPackage({
+  dir: path.join(root, 'packages', 'create-jango-app'),
+  name: 'create-jango-app',
+  bin: 'create-jango-app',
+  binFile: 'dist/bin.js',
+  required: [
+    'dist/bin.js',
+    'dist/index.js',
+    'dist/index.d.ts',
+    'dist/scaffold-templates/minimal/package.json',
+    'dist/scaffold-templates/dashboard/package.json',
+    'dist/scaffold-templates/blog/package.json',
+    'dist/scaffold-templates/forms/package.json',
+    'README.md',
+    'LICENSE',
+  ],
+  forbiddenPrefixes: ['src/', 'test/', 'templates/'],
+});
 
 check(
-  frameworkPkg.name === '@fumaly/exo',
-  `framework package name is ${frameworkPkg.name}, expected "@fumaly/exo"`,
+  framework.manifest.version === createApp.manifest.version,
+  `package versions differ: jango.js ${framework.manifest.version}, create-jango-app ${createApp.manifest.version}`,
 );
-check(frameworkPkg.license === 'MIT', 'framework license must be MIT');
-check(
-  frameworkPkg.repository?.url?.includes('github.com/fumaly/exo'),
-  'framework repository URL must point at github.com/fumaly/exo',
-);
-check(frameworkPkg.engines?.node === '>=22', 'framework engines.node must be >=22');
-check(frameworkPkg.bin?.exo === './dist/cli.js', 'framework bin must expose exo');
-
-const cliFile = path.join(root, 'dist', 'cli.js');
-check(existsSync(cliFile), `framework CLI is missing: ${cliFile}`);
-if (existsSync(cliFile)) {
-  const mode = statSync(cliFile).mode;
-  check((mode & 0o111) !== 0, `framework CLI is not executable: ${cliFile}`);
-}
-
-const frameworkFiles = new Set(packJson(root).files.map((file) => file.path));
-
-const frameworkRequired = [
-  'dist/index.js',
-  'dist/cli.js',
-  'dist/server.js',
-  'dist/router.js',
-  'dist/client.js',
-  'dist/actions.js',
-  'dist/jsx-runtime.js',
-  'dist/jsx-dev-runtime.js',
-  'dist/types/src/index.d.ts',
-  'dist/scaffold-templates/minimal/package.json',
-  'dist/scaffold-templates/minimal/_gitignore',
-  'dist/scaffold-templates/minimal/src/pages/index.tsx',
-  'dist/scaffold-templates/dashboard/package.json',
-  'dist/scaffold-templates/dashboard/src/pages/dashboard/layout.tsx',
-  'dist/scaffold-templates/blog/package.json',
-  'dist/scaffold-templates/blog/src/pages/blog/[slug].tsx',
-  'dist/scaffold-templates/blog/src/pages/not-found.tsx',
-  'dist/scaffold-templates/forms/package.json',
-  'dist/scaffold-templates/forms/src/actions/feedback.ts',
-  'dist/scaffold-templates/forms/src/pages/feedback.tsx',
-  'README.md',
-  'LICENSE',
-];
-for (const file of frameworkRequired) {
-  check(frameworkFiles.has(file), `@fumaly/exo tarball is missing ${file}`);
-}
-
-for (const file of frameworkFiles) {
-  check(!file.startsWith('packages/'), `@fumaly/exo tarball leaks workspace file ${file}`);
-  check(!file.startsWith('tests/'), `@fumaly/exo tarball leaks test file ${file}`);
-  check(!file.startsWith('templates/'), `@fumaly/exo tarball leaks source template ${file}`);
-}
 
 if (problems.length > 0) {
   console.error('[verify-packages] failed:');
@@ -136,5 +162,6 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `[verify-packages] ok: @fumaly/exo@${frameworkPkg.version} (${frameworkFiles.size} files)`,
+  `[verify-packages] ok: jango.js@${framework.manifest.version} (${framework.fileCount} files), ` +
+    `create-jango-app@${createApp.manifest.version} (${createApp.fileCount} files)`,
 );

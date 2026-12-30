@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** @jsxImportSource @fumaly/exo */
+/** @jsxImportSource jango.js */
 
 import {
   cleanup,
@@ -14,8 +14,8 @@ import {
   state,
   unmount,
   useContext,
-} from '@fumaly/exo';
-import { renderToString } from '@fumaly/exo/server';
+} from 'jango.js';
+import { renderToString } from 'jango.js/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 let container: HTMLElement;
@@ -285,7 +285,7 @@ describe('hydrate', () => {
     const h1Before = container.querySelector('h1');
     hydrate(App, container);
     const h1After = container.querySelector('h1');
-    expect(h1After).toBe(h1Before); // same node — hydration kept it
+    expect(h1After).toBe(h1Before); // same node; hydration kept it
     expect(container.innerHTML).toBe(html);
   });
 

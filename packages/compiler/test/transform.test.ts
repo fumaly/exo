@@ -3,17 +3,17 @@ import {
   serverOnlyGuardPlugin,
   transformSource,
   virtualEntryPlugin,
-} from '@fumaly/exo-compiler';
+} from '@fumaly/jango-compiler';
 import * as esbuild from 'esbuild';
 import { describe, expect, it } from 'vitest';
 
 describe('transformSource', () => {
-  it('compiles TSX to JavaScript using the @fumaly/exo automatic JSX runtime', () => {
+  it('compiles TSX to JavaScript using the jango.js automatic JSX runtime', () => {
     const result = transformSource(
       "export default function App() {\n  return <div class='app'>hi</div>;\n}\n",
       { filename: 'App.tsx', mode: 'production', platform: 'browser' },
     );
-    expect(result.code).toContain('@fumaly/exo/jsx-runtime');
+    expect(result.code).toContain('jango.js/jsx-runtime');
     expect(result.code).not.toContain('<div');
     expect(result.code).toContain('jsx("div"');
   });
@@ -24,7 +24,7 @@ describe('transformSource', () => {
       mode: 'development',
       platform: 'browser',
     });
-    expect(result.code).toContain('@fumaly/exo/jsx-dev-runtime');
+    expect(result.code).toContain('jango.js/jsx-dev-runtime');
     expect(result.code).toContain('jsxDEV');
   });
 
@@ -113,10 +113,10 @@ describe('serverOnlyGuardPlugin', () => {
     expect(errors.join('\n')).toContain('Cannot import Node.js module');
   });
 
-  it('blocks @fumaly/exo/server imports in client bundles', async () => {
+  it('blocks jango.js/server imports in client bundles', async () => {
     const errors = await buildWithClient(
       serverOnlyGuardPlugin({}),
-      "import { createServer } from '@fumaly/exo/server';\ncreateServer;",
+      "import { createServer } from 'jango.js/server';\ncreateServer;",
     );
     expect(errors.join('\n')).toContain('server-only');
   });
@@ -154,12 +154,12 @@ describe('virtualEntryPlugin', () => {
   it('provides generated modules to the bundler', async () => {
     const modules = new Map([
       [
-        'exo-page-test',
+        'jango-page-test',
         { contents: 'export const value = 42;', loader: 'ts' as const, resolveDir: process.cwd() },
       ],
     ]);
     const result = await esbuild.build({
-      entryPoints: ['exo-page-test'],
+      entryPoints: ['jango-page-test'],
       bundle: true,
       write: false,
       format: 'esm',
@@ -174,7 +174,7 @@ describe('virtualEntryPlugin', () => {
     let message = '';
     try {
       await esbuild.build({
-        entryPoints: ['exo-page-missing'],
+        entryPoints: ['jango-page-missing'],
         bundle: true,
         write: false,
         format: 'esm',

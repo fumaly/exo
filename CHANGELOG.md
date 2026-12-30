@@ -1,16 +1,36 @@
 # Changelog
 
-## Unreleased
+Releases up to 0.3.0 were published as `@fumaly/exo`, with `exo` as the CLI command. The entries
+below use the current names.
 
-### Project scaffolding moves to `exo create`
+## 0.3.1
 
-- Removed the separately published `create-exo-app` package. Project generation now ships with
-  `@fumaly/exo`: `npx @fumaly/exo create my-app`.
-- `exo create` gained the full scaffolder feature set: interactive prompts, `--template`, `--dir`,
-  `--package-manager`, `--install`/`--no-install`, `--git`/`--no-git`, `--yes`, `--help` and
-  `--version`.
-- Templates moved to `templates/` and are copied to `dist/scaffold-templates` by the release build.
-- CI and release workflows now build, test and publish only `@fumaly/exo`.
+The Jango release. The previous names (`@fumaly/exo`, `exo`, `create-exo-app`) are gone; releases
+before this one were published under them.
+
+### Renamed
+
+- npm package and JSX import source: `jango.js`. CLI command: `jango`.
+- Configuration file: `jango.config.ts` (was `exo.config.ts`).
+- Environment variables: `JANGO_PORT`, `JANGO_HOST`, `JANGO_DEBUG`, `JANGO_TEMPLATES_DIR`.
+- Cookies, headers and endpoints: `jango_csrf`, `x-jango-csrf`, `/_jango/data`, `/_jango/actions`.
+- Public types: `Exo*` became `Jango*` (`JangoComponent`, `JangoHTMLAttributes`, `JangoPlugin`, and
+  so on).
+
+### New package: `create-jango-app`
+
+- `npx create-jango-app my-app` is the standalone scaffolder again.
+- `jango create` and `create-jango-app` share one implementation and the same four templates:
+  `minimal`, `dashboard`, `blog` and `forms`.
+- The package is self-contained: it bundles the scaffolder and its templates, so it installs and
+  runs without the framework.
+- Both packages are built, verified and published together by the release workflow.
+
+### Documentation
+
+- Removed the internal v0.3.0 audit and progress reports.
+- Rewrote the README and the documentation prose.
+- Added a rename guide to the migration documentation.
 
 ## 0.3.0
 
@@ -18,9 +38,9 @@ The stability and developer-experience release. The runtime API is unchanged; th
 confirmed defects, tightens lifecycle/reactivity semantics, and adds the official, independently
 published project scaffolder.
 
-### New package: `create-exo-app`
+### New package: the project scaffolder
 
-- `npx create-exo-app my-app` with interactive prompts (name, directory, template, package manager, git)
+- `npx create-jango-app my-app` (published in 0.3.0 as `create-exo-app`) with interactive prompts (name, directory, template, package manager, git)
 - Non-interactive `--yes`, plus `--template`, `--dir`, `--package-manager`, `--install/--no-install`,
   `--git/--no-git`, `--help`, `--version`
 - Four complete templates: `minimal`, `dashboard`, `blog`, `forms`
@@ -29,7 +49,7 @@ published project scaffolder.
 - Safe generation: name validation, package-name normalization, empty-directory reuse,
   non-empty-directory refusal, symlink refusal, cleanup on copy failure, install/git failures that
   keep the project
-- Programmatic API (`create-exo-app/scaffold`) shared with `exo create`
+- Programmatic API (`create-jango-app/scaffold`) shared with `jango create`
 
 ### Framework fixes
 
@@ -39,7 +59,7 @@ published project scaffolder.
 - `computed()` detaches dependencies before recomputing, so conditional derivations stop
   recomputing on values they no longer read
 - SSR mode is reference counted (`beginSSR`/`endSSR`), fixing overlapping async renders
-- `exo create` delegates to the shared scaffolder and gains `--template` / `--dir`
+- `jango create` delegates to the shared scaffolder and gains `--template` / `--dir`
 - Release build bundles the scaffolder into the CLI and ships `dist/scaffold-templates`; template
   `.gitignore` is shipped as `_gitignore` so it survives `npm pack`
 
@@ -49,12 +69,12 @@ published project scaffolder.
   reactivity edge cases, and the scaffolder (47 tests)
 - New consumer integration test: installs both tarballs, generates all four templates, type-checks,
   builds, serves and hydrates them
-- Dedicated `docs/getting-started/create-exo-app.md`, v0.3.0 audit and progress reports, and
-  updated getting-started, CLI, architecture, testing and migration documentation
+- A dedicated project creation guide, and updated getting-started, CLI, architecture, testing and
+  migration documentation
 
 ## 0.2.0
 
-The second release turns exo into a full-stack framework: nested routing, server-side data loading, server actions, forms, middleware, streaming SSR and a plugin API.
+The second release turns Jango into a full-stack framework: nested routing, server-side data loading, server actions, forms, middleware, streaming SSR and a plugin API.
 
 ### Core runtime
 
@@ -62,7 +82,7 @@ The second release turns exo into a full-stack framework: nested routing, server
 - `ErrorBoundary` component plus `createRouteErrorTree` for route-level error boundaries
 - Lifecycle hooks: `onMount`, `onUpdate`, `onUnmount`, `onCleanup`
 - Head management: `useHead`, `HeadCollector`, `mergeHead`, `serializeHead`, `applyHeadConfig`
-- Async components: server-rendered inside `<!--exo-async-->` markers and completed on the client
+- Async components: server-rendered inside `<!--jango-async-->` markers and completed on the client
 - `signal()` / `Signal` alias, `batch()`, `untrack()`, `computed()` invalidation fixes, owned effect cleanup and render-effect isolation
 - Fixed a client renderer bug where child component render effects were disposed on parent re-render
 - Context providers now replace their subtree when the provided value changes, so consumers always observe the new value
@@ -81,7 +101,7 @@ The second release turns exo into a full-stack framework: nested routing, server
 - Route loader data (layout + page), route params/query, redirects
 - Client navigation with `navigate`, `<Link>`, `useRouter`, history integration, stale-while-revalidate cache
 - `useLoaderData`, `useActionData`, `useNavigation`, `useParams`, `useQuery`, `useRoute`, `useMetadata`
-- Data endpoint (`/_exo/data`) and action endpoint (`/_exo/actions/:id`)
+- Data endpoint (`/_jango/data`) and action endpoint (`/_jango/actions/:id`)
 - API routes are excluded from the browser route table
 
 ### Server
@@ -110,9 +130,9 @@ The second release turns exo into a full-stack framework: nested routing, server
 
 ### CLI
 
-- `exo inspect` (human/JSON project inspection)
-- `exo check` (configuration, route and TypeScript validation)
-- `exo upgrade` (update `@fumaly/exo` and install)
+- `jango inspect` (human/JSON project inspection)
+- `jango check` (configuration, route and TypeScript validation)
+- `jango upgrade` (update `jango.js` and install)
 - Existing `create`, `dev`, `build`, `start`, `routes` commands retained
 
 ### Fixes and quality
@@ -123,7 +143,7 @@ The second release turns exo into a full-stack framework: nested routing, server
 - `<Form action={serverAction}>` now applies the returned value to `useActionData()`; pending state resets when serialization or the request fails
 - Added tests for provider chains, provider value updates, plugin lifecycle, compiler analysis and a full showcase application (SSR, hydration, navigation, actions, forms, loaders)
 - Added `examples/dashboard` (nested layouts/loaders) and `examples/forms` (route action plus server action forms)
-- Updated `@fumaly/exo` package metadata to 0.2.0
+- Updated `jango.js` package metadata to 0.2.0
 
 ### Known limitations
 
@@ -138,7 +158,7 @@ Initial release.
 
 ### Core
 
-- Custom VNode-based component system with JSX/TSX via exo's own automatic JSX runtime (`jsx`, `jsxs`, `jsxDEV`, `Fragment`) — no React
+- Custom VNode-based component system with JSX/TSX via Jango's own automatic JSX runtime (`jsx`, `jsxs`, `jsxDEV`, `Fragment`): no React
 - `component()` wrapper; plain function components work identically
 - Children: text, numbers, nested arrays, fragments, keyed children; `null`/booleans render nothing
 - HTML + SVG intrinsic elements with shared attribute mapping and case-sensitive SVG attributes
@@ -165,11 +185,11 @@ Initial release.
 
 ### Build & CLI
 
-- `exo create`, `exo dev`, `exo build`, `exo start`, `exo routes`, `--version`, `--help`
+- `jango create`, `jango dev`, `jango build`, `jango start`, `jango routes`, `--version`, `--help`
 - Development server: file watching, in-memory client builds, hot-swapped SSR bundle (no process restarts), WebSocket-driven full page reloads, browser error overlay, automatic port selection
 - Production builds: code-split hashed client chunks, CSS bundling, asset processing, public file copying, minification, source maps, self-contained server bundle (`node dist/server/entry.js`), output manifests
-- Server-only module guards (Node builtins, `@fumaly/exo/server`, API routes) for the client bundle
-- Typed configuration via `exo.config.ts` (`defineConfig`) with validation, environment variables (`EXO_PORT`/`EXO_HOST`) and CLI flag overrides
+- Server-only module guards (Node builtins, `jango.js/server`, API routes) for the client bundle
+- Typed configuration via `jango.config.ts` (`defineConfig`) with validation, environment variables (`JANGO_PORT`/`JANGO_HOST`) and CLI flag overrides
 
 ### Testing & docs
 
@@ -179,7 +199,7 @@ Initial release.
 ### Tooling
 
 - CI and release workflows install the pnpm version pinned in `package.json`, build before typechecking the examples, and pass lint/format checks
-- The npm package is published as `@fumaly/exo`; the publish job refuses to run if `package.json` names a different package
+- The npm package is published as `jango.js`; the publish job refuses to run if `package.json` names a different package
 
 ### Known limitations
 

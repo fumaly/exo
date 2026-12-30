@@ -15,7 +15,7 @@ export type EncodedValue =
   | EncodedValue[]
   | { [key: string]: EncodedValue }
   | {
-      $exo: string;
+      $jango: string;
       value?: EncodedValue;
       entries?: Array<[EncodedValue, EncodedValue]>;
       values?: EncodedValue[];
@@ -51,7 +51,7 @@ export function encodePayload(value: unknown, depth = 0): EncodedValue {
     throw new PayloadError('Payload is nested too deeply (max depth 64).');
   }
   if (value === undefined) {
-    return { $exo: TAGS.undefined };
+    return { $jango: TAGS.undefined };
   }
   if (value === null) {
     return null;
@@ -62,20 +62,20 @@ export function encodePayload(value: unknown, depth = 0): EncodedValue {
       return value;
     case 'number':
       if (Number.isNaN(value)) {
-        return { $exo: TAGS.nan };
+        return { $jango: TAGS.nan };
       }
       if (value === Number.POSITIVE_INFINITY) {
-        return { $exo: TAGS.infinity };
+        return { $jango: TAGS.infinity };
       }
       if (value === Number.NEGATIVE_INFINITY) {
-        return { $exo: TAGS.negInfinity };
+        return { $jango: TAGS.negInfinity };
       }
       if (Object.is(value, -0)) {
-        return { $exo: TAGS.negZero };
+        return { $jango: TAGS.negZero };
       }
       return value;
     case 'bigint':
-      return { $exo: TAGS.bigint, value: value.toString() };
+      return { $jango: TAGS.bigint, value: value.toString() };
     case 'function':
     case 'symbol':
       throw new PayloadError(
@@ -86,30 +86,30 @@ export function encodePayload(value: unknown, depth = 0): EncodedValue {
   }
 
   if (value instanceof Date) {
-    return { $exo: TAGS.date, value: value.toISOString() };
+    return { $jango: TAGS.date, value: value.toISOString() };
   }
   if (value instanceof URL) {
-    return { $exo: TAGS.url, value: value.href };
+    return { $jango: TAGS.url, value: value.href };
   }
   if (value instanceof RegExp) {
-    return { $exo: TAGS.regexp, value: value.source, entries: [[value.flags, null]] };
+    return { $jango: TAGS.regexp, value: value.source, entries: [[value.flags, null]] };
   }
   if (value instanceof Map) {
     const entries: Array<[EncodedValue, EncodedValue]> = [];
     for (const [key, item] of value) {
       entries.push([encodePayload(key, depth + 1), encodePayload(item, depth + 1)]);
     }
-    return { $exo: TAGS.map, entries };
+    return { $jango: TAGS.map, entries };
   }
   if (value instanceof Set) {
     const values: EncodedValue[] = [];
     for (const item of value) {
       values.push(encodePayload(item, depth + 1));
     }
-    return { $exo: TAGS.set, values };
+    return { $jango: TAGS.set, values };
   }
   if (value instanceof Error) {
-    return { $exo: TAGS.error, value: value.message };
+    return { $jango: TAGS.error, value: value.message };
   }
   if (Array.isArray(value)) {
     return value.map((item) => encodePayload(item, depth + 1));
@@ -135,7 +135,7 @@ export function decodePayload(value: EncodedValue): unknown {
   if (Array.isArray(value)) {
     return value.map(decodePayload);
   }
-  const tag = (value as { $exo?: unknown }).$exo;
+  const tag = (value as { $jango?: unknown }).$jango;
   if (typeof tag === 'string') {
     switch (tag) {
       case TAGS.undefined:

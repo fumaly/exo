@@ -13,11 +13,11 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { Window } from 'happy-dom';
 
-const base = process.env.EXO_BASE;
-const htmlPath = process.env.EXO_HTML;
-const statePath = process.env.EXO_STATE;
-const entryPath = process.env.EXO_ENTRY;
-const csrf = process.env.EXO_CSRF ?? '';
+const base = process.env.JANGO_BASE;
+const htmlPath = process.env.JANGO_HTML;
+const statePath = process.env.JANGO_STATE;
+const entryPath = process.env.JANGO_ENTRY;
+const csrf = process.env.JANGO_CSRF ?? '';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const NodeFormData = globalThis.FormData;
@@ -50,7 +50,7 @@ async function main() {
   globals.CustomEvent = window.CustomEvent;
   globals.requestAnimationFrame = (callback) => setTimeout(() => callback(Date.now()), 0);
   globals.cancelAnimationFrame = (id) => clearTimeout(id);
-  globals.__EXO_DATA__ = state;
+  globals.__JANGO_DATA__ = state;
 
   const nodeFetch = globalThis.fetch;
   globals.fetch = (input, init = {}) => {
@@ -60,8 +60,8 @@ async function main() {
     if (method !== 'GET' && method !== 'HEAD') {
       headers.set('origin', base);
       if (csrf !== '') {
-        headers.set('cookie', `exo_csrf=${csrf}`);
-        headers.set('x-exo-csrf', csrf);
+        headers.set('cookie', `jango_csrf=${csrf}`);
+        headers.set('x-jango-csrf', csrf);
       }
     }
     // happy-dom FormData cannot be sent by Node fetch; rebind entries to the
@@ -74,7 +74,7 @@ async function main() {
     }
     return nodeFetch(target, { ...init, body, headers });
   };
-  window.document.cookie = `exo_csrf=${csrf}`;
+  window.document.cookie = `jango_csrf=${csrf}`;
 
   const { router } = await import(pathToFileURL(entryPath).href);
   await wait(50);
@@ -82,7 +82,7 @@ async function main() {
   const result = {
     title: window.document.querySelector('#title')?.textContent ?? null,
     greeting: window.document.querySelector('#greeting')?.textContent ?? null,
-    appMarkup: window.document.querySelector('#exo-app')?.innerHTML ?? '',
+    appMarkup: window.document.querySelector('#jango-app')?.innerHTML ?? '',
     hydrated: window.document.querySelector('#title') !== null,
     countBefore: window.document.querySelector('#count')?.textContent ?? null,
     countAfter: null,
@@ -153,12 +153,12 @@ async function main() {
   }
 
   window.close();
-  process.stdout.write(`\n__EXO_HYDRATION__${JSON.stringify(result)}\n`);
+  process.stdout.write(`\n__JANGO_HYDRATION__${JSON.stringify(result)}\n`);
 }
 
 main().catch((error) => {
   process.stdout.write(
-    `\n__EXO_HYDRATION__${JSON.stringify({
+    `\n__JANGO_HYDRATION__${JSON.stringify({
       error: error instanceof Error ? `${error.message}\n${error.stack}` : String(error),
     })}\n`,
   );

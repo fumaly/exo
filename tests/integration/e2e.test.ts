@@ -1,13 +1,13 @@
 /**
- * End-to-end full-stack test against the packed @fumaly/exo tarball:
+ * End-to-end full-stack test against the packed jango.js tarball:
  *
- * 1. `exo create` a fresh project in a temp directory
- * 2. install the packed tarball as the @fumaly/exo dependency (real npm install)
+ * 1. `jango create` a fresh project in a temp directory
+ * 2. install the packed tarball as the jango.js dependency (real npm install)
  * 3. type-check the generated project against the published types
- * 4. run `exo dev`, verify SSR pages, API routes, static files, 404
- * 5. run `exo build`, verify the production output
- * 6. run `exo start`, verify the production server over HTTP
- * 7. verify `npx @fumaly/exo` / `npm exec -- exo` work
+ * 4. run `jango dev`, verify SSR pages, API routes, static files, 404
+ * 5. run `jango build`, verify the production output
+ * 6. run `jango start`, verify the production server over HTTP
+ * 7. verify `npx jango.js` / `npm exec -- jango` work
  */
 import { execFile, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -19,13 +19,13 @@ import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const execFileAsync = promisify(execFile);
-const root = process.env.EXO_ROOT ?? fileURLToPath(new URL('../..', import.meta.url));
-const tarball = process.env.EXO_TARBALL;
+const root = process.env.JANGO_ROOT ?? fileURLToPath(new URL('../..', import.meta.url));
+const tarball = process.env.JANGO_TARBALL;
 const expectedVersion = (
   JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8')) as { version: string }
 ).version;
 if (tarball === undefined) {
-  throw new Error('EXO_TARBALL was not set by the global setup.');
+  throw new Error('JANGO_TARBALL was not set by the global setup.');
 }
 
 let workDir = '';
@@ -53,21 +53,21 @@ async function waitForServer(url: string, attempts = 120): Promise<void> {
   throw new Error(`Server never started at ${url}: ${String(lastError)}`);
 }
 
-describe('exo create', () => {
+describe('jango create', () => {
   it('generates a complete, valid project', async () => {
-    workDir = await mkdtemp(path.join(tmpdir(), 'exo-e2e-'));
+    workDir = await mkdtemp(path.join(tmpdir(), 'jango-e2e-'));
     appDir = path.join(workDir, 'my-app');
     const output = await run(
       'node',
       [path.join(root, 'dist', 'cli.js'), 'create', 'my-app', '--no-install', '--no-git', '--yes'],
       workDir,
     );
-    expect(output).toContain('exo application created successfully!');
+    expect(output).toContain('jango application created successfully!');
 
     const expected = [
       'package.json',
       'tsconfig.json',
-      'exo.config.ts',
+      'jango.config.ts',
       'src/app.tsx',
       'src/app.css',
       'src/components/Counter.tsx',
@@ -82,7 +82,7 @@ describe('exo create', () => {
     }
     const pkg = JSON.parse(await readFile(path.join(appDir, 'package.json'), 'utf8'));
     expect(pkg.name).toBe('my-app');
-    expect(pkg.scripts.dev).toBe('exo dev');
+    expect(pkg.scripts.dev).toBe('jango dev');
 
     // The minimal template has no API route; add one so the e2e suite keeps
     // covering API route discovery and serialization.
@@ -90,7 +90,7 @@ describe('exo create', () => {
     await writeFile(
       path.join(appDir, 'src', 'pages', 'api', 'hello.ts'),
       `export function GET(): Response {
-  return Response.json({ hello: 'world', framework: '@fumaly/exo' });
+  return Response.json({ hello: 'world', framework: 'jango.js' });
 }
 `,
       'utf8',
@@ -115,21 +115,21 @@ describe('consumer install', () => {
       appDir,
     );
     expect(output).not.toMatch(/ERR/i);
-    const cli = path.join(appDir, 'node_modules', '@fumaly/exo', 'dist', 'cli.js');
+    const cli = path.join(appDir, 'node_modules', 'jango.js', 'dist', 'cli.js');
     expect(existsSync(cli)).toBe(true);
     const installed = JSON.parse(
-      await readFile(path.join(appDir, 'node_modules', '@fumaly/exo', 'package.json'), 'utf8'),
+      await readFile(path.join(appDir, 'node_modules', 'jango.js', 'package.json'), 'utf8'),
     );
-    expect(installed.name).toBe('@fumaly/exo');
+    expect(installed.name).toBe('jango.js');
   }, 300_000);
 
   it('type-checks the generated project against the published types', async () => {
     await writeFile(
       path.join(appDir, 'src', 'package-exports.ts'),
-      `import { Form, navigate, useLoaderData, type LoaderContext } from '@fumaly/exo/router';
-import { CookieJar, renderToString, type Middleware } from '@fumaly/exo/server';
-import { mount, unmount, type MountHandle } from '@fumaly/exo/client';
-import { invokeServerAction, type ServerActionEndpointOptions } from '@fumaly/exo/actions';
+      `import { Form, navigate, useLoaderData, type LoaderContext } from 'jango.js/router';
+import { CookieJar, renderToString, type Middleware } from 'jango.js/server';
+import { mount, unmount, type MountHandle } from 'jango.js/client';
+import { invokeServerAction, type ServerActionEndpointOptions } from 'jango.js/actions';
 
 export type ExportsSmoke = {
   context: LoaderContext;
@@ -159,22 +159,22 @@ export type ExportsSmoke = {
 
   it('imports every documented subpath at runtime', async () => {
     const script = [
-      "const names = ['@fumaly/exo', '@fumaly/exo/router', '@fumaly/exo/server', '@fumaly/exo/client', '@fumaly/exo/actions'];",
+      "const names = ['jango.js', 'jango.js/router', 'jango.js/server', 'jango.js/client', 'jango.js/actions'];",
       'const mods = await Promise.all(names.map((name) => import(name)));',
       "if (mods.some((mod) => Object.keys(mod).length === 0)) throw new Error('empty export');",
       "console.log(names.map((name, index) => name + ':' + Object.keys(mods[index]).length).join(' '));",
     ].join('\n');
     const output = await run('node', ['--input-type=module', '-e', script], appDir);
-    expect(output).toContain('@fumaly/exo/router');
-    expect(output).toContain('@fumaly/exo/server');
-    expect(output).toContain('@fumaly/exo/client');
-    expect(output).toContain('@fumaly/exo/actions');
+    expect(output).toContain('jango.js/router');
+    expect(output).toContain('jango.js/server');
+    expect(output).toContain('jango.js/client');
+    expect(output).toContain('jango.js/actions');
   }, 60_000);
 
   it('inspects the project as JSON', async () => {
     const output = await run(
       'node',
-      ['node_modules/@fumaly/exo/dist/cli.js', 'inspect', '--json'],
+      ['node_modules/jango.js/dist/cli.js', 'inspect', '--json'],
       appDir,
     );
     const report = JSON.parse(output) as {
@@ -190,7 +190,7 @@ export type ExportsSmoke = {
   it('checks configuration and routes', async () => {
     const output = await run(
       'node',
-      ['node_modules/@fumaly/exo/dist/cli.js', 'check', '--no-types'],
+      ['node_modules/jango.js/dist/cli.js', 'check', '--no-types'],
       appDir,
     );
     expect(output).toContain('ok');
@@ -201,41 +201,41 @@ export type ExportsSmoke = {
     const before = await readFile(path.join(appDir, 'package.json'), 'utf8');
     const output = await run(
       'node',
-      ['node_modules/@fumaly/exo/dist/cli.js', 'upgrade', '--dry-run'],
+      ['node_modules/jango.js/dist/cli.js', 'upgrade', '--dry-run'],
       appDir,
     );
-    expect(output).toContain('@fumaly/exo');
+    expect(output).toContain('jango.js');
     expect(output).toContain(`^${expectedVersion}`);
     expect(await readFile(path.join(appDir, 'package.json'), 'utf8')).toBe(before);
   }, 60_000);
 
-  it('runs the CLI through npx @fumaly/exo and npm exec -- exo', async () => {
-    const viaNpx = await run('npx', ['--no-install', '@fumaly/exo', '--version'], appDir);
+  it('runs the CLI through npx jango.js and npm exec -- jango', async () => {
+    const viaNpx = await run('npx', ['--no-install', 'jango.js', '--version'], appDir);
     expect(viaNpx.trim().endsWith(expectedVersion)).toBe(true);
-    const viaExec = await run('npm', ['exec', '--', 'exo', '--version'], appDir);
+    const viaExec = await run('npm', ['exec', '--', 'jango', '--version'], appDir);
     expect(viaExec.trim().endsWith(expectedVersion)).toBe(true);
   }, 120_000);
 });
 
-describe('exo dev', () => {
+describe('jango dev', () => {
   let dev: ReturnType<typeof spawn> | null = null;
   const port = 4310;
 
   beforeAll(async () => {
-    dev = spawn('node', ['node_modules/@fumaly/exo/dist/cli.js', 'dev', '--port', String(port)], {
+    dev = spawn('node', ['node_modules/jango.js/dist/cli.js', 'dev', '--port', String(port)], {
       cwd: appDir,
       env: { ...process.env, NO_COLOR: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     dev.stdout?.on('data', (chunk: Buffer) => {
       const text = chunk.toString();
-      if (text.includes('[exo]')) {
+      if (text.includes('[jango]')) {
         // keep logs quiet unless debugging
       }
     });
     dev.stderr?.on('data', (chunk: Buffer) => {
       const text = chunk.toString();
-      if (process.env.EXO_DEBUG === '1') {
+      if (process.env.JANGO_DEBUG === '1') {
         console.error(text);
       }
     });
@@ -269,8 +269,8 @@ describe('exo dev', () => {
     const response = await fetch(`http://localhost:${port}${entry}`);
     expect(response.status).toBe(200);
     const js = await response.text();
-    expect(js).toContain('exo-app');
-    expect(js).not.toContain('@fumaly/exo/server');
+    expect(js).toContain('jango-app');
+    expect(js).not.toContain('jango.js/server');
     expect(js).not.toContain('node:http');
   });
 
@@ -288,7 +288,7 @@ describe('exo dev', () => {
     expect(response.status).toBe(200);
     const json = (await response.json()) as { hello: string; framework: string };
     expect(json.hello).toBe('world');
-    expect(json.framework).toBe('@fumaly/exo');
+    expect(json.framework).toBe('jango.js');
   });
 
   it('serves public/ files', async () => {
@@ -327,9 +327,9 @@ describe('exo dev', () => {
   }, 30_000);
 });
 
-describe('exo build', () => {
+describe('jango build', () => {
   it('produces a runnable production build', async () => {
-    const output = await run('node', ['node_modules/@fumaly/exo/dist/cli.js', 'build'], appDir);
+    const output = await run('node', ['node_modules/jango.js/dist/cli.js', 'build'], appDir);
     expect(output).not.toMatch(/Build failed/);
     expect(existsSync(path.join(appDir, 'dist', 'server', 'entry.js'))).toBe(true);
     expect(existsSync(path.join(appDir, 'dist', 'client', 'manifest.json'))).toBe(true);
@@ -337,26 +337,22 @@ describe('exo build', () => {
     const clientManifest = JSON.parse(
       await readFile(path.join(appDir, 'dist', 'client', 'manifest.json'), 'utf8'),
     ) as { pages: Record<string, { js: string | null }> };
-    expect(clientManifest.pages['/']?.js).toMatch(/\/chunks\/exo-page-index-[^"]+\.js/);
+    expect(clientManifest.pages['/']?.js).toMatch(/\/chunks\/jango-page-index-[^"]+\.js/);
   }, 180_000);
 });
 
-describe('exo start (production server)', () => {
+describe('jango start (production server)', () => {
   const port = 4311;
   let prod: ReturnType<typeof spawn> | null = null;
 
   beforeAll(async () => {
-    prod = spawn(
-      'node',
-      ['node_modules/@fumaly/exo/dist/cli.js', 'start', '--port', String(port)],
-      {
-        cwd: appDir,
-        env: { ...process.env, NO_COLOR: '1' },
-        stdio: ['ignore', 'pipe', 'pipe'],
-      },
-    );
+    prod = spawn('node', ['node_modules/jango.js/dist/cli.js', 'start', '--port', String(port)], {
+      cwd: appDir,
+      env: { ...process.env, NO_COLOR: '1' },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
     prod.stderr?.on('data', (chunk: Buffer) => {
-      if (process.env.EXO_DEBUG === '1') {
+      if (process.env.JANGO_DEBUG === '1') {
         console.error(chunk.toString());
       }
     });
@@ -371,7 +367,7 @@ describe('exo start (production server)', () => {
     const html = await (await fetch(`http://localhost:${port}/`)).text();
     expect(html).toContain('Server rendered by default');
     expect(html).toMatch(
-      /<script type="module" src="\/chunks\/exo-page-index-[^"]+\.js"><\/script>/,
+      /<script type="module" src="\/chunks\/jango-page-index-[^"]+\.js"><\/script>/,
     );
     expect(html).toMatch(/<link rel="stylesheet" href="\/chunks\/[^"]+\.css"[^>]*>/);
   });
@@ -383,7 +379,7 @@ describe('exo start (production server)', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toContain('immutable');
     const js = await response.text();
-    expect(js).toContain('exo-app');
+    expect(js).toContain('jango-app');
     expect(js).not.toContain('node:http');
   });
 
@@ -391,7 +387,7 @@ describe('exo start (production server)', () => {
     const json = (await (await fetch(`http://localhost:${port}/api/hello`)).json()) as {
       framework: string;
     };
-    expect(json.framework).toBe('@fumaly/exo');
+    expect(json.framework).toBe('jango.js');
   });
 
   it('answers HEAD requests without a body', async () => {

@@ -1,11 +1,11 @@
 /**
- * The exo command-line interface.
+ * The jango command-line interface.
  *
  * Commands: create, dev, build, start, routes, inspect, check, upgrade
  * Flags:    --version, --help, --port, --host, --open, --install, --json
  */
+import { CREATE_HELP_TEXT } from 'create-jango-app';
 import { parseArgs } from './args';
-import { HELP_TEXT as CREATE_HELP_TEXT } from './scaffold/args';
 import { HOMEPAGE, VERSION } from './version';
 
 export async function main(argv: string[]): Promise<void> {
@@ -30,7 +30,7 @@ export async function main(argv: string[]): Promise<void> {
     }
     if (parsed.unknownFlags.length > 0) {
       console.error(`Unknown option: --${parsed.unknownFlags[0]}`);
-      console.error(`Run "exo${command !== null ? ` ${command}` : ''} --help" for usage.`);
+      console.error(`Run "jango${command !== null ? ` ${command}` : ''} --help" for usage.`);
       process.exitCode = 2;
       return;
     }
@@ -91,22 +91,22 @@ export async function main(argv: string[]): Promise<void> {
       }
       default:
         console.error(`Unknown command: ${command}`);
-        console.error('Run "exo --help" to see available commands.');
+        console.error('Run "jango --help" to see available commands.');
         process.exitCode = 2;
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    if (process.env.EXO_DEBUG === '1') {
+    if (process.env.JANGO_DEBUG === '1') {
       console.error(error);
     }
-    console.error(`[exo] ${message}`);
+    console.error(`[jango] ${message}`);
     process.exitCode = 1;
   }
 }
 
-// When executed as the `exo` binary (dist/cli.js) rather than imported as a
+// When executed as the `jango` binary (dist/cli.js) rather than imported as a
 // library, run the CLI with the provided arguments. resolve the real path so
-// invocations through bin symlinks (node_modules/.bin/exo) are detected too.
+// invocations through bin symlinks (node_modules/.bin/jango) are detected too.
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -132,19 +132,19 @@ function printHelp(command: string | null): void {
     return;
   }
   if (command === 'dev') {
-    console.log(`exo dev [--port <number>] [--host <host>] [--open]
+    console.log(`jango dev [--port <number>] [--host <host>] [--open]
 
 Start the development server with live rebuilds.
 
 Options:
-  --port <number>   Port to listen on (default: 3000, or EXO_PORT)
-  --host <host>     Host to bind (default: localhost, or EXO_HOST)
+  --port <number>   Port to listen on (default: 3000, or JANGO_PORT)
+  --host <host>     Host to bind (default: localhost, or JANGO_HOST)
   --open            Open the browser after the server starts
 `);
     return;
   }
   if (command === 'inspect') {
-    console.log(`exo inspect [--json]
+    console.log(`jango inspect [--json]
 
 Print the resolved configuration, routes, layouts and server actions.
 Use --json for machine-readable output.
@@ -152,49 +152,49 @@ Use --json for machine-readable output.
     return;
   }
   if (command === 'check') {
-    console.log(`exo check [--no-types]
+    console.log(`jango check [--no-types]
 
-Validate exo.config.ts and route definitions, then run tsc --noEmit when a
+Validate jango.config.ts and route definitions, then run tsc --noEmit when a
 tsconfig.json and local TypeScript installation are present.
 `);
     return;
   }
   if (command === 'upgrade') {
-    console.log(`exo upgrade [--dry-run] [--no-install]
+    console.log(`jango upgrade [--dry-run] [--no-install]
 
-Update @fumaly/exo in package.json to the CLI's version and install it.
+Update jango.js in package.json to the CLI's version and install it.
 `);
     return;
   }
   if (command === 'build') {
-    console.log(`exo build [--outDir <dir>]
+    console.log(`jango build [--outDir <dir>]
 
 Build the project for production into the configured output directory.
 `);
     return;
   }
   if (command === 'start') {
-    console.log(`exo start [--port <number>] [--host <host>]
+    console.log(`jango start [--port <number>] [--host <host>]
 
 Start the production server from dist/server/entry.js.
-Requires a prior "exo build".
+Requires a prior "jango build".
 `);
     return;
   }
-  console.log(`@fumaly/exo v${VERSION} — full-stack web framework
+  console.log(`jango.js v${VERSION}, full-stack web framework
 
 Usage:
-  exo create <name>   Create a new @fumaly/exo project from a template
-  exo dev             Start the development server
-  exo build           Build the project for production
-  exo start           Start the production server
-  exo routes          List the routes discovered for this project
-  exo inspect         Show resolved configuration, routes and actions
-  exo check           Validate configuration, routes and TypeScript types
-  exo upgrade         Update @fumaly/exo in package.json
+  jango create <name>   Create a new jango.js project from a template
+  jango dev             Start the development server
+  jango build           Build the project for production
+  jango start           Start the production server
+  jango routes          List the routes discovered for this project
+  jango inspect         Show resolved configuration, routes and actions
+  jango check           Validate configuration, routes and TypeScript types
+  jango upgrade         Update jango.js in package.json
 
 Options:
-  --version           Print the @fumaly/exo version
+  --version           Print the jango.js version
   --help              Show this help
 
 Learn more: ${HOMEPAGE}

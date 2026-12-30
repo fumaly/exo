@@ -1,5 +1,5 @@
-import { component, type Props } from '@fumaly/exo';
-import { Link } from '@fumaly/exo/router';
+import { component, type Props } from 'jango.js';
+import { Link } from 'jango.js/router';
 import './app.css';
 
 export default component(function App({ children }: Props) {
@@ -12,7 +12,7 @@ export default component(function App({ children }: Props) {
         <div class="header-inner">
           <Link class="brand" href="/">
             <span class="brand-dot" aria-hidden="true" />
-            __EXO_APP_TITLE__
+            __JANGO_APP_TITLE__
           </Link>
           <nav class="nav" aria-label="Forms">
             <Link href="/">Contact</Link>

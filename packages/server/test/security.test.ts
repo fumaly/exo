@@ -2,11 +2,11 @@
  * Security tests for the request pipeline: CSRF/origin checks, body limits,
  * action ids, redirects and error responses that must not leak internals.
  */
-import { h } from '@fumaly/exo-core';
-import type { PageRouteRecord, RouteParams, RouteRecord } from '@fumaly/exo-router';
-import { createRequestHandler, type HandlerOptions, type PageAssets } from '@fumaly/exo-server';
-import type { ComponentFunction, Props } from '@fumaly/exo-shared';
-import { notFound } from '@fumaly/exo-shared';
+import { h } from '@fumaly/jango-core';
+import type { PageRouteRecord, RouteParams, RouteRecord } from '@fumaly/jango-router';
+import { createRequestHandler, type HandlerOptions, type PageAssets } from '@fumaly/jango-server';
+import type { ComponentFunction, Props } from '@fumaly/jango-shared';
+import { notFound } from '@fumaly/jango-shared';
 import { describe, expect, it } from 'vitest';
 
 const Hello: ComponentFunction<Props> = () => h('h1', null, 'Hello');
@@ -111,7 +111,7 @@ describe('CSRF and origin checks', () => {
     const body = new FormData();
     body.set('name', 'Ada');
     const withoutToken = await handler(
-      formRequest(body, { 'x-exo-action': '1', 'x-exo-csrf': 'nope' }),
+      formRequest(body, { 'x-jango-action': '1', 'x-jango-csrf': 'nope' }),
     );
     expect(withoutToken.status).toBe(403);
     expect(await withoutToken.text()).toContain('Missing CSRF cookie');
@@ -140,8 +140,8 @@ describe('request body limits', () => {
         headers: {
           origin: 'http://localhost',
           'content-type': 'application/json',
-          'x-exo-action': '1',
-          'exo-token': 'x',
+          'x-jango-action': '1',
+          'jango-token': 'x',
         },
         body: JSON.stringify({ fill: 'x'.repeat(4096) }),
       }),
@@ -171,7 +171,7 @@ describe('server actions', () => {
       }),
     );
     const response = await handler(
-      new Request('http://localhost/_exo/actions/nope', {
+      new Request('http://localhost/_jango/actions/nope', {
         method: 'POST',
         headers: { origin: 'http://localhost', 'content-type': 'application/json' },
         body: '{"args":[]}',
@@ -261,8 +261,8 @@ describe('notFound()', () => {
       options([Article, notFoundRoute()], { notFoundRoute: notFoundRoute() }),
     );
     const response = await handler(
-      new Request('http://localhost/_exo/data?path=%2Farticle%2Fmissing', {
-        headers: { 'x-exo-data': '1' },
+      new Request('http://localhost/_jango/data?path=%2Farticle%2Fmissing', {
+        headers: { 'x-jango-data': '1' },
       }),
     );
     expect(response.status).toBe(404);

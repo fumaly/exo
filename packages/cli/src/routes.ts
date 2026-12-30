@@ -1,6 +1,6 @@
-/** `exo routes` — list discovered routes for the current project. */
-import { loadProjectConfig } from '@fumaly/exo-bundler';
-import { discoverRoutes } from '@fumaly/exo-router/node';
+/** `jango routes`: list discovered routes for the current project. */
+import { loadProjectConfig } from '@fumaly/jango-bundler';
+import { discoverRoutes } from '@fumaly/jango-router/node';
 
 export async function runRoutes(): Promise<void> {
   const root = process.cwd();

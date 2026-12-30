@@ -1,17 +1,17 @@
 {
   "name": "@fumaly/example-api",
-  "version": "0.2.0",
+  "version": "0.3.1",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "exo dev",
-    "build": "exo build",
-    "start": "exo start",
-    "routes": "exo routes",
+    "dev": "jango dev",
+    "build": "jango build",
+    "start": "jango start",
+    "routes": "jango routes",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fumaly/exo": "workspace:*"
+    "jango.js": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.20.0",

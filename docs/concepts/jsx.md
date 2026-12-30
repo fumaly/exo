@@ -1,6 +1,6 @@
 # JSX
 
-@fumaly/exo implements its own automatic JSX runtime. Your TSX compiles to calls to `jsx`/`jsxs` (or `jsxDEV` in development) imported from `@fumaly/exo/jsx-runtime` — the same runtime re-exported by the `@fumaly/exo` package. No React is involved anywhere.
+jango.js implements its own automatic JSX runtime. Your TSX compiles to calls to `jsx`/`jsxs` (or `jsxDEV` in development) imported from `jango.js/jsx-runtime`, the same runtime the `jango.js` package re-exports. React is not involved.
 
 ## Setup
 
@@ -10,12 +10,12 @@ Your `tsconfig.json` needs:
 {
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "@fumaly/exo"
+    "jsxImportSource": "jango.js"
   }
 }
 ```
 
-That's all — the compiler and the editor resolve JSX types and the runtime through `@fumaly/exo`.
+That is all: the compiler and the editor resolve JSX types and the runtime through `jango.js`.
 
 ## Elements
 
@@ -46,11 +46,11 @@ All the usual child forms work:
 ## Fragments
 
 ```tsx
-import { Fragment } from '@fumaly/exo';
+import { Fragment } from 'jango.js';
 
 const list = (
   <Fragment>
-    <dt>exo</dt>
+    <dt>jango</dt>
     <dd>a framework</dd>
   </Fragment>
 );
@@ -58,7 +58,7 @@ const list = (
 // or the short syntax
 const list2 = (
   <>
-    <dt>exo</dt>
+    <dt>jango</dt>
     <dd>a framework</dd>
   </>
 );
@@ -85,7 +85,7 @@ Props like `onClick` attach DOM event listeners in the browser (`onDblClick` →
 - Event handlers never appear in server HTML.
 - There is no `dangerouslySetInnerHTML`; using it logs a warning and is ignored.
 
-## What JSX in @fumaly/exo does not support (v0.2.0)
+## What JSX in jango.js does not support
 
 - Refs (`ref` prop is ignored with a warning)
 - Raw HTML injection (`dangerouslySetInnerHTML`)

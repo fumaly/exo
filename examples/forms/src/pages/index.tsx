@@ -1,5 +1,5 @@
-import { useActionData, useFormError, useFormStatus, useNavigation } from '@fumaly/exo';
-import { Form, SubmitButton } from '@fumaly/exo/router';
+import { useActionData, useFormError, useFormStatus, useNavigation } from 'jango.js';
+import { Form, SubmitButton } from 'jango.js/router';
 import { type SubscribeResult, subscribe } from '../actions/contact';
 
 interface ContactResult {
@@ -9,7 +9,7 @@ interface ContactResult {
 }
 
 export const metadata = {
-  title: 'Forms — @fumaly/exo',
+  title: 'Forms: jango.js',
   description: 'Progressive-enhancement and server action forms.',
 };
 
@@ -68,7 +68,7 @@ export default function FormsPage() {
         </Form>
         {result?.success === true && result?.error === undefined ? (
           <p class="success" id="contact-success">
-            Thanks — we received your message.
+            Thanks. We received your message.
           </p>
         ) : null}
         <p id="navigation">{navigation.state}</p>

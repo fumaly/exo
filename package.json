@@ -1,17 +1,17 @@
 {
-  "name": "@fumaly/exo",
-  "version": "0.3.0",
-  "description": "@fumaly/exo \u2014 an independent full-stack JavaScript web framework: JSX components, fine-grained reactivity, file-based routing, SSR, hydration, API routes and a production build system.",
+  "name": "jango.js",
+  "version": "0.3.1",
+  "description": "A full-stack JavaScript web framework: JSX components, fine-grained reactivity, file-based routing, SSR, hydration, API routes and a production build system.",
   "type": "module",
   "license": "MIT",
   "author": "fumaly",
-  "homepage": "https://github.com/fumaly/exo#readme",
+  "homepage": "https://github.com/fumaly/jango#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/fumaly/exo.git"
+    "url": "git+https://github.com/fumaly/jango.git"
   },
   "bugs": {
-    "url": "https://github.com/fumaly/exo/issues"
+    "url": "https://github.com/fumaly/jango/issues"
   },
   "keywords": [
     "framework",
@@ -22,7 +22,7 @@
     "reactivity",
     "router",
     "web",
-    "exo",
+    "jango",
     "fumaly"
   ],
   "engines": {
@@ -36,7 +36,7 @@
     "./dist/chunks/*.js"
   ],
   "bin": {
-    "exo": "./dist/cli.js"
+    "jango": "./dist/cli.js"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -85,7 +85,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs && node scripts/build-create-app.mjs",
     "test": "vitest run",
     "bench": "node benchmarks/run.mjs",
     "test:unit": "vitest run --project unit",

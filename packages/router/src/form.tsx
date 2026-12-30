@@ -1,12 +1,12 @@
 /**
- * `<Form>` — progressive-enhancement form submissions.
+ * `<Form>`: progressive-enhancement form submissions.
  *
  * Without JavaScript the form posts to `action` (the current route by
  * default) and the server runs the page's `action` export, re-rendering the
  * page with the returned data (field errors, values, redirects).
  *
  * With JavaScript the submit is intercepted and sent to the same endpoint
- * with an `x-exo-action` header; the server answers with a JSON payload and
+ * with an `x-jango-action` header; the server answers with a JSON payload and
  * the client router applies the data and revalidates loaders.
  *
  * ```tsx
@@ -16,7 +16,7 @@
  * </Form>
  * ```
  */
-import { component, createElement, type RenderResult, state } from '@fumaly/exo-core';
+import { component, createElement, type RenderResult, state } from '@fumaly/jango-core';
 import { getRouter } from './client';
 import { FormErrorContext, type FormStatus, FormStatusContext, useFormStatus } from './context';
 
@@ -87,7 +87,7 @@ export const Form = component(
           }
         } catch (submitError) {
           error.value = submitError;
-          console.error('[exo] Form submission failed:', submitError);
+          console.error('[jango] Form submission failed:', submitError);
         } finally {
           status.value = {
             pending: false,

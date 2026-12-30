@@ -1,0 +1,51 @@
+{
+  "name": "create-jango-app",
+  "version": "0.3.1",
+  "description": "Scaffold a new Jango application.",
+  "type": "module",
+  "license": "MIT",
+  "author": "fumaly",
+  "homepage": "https://github.com/fumaly/jango#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fumaly/jango.git",
+    "directory": "packages/create-jango-app"
+  },
+  "bugs": {
+    "url": "https://github.com/fumaly/jango/issues"
+  },
+  "keywords": [
+    "jango",
+    "create",
+    "scaffold",
+    "framework"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "create-jango-app": "./dist/bin.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-create-app.mjs",
+    "prepack": "node ../../scripts/build-create-app.mjs"
+  }
+}

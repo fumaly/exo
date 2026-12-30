@@ -1,10 +1,10 @@
 # Data loading
 
-Route modules export a `loader` to fetch data before rendering. Loaders run on the server for the initial request and through the data endpoint (`/_exo/data`) during client navigation.
+Route modules export a `loader` to fetch data before rendering. Loaders run on the server for the initial request and through the data endpoint (`/_jango/data`) during client navigation.
 
 ```tsx
 // src/pages/blog/[slug].tsx
-import { useLoaderData, type LoaderContext } from '@fumaly/exo/router';
+import { useLoaderData, type LoaderContext } from 'jango.js/router';
 
 export async function loader({ params, query }: LoaderContext) {
   const post = await db.posts.findBySlug(params.slug);
@@ -42,7 +42,7 @@ Every route level may export a loader, including layouts:
 
 ```tsx
 // src/pages/dashboard/layout.tsx
-import { useLoaderData } from '@fumaly/exo/router';
+import { useLoaderData } from 'jango.js/router';
 
 export async function loader() {
   return { user: await currentUser() };
@@ -64,7 +64,7 @@ For the initial request the server runs loaders before rendering and serializes 
 
 Client data is cached per route path + query:
 
-- `data.staleTime` in `exo.config.ts` controls how long a cached entry stays fresh (default 30 seconds).
+- `data.staleTime` in `jango.config.ts` controls how long a cached entry stays fresh (default 30 seconds).
 - Navigating to a fresh entry renders from cache; otherwise the data is fetched again.
 - `router.revalidate()` clears the cache; `router.refresh()` reloads the current route's data.
 - In-flight requests for the same URL are deduplicated.

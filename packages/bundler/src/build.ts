@@ -3,11 +3,11 @@
  *
  * dist/
  *   client/
- *     chunks/   — per-page JS entries and shared chunks (content hashed)
- *     assets/   — imported assets (images, fonts) and CSS
+ *     chunks/   per-page JS entries and shared chunks (content hashed)
+ *     assets/   imported assets (images, fonts) and CSS
  *     manifest.json
  *   server/
- *     entry.js  — self-contained production server (node dist/server/entry.js)
+ *     entry.js  self-contained production server (node dist/server/entry.js)
  *     entry.js.map
  *     manifest.json
  */
@@ -20,10 +20,10 @@ import {
   serverOnlyGuardPlugin,
   stripServerExportsPlugin,
   virtualEntryPlugin,
-} from '@fumaly/exo-compiler';
-import type { PageRouteInfo, RouteInfo } from '@fumaly/exo-router';
-import { discoverRoutes } from '@fumaly/exo-router/node';
-import type { ResolvedConfig } from '@fumaly/exo-shared';
+} from '@fumaly/jango-compiler';
+import type { PageRouteInfo, RouteInfo } from '@fumaly/jango-router';
+import { discoverRoutes } from '@fumaly/jango-router/node';
+import type { ResolvedConfig } from '@fumaly/jango-shared';
 import * as esbuild from 'esbuild';
 import { discoverActionModules, toActionStubMap } from './actions';
 import {
@@ -33,7 +33,7 @@ import {
   routeEntryName,
 } from './entries';
 import { buildContext, frameworkTransformPlugin, runPluginHook } from './plugins';
-import { exoRuntimePlugin } from './runtime';
+import { jangoRuntimePlugin } from './runtime';
 
 export class BuildFailureError extends Error {
   constructor(readonly formattedErrors: string[]) {
@@ -83,7 +83,7 @@ export interface PageAssets {
   css: string[];
 }
 
-/** Run a production build for an exo project. */
+/** Run a production build for a Jango project. */
 async function buildProjectInternal(config: ResolvedConfig): Promise<BuildReport> {
   const started = Date.now();
   const root = config.root;
@@ -97,7 +97,7 @@ async function buildProjectInternal(config: ResolvedConfig): Promise<BuildReport
   });
   if (routes.length === 0) {
     throw new Error(
-      `[exo] No pages were found in ${config.pagesDir}. Create src/pages/index.tsx to get started.`,
+      `[jango] No pages were found in ${config.pagesDir}. Create src/pages/index.tsx to get started.`,
     );
   }
 
@@ -151,7 +151,7 @@ async function buildProjectInternal(config: ResolvedConfig): Promise<BuildReport
       name = `${name}-${entryToRoute.size}`;
     }
     usedEntryNames.add(name);
-    const entryPath = `exo-page-${name}`;
+    const entryPath = `jango-page-${name}`;
     virtual.set(entryPath, {
       contents: generateClientEntry(page, entryOptions),
       loader: 'ts',
@@ -192,7 +192,7 @@ async function buildProjectInternal(config: ResolvedConfig): Promise<BuildReport
         serverActionStubPlugin(actionStubs),
         stripServerExportsPlugin(clientSourceFiles),
         serverOnlyGuardPlugin({ apiDir: path.join(config.pagesDir, 'api') }),
-        exoRuntimePlugin(),
+        jangoRuntimePlugin(),
         virtualEntryPlugin(virtual),
         frameworkTransformPlugin(config.plugins),
       ],
@@ -222,7 +222,7 @@ async function buildProjectInternal(config: ResolvedConfig): Promise<BuildReport
     string,
     { contents: string; loader: esbuild.Loader; resolveDir: string }
   >();
-  const serverEntry = 'exo-server';
+  const serverEntry = 'jango-server';
   serverVirtual.set(serverEntry, {
     contents: generateServerEntry(notFoundRoute, { ...entryOptions, pageAssets }, 'production'),
     loader: 'ts',
@@ -248,7 +248,7 @@ async function buildProjectInternal(config: ResolvedConfig): Promise<BuildReport
       define: { 'process.env.NODE_ENV': '"production"' },
       loader: { '.css': 'empty', ...ASSET_LOADERS },
       plugins: [
-        exoRuntimePlugin(),
+        jangoRuntimePlugin(),
         virtualEntryPlugin(serverVirtual),
         frameworkTransformPlugin(config.plugins),
       ],

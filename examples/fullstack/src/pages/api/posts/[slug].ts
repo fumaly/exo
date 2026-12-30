@@ -1,6 +1,6 @@
 import { findPost } from '../../../posts';
 
-/** GET /api/posts/:slug — a single post as JSON. */
+/** GET /api/posts/:slug returns a single post as JSON. */
 export function GET({ params }: { params: Record<string, string> }) {
   const post = findPost(params.slug ?? '');
   if (post === undefined) {

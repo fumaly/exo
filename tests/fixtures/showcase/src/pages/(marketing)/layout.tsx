@@ -1,4 +1,4 @@
-import { component, type Props } from '@fumaly/exo';
+import { component, type Props } from 'jango.js';
 
 export default component(function MarketingLayout({ children }: Props) {
   return (

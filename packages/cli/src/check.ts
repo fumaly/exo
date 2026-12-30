@@ -1,9 +1,9 @@
-/** `exo check` — validate configuration, routes and TypeScript types. */
+/** `jango check`: validate configuration, routes and TypeScript types. */
 import { spawn } from 'node:child_process';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
-import { discoverActionModules, loadProjectConfig } from '@fumaly/exo-bundler';
-import { discoverRoutes } from '@fumaly/exo-router/node';
+import { discoverActionModules, loadProjectConfig } from '@fumaly/jango-bundler';
+import { discoverRoutes } from '@fumaly/jango-router/node';
 
 export interface CheckOptions {
   /** Run `tsc --noEmit` when a tsconfig.json and local TypeScript exist. */
@@ -21,7 +21,7 @@ export async function runCheck(options: CheckOptions): Promise<void> {
   const pages = routes.filter((route) => route.kind === 'page');
   const api = routes.filter((route) => route.kind === 'api');
 
-  console.log(`\n  Configuration: ${file ?? 'defaults (no exo.config.ts)'}  ok`);
+  console.log(`\n  Configuration: ${file ?? 'defaults (no jango.config.ts)'}  ok`);
   console.log(
     `  Routes: ${pages.length} page(s), ${api.length} API route(s), ${actions.length} action module(s)`,
   );
