@@ -1,8 +1,8 @@
-/** `exo start` — run the production server from dist/server/entry.js. */
+/** `jango start`: run the production server from dist/server/entry.js. */
 import { spawn } from 'node:child_process';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
-import { loadProjectConfig, runPluginHook } from '@fumaly/exo-bundler';
+import { loadProjectConfig, runPluginHook } from '@fumaly/jango-bundler';
 
 export async function runStart(options: { port?: number; host?: string }): Promise<void> {
   const root = process.cwd();
@@ -15,16 +15,16 @@ export async function runStart(options: { port?: number; host?: string }): Promi
     await stat(entry);
   } catch {
     throw new Error(
-      `No production build found at ${entry}. Run "exo build" first, then "exo start".`,
+      `No production build found at ${entry}. Run "jango build" first, then "jango start".`,
     );
   }
 
   const env: NodeJS.ProcessEnv = { ...process.env };
   if (options.port !== undefined) {
-    env.EXO_PORT = String(options.port);
+    env.JANGO_PORT = String(options.port);
   }
   if (options.host !== undefined) {
-    env.EXO_HOST = options.host;
+    env.JANGO_HOST = options.host;
   }
 
   const host = options.host ?? config.server.host;
@@ -77,5 +77,5 @@ async function waitForServer(url: string, attempts = 120): Promise<void> {
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  throw new Error(`[exo] production server did not respond at ${url}: ${String(lastError)}`);
+  throw new Error(`[jango] production server did not respond at ${url}: ${String(lastError)}`);
 }

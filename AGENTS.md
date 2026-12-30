@@ -1,0 +1,32 @@
+# AGENTS.md
+
+Repository notes for coding agents working on jango.js.
+
+## Commands
+
+```bash
+pnpm install
+pnpm build            # writes dist/ (framework) and packages/create-jango-app/dist
+pnpm typecheck        # root sources plus every example
+pnpm lint             # biome check
+pnpm lint:fix
+pnpm test:unit
+pnpm test:integration # packs both tarballs into .jango-test/, then runs consumers
+pnpm verify:packages  # checks the contents of both release tarballs
+```
+
+`pnpm build` must run before `pnpm typecheck` and before the integration suite: examples and generated projects resolve `jango.js` through `dist/types`.
+
+## Layout
+
+- `src/`: public entry points of the published `jango.js` package, re-exporting from `packages/*`
+- `packages/*`: workspace packages; `packages/create-jango-app` is the standalone scaffolder published as `create-jango-app`
+- `templates/`: project templates used by both `jango create` and `create-jango-app`; the builds copy them into each package
+- `examples/`: workspace apps used by the integration suite
+- `tests/integration`: external-consumer tests that install the packed tarballs
+
+## Conventions
+
+- Public names use the `jango` prefix: `JangoComponent`, `jango.config.ts`, `JANGO_*` environment variables, `jango_csrf`, `/_jango/*` endpoints.
+- Prose uses the package name `jango.js` and the framework name `Jango`. The CLI command stays lowercase: `jango dev`.
+- Documentation must match implemented behavior. Undocumented features and placeholder subsystems are not accepted.

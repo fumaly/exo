@@ -1,5 +1,5 @@
-import { component, type Props } from '@fumaly/exo';
-import { Link, useRoute } from '@fumaly/exo/router';
+import { component, type Props } from 'jango.js';
+import { Link, useRoute } from 'jango.js/router';
 
 const links = [
   { href: '/dashboard', label: 'Overview' },

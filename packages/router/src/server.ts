@@ -1,8 +1,8 @@
 /**
  * Server-side route rendering helpers: loader execution, layout flattening
- * and tree composition. Used by the exo request handler.
+ * and tree composition. Used by the jango request handler.
  */
-import { type ComponentFunction, createElement, type VNode } from '@fumaly/exo-core';
+import { type ComponentFunction, createElement, type VNode } from '@fumaly/jango-core';
 import { type RouteContextValue, readable } from './context';
 import { createRouteErrorTree, createRouteTree, type RouteView, routePageProps } from './tree';
 import type {
@@ -100,13 +100,13 @@ export function buildRouteTree(options: BuildRouteTreeOptions): VNode {
   const page = (options.pageOverride ??
     (modules.pageModule.default as ComponentFunction | undefined)) as ComponentFunction;
   if (typeof page !== 'function') {
-    throw new Error('[exo] The page module must export a component as its default export.');
+    throw new Error('[jango] The page module must export a component as its default export.');
   }
   const layouts: WrapperComponent[] = [];
   for (const module of modules.layoutModules) {
     const Layout = componentOf(module);
     if (Layout === null) {
-      throw new Error('[exo] A layout module must export a component as its default export.');
+      throw new Error('[jango] A layout module must export a component as its default export.');
     }
     layouts.push(Layout as WrapperComponent);
   }

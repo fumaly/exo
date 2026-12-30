@@ -1,4 +1,4 @@
-/** `exo upgrade` — update the project's @fumaly/exo dependency. */
+/** `jango upgrade`: update the project's jango.js dependency. */
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { VERSION } from './version';
@@ -26,7 +26,7 @@ export async function runUpgrade(options: UpgradeOptions): Promise<void> {
 
   let current: string | undefined;
   for (const section of sections) {
-    const value = pkg[section]?.['@fumaly/exo'];
+    const value = pkg[section]?.['jango.js'];
     if (value !== undefined) {
       current = value;
       break;
@@ -34,26 +34,26 @@ export async function runUpgrade(options: UpgradeOptions): Promise<void> {
   }
   if (current === undefined) {
     throw new Error(
-      'This project does not depend on @fumaly/exo. Add it with "npm install @fumaly/exo" first.',
+      'This project does not depend on jango.js. Add it with "npm install jango.js" first.',
     );
   }
   if (current === target) {
-    console.log(`@fumaly/exo is already at ${current}.`);
+    console.log(`jango.js is already at ${current}.`);
     return;
   }
 
   if (options.dryRun) {
-    console.log(`Would update @fumaly/exo from ${current} to ${target}.`);
+    console.log(`Would update jango.js from ${current} to ${target}.`);
     return;
   }
 
   for (const section of sections) {
-    if (pkg[section]?.['@fumaly/exo'] !== undefined) {
-      pkg[section]['@fumaly/exo'] = target;
+    if (pkg[section]?.['jango.js'] !== undefined) {
+      pkg[section]['jango.js'] = target;
     }
   }
   await writeFile(file, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8');
-  console.log(`Updated @fumaly/exo from ${current} to ${target}.`);
+  console.log(`Updated jango.js from ${current} to ${target}.`);
 
   if (options.install) {
     const { detectPackageManager, installDependencies } = await import('./install');

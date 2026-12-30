@@ -123,7 +123,7 @@ export class Prompter {
   ): Promise<T> {
     const lines = choices.map((choice, index) => {
       const marker = index === defaultIndex ? '❯' : ' ';
-      const hint = choice.hint !== undefined ? ` — ${choice.hint}` : '';
+      const hint = choice.hint !== undefined ? ` - ${choice.hint}` : '';
       return `  ${marker} ${index + 1}. ${choice.label}${hint}`;
     });
     this.output.write(`${text}\n${lines.join('\n')}\n`);

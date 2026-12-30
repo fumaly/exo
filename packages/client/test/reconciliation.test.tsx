@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** @jsxImportSource @fumaly/exo */
+/** @jsxImportSource jango.js */
 
 /**
  * Regression tests for the DOM renderer. Each case reproduced a defect in
@@ -7,7 +7,7 @@
  * `onUpdate` lifecycle hook never firing.
  */
 
-import { component, flushEffects, mount, onUpdate, state, unmount } from '@fumaly/exo';
+import { component, flushEffects, mount, onUpdate, state, unmount } from 'jango.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 let container: HTMLElement;

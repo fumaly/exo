@@ -1,25 +1,25 @@
-# **EXO_APP_TITLE**
+# **JANGO_APP_TITLE**
 
-A dashboard built with [exo](https://github.com/fumaly/exo): a nested layout, a sidebar, server
+A dashboard built with [jango](https://github.com/fumaly/jango): a nested layout, a sidebar, server
 loaders and route-level loading states.
 
 ## Getting started
 
 ```bash
-__EXO_INSTALL_COMMAND__
-__EXO_DEV_COMMAND__
+__JANGO_INSTALL_COMMAND__
+__JANGO_DEV_COMMAND__
 ```
 
 Open http://localhost:3000 and follow “Open the dashboard”.
 
 ## What this template demonstrates
 
-- **Nested layouts** — `src/pages/dashboard/layout.tsx` wraps every route under `/dashboard`
+- **Nested layouts**: `src/pages/dashboard/layout.tsx` wraps every route under `/dashboard`
   while `src/app.tsx` wraps the whole site.
-- **Loaders** — `/dashboard` and `/dashboard/activity` export `loader()` functions; pages read
+- **Loaders**: `/dashboard` and `/dashboard/activity` export `loader()` functions; pages read
   the result with `useLoaderData()`.
-- **Loading boundary** — `src/pages/dashboard/loading.tsx` renders while a navigation is loading.
-- **Client navigation** — `<Link>` keeps the shell and sidebar mounted.
+- **Loading boundary**: `src/pages/dashboard/loading.tsx` renders while a navigation is loading.
+- **Client navigation**: `<Link>` keeps the shell and sidebar mounted.
 
 ## Structure
 
@@ -39,7 +39,7 @@ src/
       index.tsx               # /dashboard
       activity.tsx            # /dashboard/activity
       loading.tsx             # loading boundary
-exo.config.ts
+jango.config.ts
 ```
 
 ## Next steps
@@ -50,10 +50,10 @@ exo.config.ts
 
 ## Scripts
 
-| Script       | Description                       |
-| ------------ | --------------------------------- |
-| `exo dev`    | Development server                |
-| `exo build`  | Production build                  |
-| `exo start`  | Serve the production build        |
-| `exo routes` | Show the route table              |
-| `exo check`  | Diagnose configuration and routes |
+| Script         | Description                       |
+| -------------- | --------------------------------- |
+| `jango dev`    | Development server                |
+| `jango build`  | Production build                  |
+| `jango start`  | Serve the production build        |
+| `jango routes` | Show the route table              |
+| `jango check`  | Diagnose configuration and routes |

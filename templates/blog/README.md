@@ -1,26 +1,26 @@
-# **EXO_APP_TITLE**
+# **JANGO_APP_TITLE**
 
-A blog built with [exo](https://github.com/fumaly/exo): server loaders, a dynamic article route,
+A blog built with [jango](https://github.com/fumaly/jango): server loaders, a dynamic article route,
 per-page metadata and a not-found boundary.
 
 ## Getting started
 
 ```bash
-__EXO_INSTALL_COMMAND__
-__EXO_DEV_COMMAND__
+__JANGO_INSTALL_COMMAND__
+__JANGO_DEV_COMMAND__
 ```
 
 Open http://localhost:3000, then try `/blog/rendering-model` and `/blog/does-not-exist`.
 
 ## What this template demonstrates
 
-- **Loaders** — `/` and `/blog/:slug` export `loader()` and read the result with
+- **Loaders**: `/` and `/blog/:slug` export `loader()` and read the result with
   `useLoaderData()`.
-- **Dynamic routes** — `src/pages/blog/[slug].tsx` maps to `/blog/:slug`.
-- **Not-found handling** — unknown slugs throw `notFound()` from the loader; the server responds
+- **Dynamic routes**: `src/pages/blog/[slug].tsx` maps to `/blog/:slug`.
+- **Not-found handling**: unknown slugs throw `notFound()` from the loader; the server responds
   with a 404 status and renders `src/pages/not-found.tsx`.
-- **Dynamic metadata** — the article sets its `<title>` and description with `useHead()`.
-- **Client navigation** — `<Link>` navigates without a full page reload.
+- **Dynamic metadata**: the article sets its `<title>` and description with `useHead()`.
+- **Client navigation**: `<Link>` navigates without a full page reload.
 
 ## Structure
 
@@ -46,10 +46,10 @@ src/
 
 ## Scripts
 
-| Script       | Description                       |
-| ------------ | --------------------------------- |
-| `exo dev`    | Development server                |
-| `exo build`  | Production build                  |
-| `exo start`  | Serve the production build        |
-| `exo routes` | Show the route table              |
-| `exo check`  | Diagnose configuration and routes |
+| Script         | Description                       |
+| -------------- | --------------------------------- |
+| `jango dev`    | Development server                |
+| `jango build`  | Production build                  |
+| `jango start`  | Serve the production build        |
+| `jango routes` | Show the route table              |
+| `jango check`  | Diagnose configuration and routes |

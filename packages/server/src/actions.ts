@@ -3,7 +3,7 @@
  *
  * Action modules live under `src/actions/` (or use a top-level
  * `"use server"` directive). The compiler generates stable ids from the
- * module path and export name; client stubs post to `/_exo/actions/<id>`.
+ * module path and export name; client stubs post to `/_jango/actions/<id>`.
  *
  * Security:
  * - only POST is accepted
@@ -14,16 +14,16 @@
  *   the compiler and bundler)
  */
 
-import { isNotFound, isRedirect } from '@fumaly/exo-router';
+import { isNotFound, isRedirect } from '@fumaly/jango-router';
 import {
   ACTION_KIND_HEADER,
   CSRF_COOKIE,
   decodePayload,
-  type ExoMode,
   encodePayload,
+  type JangoMode,
   MAX_ACTION_ARGS,
   PayloadError,
-} from '@fumaly/exo-shared';
+} from '@fumaly/jango-shared';
 import { ApiRouteError } from './api';
 import type { CookieJar } from './cookies';
 import { HttpError, RequestBodyTooLargeError } from './errors';
@@ -44,7 +44,7 @@ export interface InvokeActionOptions {
   registry: ActionRegistry;
   request: Request;
   cookies: CookieJar;
-  mode: ExoMode;
+  mode: JangoMode;
   maxArgs?: number;
   /** Per-action authorization hook. Return false to reject with 403. */
   authorize?: (id: string, request: Request) => boolean | Promise<boolean>;
@@ -55,7 +55,7 @@ export interface InvokeActionOptions {
 
 function actionErrorResponse(
   error: unknown,
-  mode: ExoMode,
+  mode: JangoMode,
   id: string,
   options: InvokeActionOptions,
 ): Response {
@@ -78,7 +78,7 @@ function actionErrorResponse(
   if (error instanceof RequestBodyTooLargeError) {
     return json(errorBody(error.message, 'BODY_TOO_LARGE'), { status: 413 });
   }
-  console.error(`[exo] Server action "${id}" failed:`, error);
+  console.error(`[jango] Server action "${id}" failed:`, error);
   return json(errorBody(publicErrorMessage(error, mode), 'ACTION_FAILED'), { status: 500 });
 }
 

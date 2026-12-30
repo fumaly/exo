@@ -1,10 +1,10 @@
-# @fumaly/exo
+# jango.js
 
-Exo is a full-stack JavaScript web framework, published as the `@fumaly/exo` package. It has JSX components, fine-grained reactivity, file-based routing, server-side rendering (SSR) and API routes, with its own runtime, renderer, router, dev server and build system. It does not depend on React, Vue, Svelte, Next.js, Nuxt, Remix or Vite.
+Jango is a full-stack JavaScript web framework, published as the `jango.js` package. It has JSX components, fine-grained reactivity, file-based routing, server-side rendering and API routes, plus its own runtime, renderer, router, dev server and build system. It does not depend on React, Vue, Svelte, Next.js, Nuxt, Remix or Vite.
 
 ```tsx
 // src/pages/index.tsx
-import { state } from '@fumaly/exo';
+import { state } from 'jango.js';
 
 export default function Home() {
   const count = state(0);
@@ -13,7 +13,7 @@ export default function Home() {
 }
 ```
 
-This page is rendered on the server and hydrated in the browser, with no configuration.
+The server renders this page and the browser hydrates it.
 
 ## Requirements
 
@@ -23,58 +23,58 @@ This page is rendered on the server and hydrated in the browser, with no configu
 ## Quick start
 
 ```bash
-npx @fumaly/exo create my-app
+npx create-jango-app my-app
 cd my-app
 npm run dev
 ```
 
-`exo create` is the official scaffolder. It installs dependencies for you and asks which template
-you want: `minimal`, `dashboard`, `blog` or `forms`.
-
-Prefer a non-interactive run? `npx @fumaly/exo create my-app --template dashboard --yes`.
-
-Open the printed URL (`http://localhost:3000` by default). The generated app includes pages, a
-reactive component, CSS, and a working layout.
-
-The package is named `@fumaly/exo` and its command is `exo`:
+`create-jango-app` is the standalone project generator. It installs dependencies and asks which template to use: `minimal`, `dashboard`, `blog` or `forms`. To skip the prompts:
 
 ```bash
-npm exec -- exo --version   # inside a project
-npx @fumaly/exo --version
+npx create-jango-app my-app --template dashboard --yes
 ```
+
+`jango create` runs the same generator and ships with the framework:
+
+```bash
+npx jango.js create my-app
+npm exec -- jango --version
+```
+
+See [Create a project](./docs/getting-started/create.md) for every option.
 
 ## Features
 
-- **Components:** TSX/JSX with exo's own automatic JSX runtime, context, keyed children, error boundaries and lifecycle hooks
-- **Reactivity:** `state()`, `signal()`, `effect()`, `memo()`, `computed()`, `batch()`, `untrack()` and `cleanup()`, with dependency tracking and batched updates
-- **Rendering:** deterministic SSR (`renderToString`), streaming shells (`renderToStream`), hydration with server data transfer, and a DOM renderer (`mount`, `render`, `hydrate`, `unmount`)
-- **Routing:** static, dynamic, catch-all and optional catch-all routes; nested layouts, route groups, loading/error/not-found boundaries; client navigation
-- **Data loading:** route loaders for pages and layouts, stale-while-revalidate caching, request deduplication, revalidation
-- **Server actions:** `"use server"` modules with generated client stubs, CSRF protection, validation hooks and server-only execution
-- **Forms:** `<Form>`/`<SubmitButton>`, pending and error states, redirect-after-submit, progressive enhancement
-- **Server:** standard `Request`/`Response`, middleware, cookies, signed sessions, JSON/redirect helpers, body limits, graceful shutdown
-- **API routes:** modules under `src/pages/api/` export a `Request`/`Response` handler for each HTTP method
-- **Dev server:** file watching, incremental rebuilds, server-side module swapping, error overlay and full-page reload fallback
-- **Production build:** code splitting, content hashing, CSS bundling, minification, source maps and server/client separation
-- **Plugins:** a small lifecycle API for configuration, source transforms, builds, dev startup and server startup
+- JSX components with Jango's automatic JSX runtime, context, keyed children, error boundaries and lifecycle hooks
+- Reactivity with `state()`, `signal()`, `effect()`, `memo()`, `computed()`, `batch()`, `untrack()` and `cleanup()`, including dependency tracking and batched updates
+- Deterministic SSR (`renderToString`), streaming shells (`renderToStream`), hydration with server data transfer, and a DOM renderer (`mount`, `render`, `hydrate`, `unmount`)
+- File-based routes: static, dynamic, catch-all and optional catch-all; nested layouts, route groups, loading/error/not-found boundaries; client navigation
+- Route loaders for pages and layouts, stale-while-revalidate caching, request deduplication and revalidation
+- Server actions in `"use server"` modules with generated client stubs, CSRF protection, validation hooks and server-only execution
+- Forms with `<Form>` and `<SubmitButton>`, pending and error states, redirect after submit, and progressive enhancement
+- A server built on standard `Request` and `Response`, with middleware, cookies, signed sessions, JSON and redirect helpers, body limits and graceful shutdown
+- API routes: modules under `src/pages/api/` export a handler for each HTTP method
+- A dev server with file watching, incremental rebuilds, server-side module swapping, an error overlay and full-page reload
+- A production build with code splitting, content hashing, CSS bundling, minification, source maps and server/client separation
+- A small plugin API for configuration, source transforms, builds, dev startup and server startup
 
 ## Commands
 
-| Command                       | Description                                                           |
-| ----------------------------- | --------------------------------------------------------------------- |
-| `exo create <name>`           | Create a project from a template (`--template`, `--dir`, `--install`) |
-| `exo dev`                     | Start the dev server (`--port`, `--host`, `--open`)                   |
-| `exo build`                   | Build for production into `dist/`                                     |
-| `exo start`                   | Start the production server (`--port`, `--host`)                      |
-| `exo routes`                  | List routes                                                           |
-| `exo inspect`                 | Show resolved config, routes and actions (`--json`)                   |
-| `exo check`                   | Validate config, routes and TypeScript (`--no-types`)                 |
-| `exo upgrade`                 | Update `@fumaly/exo` (`--dry-run`, `--no-install`)                    |
-| `exo --version`, `exo --help` | Show version or help                                                  |
+| Command                           | Description                                                           |
+| --------------------------------- | --------------------------------------------------------------------- |
+| `jango create <name>`             | Create a project from a template (`--template`, `--dir`, `--install`) |
+| `jango dev`                       | Start the dev server (`--port`, `--host`, `--open`)                   |
+| `jango build`                     | Build for production into `dist/`                                     |
+| `jango start`                     | Start the production server (`--port`, `--host`)                      |
+| `jango routes`                    | List routes                                                           |
+| `jango inspect`                   | Show resolved config, routes and actions (`--json`)                   |
+| `jango check`                     | Validate config, routes and TypeScript (`--no-types`)                 |
+| `jango upgrade`                   | Update `jango.js` (`--dry-run`, `--no-install`)                       |
+| `jango --version`, `jango --help` | Show version or help                                                  |
 
 ## Project structure
 
-A generated `minimal` project looks like this:
+A generated `minimal` project:
 
 ```bash
 src/
@@ -86,7 +86,7 @@ src/
     index.tsx          # /
     about.tsx          # /about
 public/                # static assets served from /
-exo.config.ts
+jango.config.ts
 tsconfig.json
 ```
 
@@ -119,18 +119,18 @@ An API route:
 ```ts
 // src/pages/api/posts.ts
 export function GET() {
-  return Response.json({ posts: ['hello-exo', 'reactivity'] });
+  return Response.json({ posts: ['hello-jango', 'reactivity'] });
 }
 ```
 
 ## Configuration
 
 ```ts
-// exo.config.ts
-import { defineConfig } from '@fumaly/exo';
+// jango.config.ts
+import { defineConfig } from 'jango.js';
 
 export default defineConfig({
-  app: { name: 'My exo Application' },
+  app: { name: 'My Jango Application' },
   server: { port: 3000, host: 'localhost' },
   build: { outDir: 'dist', minify: true },
 });
@@ -140,7 +140,7 @@ export default defineConfig({
 
 ```tsx
 // src/pages/blog/[slug].tsx
-import { useLoaderData, type LoaderContext } from '@fumaly/exo/router';
+import { useLoaderData, type LoaderContext } from 'jango.js/router';
 
 export async function loader({ params }: LoaderContext) {
   return await getPost(params.slug);
@@ -172,12 +172,12 @@ export async function createUser(formData: FormData) {
 
 ## Known limitations
 
-- Streaming sends a shell and async-component boundaries; there is no progressive hydration of streamed subtrees
-- HMR performs a full page reload, so component state is not preserved across edits
-- No server components in the React sense, no edge runtime target, no CSS preprocessor
-- `dangerouslySetInnerHTML` is intentionally unsupported
+- Streaming sends a shell and async-component boundaries, without progressive hydration of streamed subtrees.
+- HMR performs a full page reload, so component state is not preserved across edits.
+- No server components in the React sense, no edge runtime target, no CSS preprocessor.
+- `dangerouslySetInnerHTML` is intentionally unsupported.
 
-The [documentation](./docs/getting-started/introduction.md#limitations) describes the behavior in detail.
+The [documentation](./docs/getting-started/introduction.md#limitations) describes each one in detail.
 
 ## Examples
 
@@ -188,8 +188,7 @@ The [documentation](./docs/getting-started/introduction.md#limitations) describe
 - [`dashboard`](./examples/dashboard): nested layouts and layout/page loaders
 - [`forms`](./examples/forms): route actions and server action forms
 
-The scaffolding templates in `templates/` are the canonical starting points;
-the examples show individual features in isolation.
+The templates in `templates/` are the canonical starting points. The examples show individual features in isolation.
 
 ## Documentation
 
@@ -200,8 +199,8 @@ the examples show individual features in isolation.
 - [Architecture](./docs/architecture.md)
 - [Testing](./docs/development/testing.md)
 - [Benchmarks](./docs/development/benchmarks.md)
-- [Project creation with exo create](./docs/getting-started/create.md)
-- [Migration from v0.1.0 and v0.2.0](./docs/getting-started/migration.md)
+- [Create a project](./docs/getting-started/create.md)
+- [Migration guides](./docs/getting-started/migration.md)
 
 ## Contributing
 

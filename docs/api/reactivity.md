@@ -1,9 +1,9 @@
 # API reference: reactivity
 
-Import from `@fumaly/exo`:
+Import from `jango.js`:
 
 ```ts
-import { state, effect, memo, computed, cleanup, flushEffects } from '@fumaly/exo';
+import { state, effect, memo, computed, cleanup, flushEffects } from 'jango.js';
 ```
 
 ## `state(initial): State<T>`
@@ -15,7 +15,7 @@ interface State<T> {
 }
 ```
 
-Reactive value. Component bodies get per-instance caching (call order, hooks rules). Writes use `Object.is` semantics — same-value writes are ignored.
+Reactive value. Component bodies get per-instance caching (call order, hooks rules). Writes use `Object.is` semantics, so same-value writes are ignored.
 
 ## `effect(fn, options?): EffectHandle`
 

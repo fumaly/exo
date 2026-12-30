@@ -10,7 +10,12 @@
  * Each level is wrapped in a `LayoutIndexContext` provider and a route-level
  * `ErrorBoundary`, and the whole tree is wrapped in the route contexts.
  */
-import { type ComponentFunction, createElement, ErrorBoundary, type VNode } from '@fumaly/exo-core';
+import {
+  type ComponentFunction,
+  createElement,
+  ErrorBoundary,
+  type VNode,
+} from '@fumaly/jango-core';
 import {
   ActionDataContext,
   LayoutIndexContext,

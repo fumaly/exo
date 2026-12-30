@@ -1,7 +1,7 @@
-# API reference: client (`@fumaly/exo`)
+# API reference: client (`jango.js`)
 
 ```ts
-import { mount, render, hydrate, unmount } from '@fumaly/exo';
+import { mount, render, hydrate, unmount } from 'jango.js';
 ```
 
 ## `mount(app, container): MountHandle`
@@ -23,7 +23,7 @@ Alias of `mount` for VNode-level rendering.
 Attaches to existing server-rendered HTML (see [SSR and hydration](../concepts/ssr-and-hydration.md)). Requirements and behavior:
 
 - The container must contain the server markup (an empty container falls back to `mount`).
-- Event listeners and reactive effects attach to the existing DOM nodes — nodes are preserved, not re-created.
+- Event listeners and reactive effects attach to the existing DOM nodes: nodes are preserved, not re-created.
 - Mismatched subtrees are replaced by client-rendered fallbacks (development warning included).
 - Unconsumed server nodes are removed with a warning.
 

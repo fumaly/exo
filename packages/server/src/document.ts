@@ -1,13 +1,13 @@
 /**
  * HTML document shell around server-rendered page content.
  *
- * The page tree is rendered inside `<div id="exo-app">`, the hydration root.
+ * The page tree is rendered inside `<div id="jango-app">`, the hydration root.
  * SSR state (route, loader data, action data) is embedded as JSON for the
  * client router; the JSON is escaped so it cannot break out of the script.
  */
-import { type HeadCollector, serializeHead } from '@fumaly/exo-core';
-import type { PageMetadata, RouteData, RouteParams } from '@fumaly/exo-router';
-import { ACTION_GLOBAL, DATA_GLOBAL, ROUTE_GLOBAL } from '@fumaly/exo-shared';
+import { type HeadCollector, serializeHead } from '@fumaly/jango-core';
+import type { PageMetadata, RouteData, RouteParams } from '@fumaly/jango-router';
+import { ACTION_GLOBAL, DATA_GLOBAL, ROUTE_GLOBAL } from '@fumaly/jango-shared';
 import { escapeAttr, escapeText } from './serialize';
 
 export interface DocumentState {
@@ -50,7 +50,7 @@ export function serializeInlineJson(value: unknown): string {
 /** The page document. */
 export function renderDocument(options: DocumentOptions): string {
   const cssLinks = options.css
-    .map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}" data-exo-css>`)
+    .map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}" data-jango-css>`)
     .join('');
   const script = options.script
     ? `<script type="module" src="${escapeAttr(options.script)}"></script>`
@@ -88,7 +88,7 @@ ${head.linkHtml}
 ${cssLinks}
 </head>
 <body${head.bodyAttributes}>
-<div id="exo-app">${options.body}</div>
+<div id="jango-app">${options.body}</div>
 ${stateScript}${script}${devScript}
 </body>
 </html>`;

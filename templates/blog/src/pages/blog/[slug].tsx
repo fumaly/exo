@@ -1,5 +1,5 @@
-import { component, useHead } from '@fumaly/exo';
-import { Link, type LoaderContext, notFound, useLoaderData, useParams } from '@fumaly/exo/router';
+import { component, useHead } from 'jango.js';
+import { Link, type LoaderContext, notFound, useLoaderData, useParams } from 'jango.js/router';
 import { findPost, formatDate, listPosts, type Post } from '../../lib/posts';
 
 interface ArticleData {
@@ -31,7 +31,7 @@ export default component(function Article() {
   // Dynamic metadata: the module-level `metadata` export cannot depend on
   // loader data, so the article sets its own head values while rendering.
   useHead({
-    title: `${post.title} — __EXO_APP_TITLE__`,
+    title: `${post.title} | __JANGO_APP_TITLE__`,
     description: post.excerpt,
     meta: [{ property: 'og:type', content: 'article' }],
   });

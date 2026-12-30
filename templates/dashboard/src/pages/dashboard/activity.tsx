@@ -1,5 +1,5 @@
-import { component } from '@fumaly/exo';
-import { useLoaderData } from '@fumaly/exo/router';
+import { component } from 'jango.js';
+import { useLoaderData } from 'jango.js/router';
 import { type ActivityEntry, activity } from '../../lib/dashboard-data';
 
 export const metadata = {

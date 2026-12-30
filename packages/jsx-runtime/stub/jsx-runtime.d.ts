@@ -1,5 +1,5 @@
 /**
- * Repository typecheck entry for the "@fumaly/exo/jsx-runtime" subpath.
+ * Repository typecheck entry for the "jango.js/jsx-runtime" subpath.
  *
  * TypeScript's JSX namespace resolution only consults declaration-file
  * modules, so `tsconfig.json` paths map the subpath here during development.

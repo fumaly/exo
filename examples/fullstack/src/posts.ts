@@ -7,14 +7,14 @@ export interface Post {
 
 export const posts: Post[] = [
   {
-    slug: 'hello-exo',
-    title: 'Hello, @fumaly/exo',
+    slug: 'hello-jango',
+    title: 'Hello, jango.js',
     excerpt: 'Why this framework exists.',
-    body: '@fumaly/exo is a standalone full-stack framework: its own JSX runtime, reactivity, renderer, router and build system.',
+    body: 'jango.js is a standalone full-stack framework: its own JSX runtime, reactivity, renderer, router and build system.',
   },
   {
     slug: 'reactivity',
-    title: 'Reactivity in @fumaly/exo',
+    title: 'Reactivity in jango.js',
     excerpt: 'state, effect, memo and computed.',
     body: 'Components read reactive values during render; when those values change, the component re-renders and the DOM is patched.',
   },

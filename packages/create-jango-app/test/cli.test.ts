@@ -3,13 +3,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { afterAll, describe, expect, it } from 'vitest';
-import { runCli } from '../src/scaffold/cli.js';
-import type { ScaffoldResult } from '../src/scaffold/scaffold.js';
+import { runCli } from '../src/cli.js';
+import type { ScaffoldResult } from '../src/scaffold.js';
 import { VERSION } from '../src/version.js';
 
 const tempDirs: string[] = [];
 async function tempDir(): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), 'exo-create-cli-'));
+  const dir = await mkdtemp(path.join(tmpdir(), 'jango-create-cli-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -118,7 +118,7 @@ describe('runCli non-interactive', () => {
     const cwd = await tempDir();
     const { code, out } = await run(['--help'], cwd);
     expect(code).toBe(0);
-    expect(out).toContain('exo create [project-name] [options]');
+    expect(out).toContain('jango create [project-name] [options]');
     expect(out).toContain('--template <name>');
     expect(out).toContain('minimal, dashboard, blog, forms');
   });
@@ -153,7 +153,7 @@ describe('runCli non-interactive', () => {
     );
     expect(err).toBe('');
     expect(code).toBe(0);
-    expect(out).toContain('exo application created successfully!');
+    expect(out).toContain('jango application created successfully!');
     expect(out).toContain('cd demo-app');
     expect(out).toContain('npm install');
     expect(out).toContain('npm run dev');
@@ -200,7 +200,7 @@ describe('runCli interactive', () => {
     ]);
 
     expect(code).toBe(0);
-    expect(out).toContain('exo application created successfully!');
+    expect(out).toContain('jango application created successfully!');
     expect(options).not.toBeNull();
     expect(options).toMatchObject({
       projectName: 'My App',
@@ -283,6 +283,6 @@ describe('runCli interactive', () => {
     });
     expect(code).toBe(0);
     expect(out).not.toContain('Project name');
-    expect((await stat(path.join(cwd, 'quiet-app', 'exo.config.ts'))).isFile()).toBe(true);
+    expect((await stat(path.join(cwd, 'quiet-app', 'jango.config.ts'))).isFile()).toBe(true);
   });
 });

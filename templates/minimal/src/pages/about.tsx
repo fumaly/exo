@@ -1,5 +1,5 @@
-import { component } from '@fumaly/exo';
-import { Link } from '@fumaly/exo/router';
+import { component } from 'jango.js';
+import { Link } from 'jango.js/router';
 
 export const metadata = {
   title: 'About',
@@ -19,13 +19,13 @@ export default component(function About() {
       </p>
       <ul>
         <li>
-          <code>src/app.tsx</code> — the document shell wrapped around every page.
+          <code>src/app.tsx</code>: the document shell wrapped around every page.
         </li>
         <li>
-          <code>src/components</code> — reusable components.
+          <code>src/components</code>: reusable components.
         </li>
         <li>
-          <code>exo.config.ts</code> — application name, ports and build options.
+          <code>jango.config.ts</code>: application name, ports and build options.
         </li>
       </ul>
       <p>

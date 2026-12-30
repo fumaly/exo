@@ -1,4 +1,4 @@
-import { component } from '@fumaly/exo';
+import { component } from 'jango.js';
 import type { Project } from '../lib/dashboard-data';
 
 const LABELS: Record<Project['status'], string> = {

@@ -21,10 +21,10 @@ export class RedirectError extends Error {
 /** Throw a redirect. Never returns. */
 export function redirect(location: string, status = 303): never {
   if (typeof location !== 'string' || location.length === 0) {
-    throw new TypeError('[exo] redirect() requires a non-empty location.');
+    throw new TypeError('[jango] redirect() requires a non-empty location.');
   }
   if (status < 300 || status > 399) {
-    throw new TypeError(`[exo] redirect() status must be a 3xx code, received ${status}.`);
+    throw new TypeError(`[jango] redirect() status must be a 3xx code, received ${status}.`);
   }
   throw new RedirectError(location, status);
 }

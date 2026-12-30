@@ -90,7 +90,7 @@ describe('production build', () => {
   });
 
   it('fails with a clear error when no pages exist', async () => {
-    const empty = await mkdtemp(path.join(tmpdir(), 'exo-empty-'));
+    const empty = await mkdtemp(path.join(tmpdir(), 'jango-empty-'));
     const pathMod = await import('node:path');
     await expect(
       buildProject({
@@ -118,7 +118,7 @@ describe('production server', () => {
   beforeAll(async () => {
     server = spawn(process.execPath, [path.join(outDir, 'server', 'entry.js')], {
       cwd: appDir,
-      env: { ...process.env, EXO_PORT: '4173', EXO_HOST: 'localhost' },
+      env: { ...process.env, JANGO_PORT: '4173', JANGO_HOST: 'localhost' },
       stdio: 'pipe',
     });
     baseUrl = 'http://localhost:4173';
@@ -137,10 +137,10 @@ describe('production server', () => {
     expect(html.indexOf('class="app"')).toBeGreaterThan(-1);
     // hydration entry is referenced
     expect(html).toMatch(
-      /<script type="module" src="\/chunks\/exo-page-index-[^"]+\.js"><\/script>/,
+      /<script type="module" src="\/chunks\/jango-page-index-[^"]+\.js"><\/script>/,
     );
     // CSS is linked
-    expect(html).toMatch(/<link rel="stylesheet" href="\/chunks\/[^"]+\.css" data-exo-css>/);
+    expect(html).toMatch(/<link rel="stylesheet" href="\/chunks\/[^"]+\.css" data-jango-css>/);
   });
 
   it('renders pages with metadata titles', async () => {
@@ -170,10 +170,10 @@ describe('production server', () => {
     const response = await fetch(`${baseUrl}/api/echo`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ hello: 'exo' }),
+      body: JSON.stringify({ hello: 'jango' }),
     });
     expect(response.status).toBe(201);
-    expect(await response.json()).toEqual({ echo: { hello: 'exo' } });
+    expect(await response.json()).toEqual({ echo: { hello: 'jango' } });
   });
 
   it('serves JSON 404s for unknown API routes', async () => {
@@ -192,7 +192,7 @@ describe('production server', () => {
     expect(response.headers.get('cache-control')).toContain('immutable');
     const js = await response.text();
     expect(js).toContain('hydrate');
-    expect(js).not.toContain('@fumaly/exo/server'); // server code must not leak
+    expect(js).not.toContain('jango.js/server'); // server code must not leak
     expect(js).not.toContain('node:fs');
   });
 

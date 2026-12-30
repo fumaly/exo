@@ -1,5 +1,5 @@
 /**
- * Argument parsing and validation for `exo create`.
+ * Argument parsing and validation for `jango create`.
  *
  * Parsing is deliberately strict: unknown options, missing values and
  * contradictory flags are reported instead of being ignored.
@@ -182,10 +182,13 @@ function splitFlag(arg: string): [string, string | undefined] {
   return [arg.slice(0, equals), arg.slice(equals + 1)];
 }
 
-export const HELP_TEXT = `exo create — create a new exo application
+export const HELP_TEXT = `Create a new Jango application.
 
 Usage:
-  exo create [project-name] [options]
+  create-jango-app [project-name] [options]
+  jango create [project-name] [options]
+
+Both commands accept the same options.
 
 Options:
   -t, --template <name>        Template: ${TEMPLATE_NAMES.join(', ')} (default: minimal)
@@ -197,14 +200,15 @@ Options:
       --git                    Initialize a git repository
       --no-git                 Skip git initialization
   -h, --help                   Show this help
-  -v, --version                Show the exo version
+  -v, --version                Show the version
 
 Examples:
-  npx @fumaly/exo create my-app
-  npx @fumaly/exo create my-app --template dashboard
-  npx @fumaly/exo create my-app --template blog --no-install
-  npx @fumaly/exo create my-app --template forms --package-manager pnpm
-  npx @fumaly/exo create my-app --yes
+  npx create-jango-app my-app
+  npx create-jango-app my-app --template dashboard
+  npx create-jango-app my-app --template blog --no-install
+  npx create-jango-app my-app --template forms --package-manager pnpm
+  npx create-jango-app my-app --yes
+  npx jango.js create my-app
 
-Documentation: https://github.com/fumaly/exo
+Documentation: https://github.com/fumaly/jango
 `;

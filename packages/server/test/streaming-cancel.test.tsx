@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
-/** @jsxImportSource @fumaly/exo */
+/** @jsxImportSource jango.js */
 
 /**
  * Streaming SSR tests. Regression: a cancelled stream kept rendering the rest
  * of the tree (and could error on a closed controller) instead of stopping.
  */
 
-import { component } from '@fumaly/exo';
-import { renderToStream, renderToString } from '@fumaly/exo/server';
-import type { ComponentFunction } from '@fumaly/exo-shared';
+import type { ComponentFunction } from '@fumaly/jango-shared';
+import { component } from 'jango.js';
+import { renderToStream, renderToString } from 'jango.js/server';
 import { describe, expect, it } from 'vitest';
 
 const decoder = new TextDecoder();
@@ -31,7 +31,7 @@ describe('renderToStream', () => {
     expect(html).toContain('<div>');
     expect(html).toContain('<p>fast</p>');
     expect(html).toContain('<p>slow</p>');
-    expect(html).toContain('exo-async');
+    expect(html).toContain('jango-async');
   });
 
   it('stops rendering after the consumer cancels', async () => {

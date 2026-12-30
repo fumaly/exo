@@ -11,7 +11,7 @@
  * on both the server and the client. Event-handler errors are not caught
  * (they happen outside of a render pass); handle those in the handler.
  */
-import type { ComponentFunction, RenderResult } from '@fumaly/exo-shared';
+import type { ComponentFunction, RenderResult } from '@fumaly/jango-shared';
 
 export type ErrorBoundaryFallback =
   RenderResult | ((error: unknown, reset: () => void) => RenderResult);
@@ -25,7 +25,7 @@ export interface ErrorBoundaryProps {
 }
 
 export interface ErrorBoundaryComponent extends ComponentFunction<ErrorBoundaryProps> {
-  readonly __exoErrorBoundary: true;
+  readonly __jangoErrorBoundary: true;
 }
 
 /**
@@ -35,14 +35,15 @@ export interface ErrorBoundaryComponent extends ComponentFunction<ErrorBoundaryP
  */
 export const ErrorBoundary: ErrorBoundaryComponent = Object.assign(
   (props: ErrorBoundaryProps): RenderResult => props.children,
-  { __exoErrorBoundary: true as const },
+  { __jangoErrorBoundary: true as const },
 );
 Object.defineProperty(ErrorBoundary, 'displayName', { value: 'ErrorBoundary' });
 
 /** True when a component function is an error boundary. */
 export function isErrorBoundary(fn: unknown): fn is ErrorBoundaryComponent {
   return (
-    typeof fn === 'function' && (fn as { __exoErrorBoundary?: boolean }).__exoErrorBoundary === true
+    typeof fn === 'function' &&
+    (fn as { __jangoErrorBoundary?: boolean }).__jangoErrorBoundary === true
   );
 }
 

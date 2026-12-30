@@ -3,10 +3,10 @@
  * Shared by the CLI, bundler and server entry points.
  */
 
-import type { ExoPlugin } from './plugins';
+import type { JangoPlugin } from './plugins';
 
 export interface AppConfig {
-  /** Document title. Defaults to "<name> — @fumaly/exo". */
+  /** Document title. Defaults to "<name> | jango.js". */
   name?: string;
   /** Meta description. */
   description?: string;
@@ -62,13 +62,13 @@ export interface UserConfig {
   data?: DataConfig;
   security?: SecurityConfig;
   /** Framework plugins, run in declaration order. */
-  plugins?: ExoPlugin[];
+  plugins?: JangoPlugin[];
 }
 
-export type ExoMode = 'development' | 'production';
+export type JangoMode = 'development' | 'production';
 
 export interface ResolvedConfig {
-  mode: ExoMode;
+  mode: JangoMode;
   /** Absolute project root. */
   root: string;
   srcDir: string;
@@ -81,14 +81,14 @@ export interface ResolvedConfig {
   build: { outDir: string; minify: boolean; sourcemap: boolean; target: 'es2022' | 'esnext' };
   data: { staleTime: number };
   security: { csp: boolean; allowNoOrigin: boolean };
-  plugins: ExoPlugin[];
+  plugins: JangoPlugin[];
 }
 
-export const DEFAULT_APP_NAME = 'exo Application';
+export const DEFAULT_APP_NAME = 'jango Application';
 export const DEFAULT_DEV_PORT = 3000;
 export const DEFAULT_HOST = 'localhost';
 
-/** Identity helper giving full type inference for `exo.config.ts`. */
+/** Identity helper giving full type inference for `jango.config.ts`. */
 export function defineConfig(config: UserConfig): UserConfig {
   return config;
 }
@@ -151,7 +151,7 @@ function checkOutDir(field: string, value: unknown): string {
  * Validate a raw parsed config value. Unknown top-level keys are rejected so
  * typos surface early instead of being silently ignored.
  */
-export function validateUserConfig(raw: unknown, sourceLabel = 'exo.config.ts'): UserConfig {
+export function validateUserConfig(raw: unknown, sourceLabel = 'jango.config.ts'): UserConfig {
   if (raw === undefined || raw === null) {
     return {};
   }
@@ -302,7 +302,7 @@ export function validateUserConfig(raw: unknown, sourceLabel = 'exo.config.ts'):
         );
       }
     });
-    config.plugins = raw.plugins as unknown as ExoPlugin[];
+    config.plugins = raw.plugins as unknown as JangoPlugin[];
   }
   if (raw.security !== undefined) {
     if (!isRecord(raw.security)) throw new ConfigError('security must be an object.', 'security');
@@ -324,9 +324,9 @@ export function validateUserConfig(raw: unknown, sourceLabel = 'exo.config.ts'):
 
 export interface ResolveConfigOptions {
   root: string;
-  mode: ExoMode;
-  /** Environment overrides (EXO_PORT / EXO_HOST). */
-  env?: { EXO_PORT?: string; EXO_HOST?: string };
+  mode: JangoMode;
+  /** Environment overrides (JANGO_PORT / JANGO_HOST). */
+  env?: { JANGO_PORT?: string; JANGO_HOST?: string };
   /** CLI flag overrides, applied last. */
   overrides?: { port?: number; host?: string; open?: boolean; outDir?: string };
 }
@@ -337,11 +337,11 @@ export interface ResolveConfigOptions {
  */
 export function resolveConfig(user: UserConfig, options: ResolveConfigOptions): ResolvedConfig {
   const { root, mode } = options;
-  const envPort = options.env?.EXO_PORT ? Number.parseInt(options.env.EXO_PORT, 10) : undefined;
-  if (options.env?.EXO_PORT !== undefined && (envPort === undefined || Number.isNaN(envPort))) {
+  const envPort = options.env?.JANGO_PORT ? Number.parseInt(options.env.JANGO_PORT, 10) : undefined;
+  if (options.env?.JANGO_PORT !== undefined && (envPort === undefined || Number.isNaN(envPort))) {
     throw new ConfigError(
-      `EXO_PORT must be an integer, received ${JSON.stringify(options.env.EXO_PORT)}.`,
-      'EXO_PORT',
+      `JANGO_PORT must be an integer, received ${JSON.stringify(options.env.JANGO_PORT)}.`,
+      'JANGO_PORT',
     );
   }
 
@@ -350,7 +350,7 @@ export function resolveConfig(user: UserConfig, options: ResolveConfigOptions): 
     options.overrides?.port ?? envPort ?? user.dev?.port ?? user.server?.port ?? DEFAULT_DEV_PORT;
   const host =
     options.overrides?.host ??
-    options.env?.EXO_HOST ??
+    options.env?.JANGO_HOST ??
     user.dev?.host ??
     user.server?.host ??
     DEFAULT_HOST;

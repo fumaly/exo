@@ -1,34 +1,13 @@
 /**
- * @fumaly/exo — public runtime entry.
+ * jango.js public runtime entry.
  *
  * Components, JSX, reactivity, context, lifecycle, head management and the
- * client DOM renderer. The router lives in "@fumaly/exo/router"; the HTTP
+ * client DOM renderer. The router lives in "jango.js/router"; the HTTP
  * server, SSR, cookies, sessions and server actions live in
- * "@fumaly/exo/server".
+ * "jango.js/server".
  */
 
-export {
-  createRouter,
-  Form,
-  isNotFound,
-  Link,
-  NotFoundError,
-  navigate,
-  notFound,
-  RouterRoot,
-  SubmitButton,
-  useActionData,
-  useFormError,
-  useFormStatus,
-  useLoaderData,
-  useMetadata,
-  useNavigation,
-  useParams,
-  useQuery,
-  useRoute,
-  useRouter,
-} from '@fumaly/exo/router';
-export { hydrate, type MountHandle, mount, render, unmount } from '@fumaly/exo-client';
+export { hydrate, type MountHandle, mount, render, unmount } from '@fumaly/jango-client';
 export {
   applyHeadCollector,
   applyHeadConfig,
@@ -52,7 +31,6 @@ export {
   type ErrorBoundaryComponent,
   type ErrorBoundaryFallback,
   type ErrorBoundaryProps,
-  type ExoComponent,
   effect,
   Fragment,
   flushEffects,
@@ -65,10 +43,11 @@ export {
   isContextProvider,
   isElementVNode,
   isErrorBoundary,
-  isExoComponent,
   isFragmentVNode,
+  isJangoComponent,
   isTextVNode,
   isValidElement,
+  type JangoComponent,
   type Key,
   type Memo,
   memo,
@@ -94,11 +73,11 @@ export {
   useHead,
   type VNode,
   withEnvironment,
-} from '@fumaly/exo-core';
+} from '@fumaly/jango-core';
 // The automatic JSX runtime resolves against the main entry when users
-// compile with jsxImportSource "@fumaly/exo".
-export { jsx, jsxs } from '@fumaly/exo-jsx-runtime';
-export { jsxDEV } from '@fumaly/exo-jsx-runtime/dev';
+// compile with jsxImportSource "jango.js".
+export { jsx, jsxs } from '@fumaly/jango-jsx-runtime';
+export { jsxDEV } from '@fumaly/jango-jsx-runtime/dev';
 export {
   decodePayload,
   decodePayloadJson,
@@ -106,4 +85,25 @@ export {
   encodePayload,
   encodePayloadJson,
   type UserConfig,
-} from '@fumaly/exo-shared';
+} from '@fumaly/jango-shared';
+export {
+  createRouter,
+  Form,
+  isNotFound,
+  Link,
+  NotFoundError,
+  navigate,
+  notFound,
+  RouterRoot,
+  SubmitButton,
+  useActionData,
+  useFormError,
+  useFormStatus,
+  useLoaderData,
+  useMetadata,
+  useNavigation,
+  useParams,
+  useQuery,
+  useRoute,
+  useRouter,
+} from 'jango.js/router';

@@ -3,19 +3,19 @@
  */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { BuildPluginContext, ExoPlugin, ImportTransformResult } from '@fumaly/exo-shared';
-import { orderPlugins, pluginError } from '@fumaly/exo-shared';
+import type { BuildPluginContext, ImportTransformResult, JangoPlugin } from '@fumaly/jango-shared';
+import { orderPlugins, pluginError } from '@fumaly/jango-shared';
 import type * as esbuild from 'esbuild';
 
 const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
 
 /** Transform project source with each plugin's `transform` hook, in order. */
-export function frameworkTransformPlugin(plugins: readonly ExoPlugin[]): esbuild.Plugin {
+export function frameworkTransformPlugin(plugins: readonly JangoPlugin[]): esbuild.Plugin {
   const transforms = orderPlugins(plugins).filter(
     (plugin) => typeof plugin.transform === 'function',
   );
   return {
-    name: 'exo-framework-plugins',
+    name: 'jango-framework-plugins',
     setup(build) {
       if (transforms.length === 0) {
         return;
@@ -53,8 +53,8 @@ export function frameworkTransformPlugin(plugins: readonly ExoPlugin[]): esbuild
 
 /** Run one hook across plugins, wrapping failures with the plugin name. */
 export async function runPluginHook(
-  plugins: readonly ExoPlugin[],
-  hook: keyof ExoPlugin,
+  plugins: readonly JangoPlugin[],
+  hook: keyof JangoPlugin,
   ...args: unknown[]
 ): Promise<void> {
   for (const plugin of orderPlugins(plugins)) {

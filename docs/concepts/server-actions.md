@@ -26,7 +26,7 @@ Import the action into a page or component and pass it to `<Form>`:
 
 ```tsx
 // src/pages/users/new.tsx
-import { Form, SubmitButton, useActionData } from '@fumaly/exo/router';
+import { Form, SubmitButton, useActionData } from 'jango.js/router';
 import { createUser } from '../../actions/user';
 
 export default function NewUser() {
@@ -41,7 +41,7 @@ export default function NewUser() {
 }
 ```
 
-The compiler replaces the imported implementation with a client stub that POSTs the serialized arguments to `/_exo/actions/<id>`. The server resolves the id in its own registry, runs the implementation and serializes the result. `<Form>` applies the result to `useActionData()` and revalidates loader data.
+The compiler replaces the imported implementation with a client stub that POSTs the serialized arguments to `/_jango/actions/<id>`. The server resolves the id in its own registry, runs the implementation and serializes the result. `<Form>` applies the result to `useActionData()` and revalidates loader data.
 
 Server action forms require JavaScript because the stub lives in the client bundle. For a form that must submit without JavaScript, export a route `action` from the page instead; see [Forms](./forms.md).
 
@@ -54,25 +54,25 @@ const result = await createUser(formData);
 
 ## Serialization
 
-- Arguments are serialized with exo's payload codec: primitives, plain objects, arrays, `Date`, `Map`, `Set` and `FormData` are supported.
+- Arguments are serialized with Jango's payload codec: primitives, plain objects, arrays, `Date`, `Map`, `Set` and `FormData` are supported.
 - `FormData` is transmitted as multipart form data, so file uploads work.
 - Returned values must be serializable. Redirects are handled specially.
 - Throwing `redirect()` from an action redirects after the mutation.
 
 ## Security
 
-Server actions are security-sensitive. exo enforces:
+Server actions are security-sensitive. Jango enforces:
 
-- **Server-only code:** action modules are replaced by stubs for the client build; importing Node built-ins or `@fumaly/exo/server` from client code fails the build.
-- **CSRF:** action requests require a same-origin request (or an allowed `Origin`) and, for browser calls, a double-submit token from the readable `exo_csrf` cookie. Set `security.allowNoOrigin` only for controlled non-browser clients.
+- **Server-only code:** action modules are replaced by stubs for the client build; importing Node built-ins or `jango.js/server` from client code fails the build.
+- **CSRF:** action requests require a same-origin request (or an allowed `Origin`) and, for browser calls, a double-submit token from the readable `jango_csrf` cookie. Set `security.allowNoOrigin` only for controlled non-browser clients.
 - **Body limits:** requests larger than `server.bodyLimit` (default 1 MiB) receive `413` before parsing.
 - **Method restrictions:** actions only accept `POST`.
 - **Error safety:** internal errors are not sent to the browser in production; use the returned status/error payload for expected failures.
-- **Authorization:** exo does not trust client-provided roles. Read the session server-side inside the action and reject unauthorized calls.
+- **Authorization:** Jango does not trust client-provided roles. Read the session server-side inside the action and reject unauthorized calls.
 
 ```ts
 'use server';
-import { getRequestContext, loadSession } from '@fumaly/exo/server';
+import { getRequestContext, loadSession } from 'jango.js/server';
 
 export async function deletePost(id: string) {
   const { cookies } = getRequestContext();

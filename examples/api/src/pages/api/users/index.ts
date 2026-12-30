@@ -1,6 +1,6 @@
 import { create, users } from '../../../users';
 
-/** GET /api/users — list users, supports ?limit=n */
+/** GET /api/users lists users. Supports ?limit=n. */
 export function GET({ query }: { query: URLSearchParams }) {
   const limitRaw = query.get('limit');
   if (limitRaw !== null) {
@@ -13,7 +13,7 @@ export function GET({ query }: { query: URLSearchParams }) {
   return Response.json({ users });
 }
 
-/** POST /api/users — create a user from a JSON body */
+/** POST /api/users creates a user from a JSON body. */
 export async function POST({ request }: { request: Request }) {
   let body: unknown;
   try {

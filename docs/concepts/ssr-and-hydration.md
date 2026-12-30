@@ -1,18 +1,18 @@
 # SSR and hydration
 
-@fumaly/exo renders pages on the server and hydrates them in the browser.
+jango.js renders pages on the server and hydrates them in the browser.
 
 ## The pipeline
 
 1. A request for a page route arrives at the dev or production server.
 2. Middleware runs, route loaders resolve layout and page data, and redirects are followed.
 3. The route tree (app wrapper, layouts, page) renders to HTML with `renderPageToString`, which awaits async components and collects `useHead()` values.
-4. The document wraps the output in `<div id="exo-app">`, injects head metadata, CSS links, a CSRF token and a module script for the page's client entry.
-5. The initial payload (route, params, query, status, loader data, action data, metadata) is serialized into `window.__EXO_DATA__` and `window.__EXO_ROUTE__`.
+4. The document wraps the output in `<div id="jango-app">`, injects head metadata, CSS links, a CSRF token and a module script for the page's client entry.
+5. The initial payload (route, params, query, status, loader data, action data, metadata) is serialized into `window.__JANGO_DATA__` and `window.__JANGO_ROUTE__`.
 6. In the browser, the page entry creates the router with that initial state and calls `hydrate(createElement(RouterRoot, { router }), root)`.
 
 ```text
-server HTML:  <div id="exo-app"><button id="count">clicks: 1</button></div>
+server HTML:  <div id="jango-app"><button id="count">clicks: 1</button></div>
               + serialized loader data
               + <script type="module" src="/chunks/page-index-HASH.js">
 browser:      hydrate(...) attaches listeners and reactive effects to the same nodes
@@ -21,12 +21,12 @@ browser:      hydrate(...) attaches listeners and reactive effects to the same n
 ## Server rendering APIs
 
 ```ts
-import { renderToString, renderPageToString, renderToStream } from '@fumaly/exo/server';
+import { renderToString, renderPageToString, renderToStream } from 'jango.js/server';
 ```
 
-- `renderToString(vnode)` — synchronous, escaped HTML. Components must return synchronously.
-- `renderPageToString(vnode, { head })` — awaits async components, returns `{ html, head }` with head values collected from `useHead()`.
-- `renderToStream(vnode)` — returns a `ReadableStream<Uint8Array>` of the application body.
+- `renderToString(vnode)`: synchronous, escaped HTML. Components must return synchronously.
+- `renderPageToString(vnode, { head })`: awaits async components, returns `{ html, head }` with head values collected from `useHead()`.
+- `renderToStream(vnode)`: returns a `ReadableStream<Uint8Array>` of the application body.
 
 `renderToString` disables effects, so reactive reads always produce the current value. Output is deterministic for the same tree and values.
 
@@ -51,7 +51,7 @@ Hydration keeps the server's DOM nodes and attaches event listeners and reactive
 
 ## Async components and streaming
 
-A component may return a promise. During `renderPageToString` the server awaits it. During streaming the async result is emitted as a chunk between `<!--exo-async-->` and `<!--exo-async-end-->` markers.
+A component may return a promise. During `renderPageToString` the server awaits it. During streaming the async result is emitted as a chunk between `<!--jango-async-->` and `<!--jango-async-end-->` markers.
 
 Compatibility contract for streaming:
 
@@ -65,7 +65,7 @@ Compatibility contract for streaming:
 The client API is available directly:
 
 ```ts
-import { mount, unmount } from '@fumaly/exo';
+import { mount, unmount } from 'jango.js';
 
 const handle = mount(App, document.getElementById('app')!);
 // later

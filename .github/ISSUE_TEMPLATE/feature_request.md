@@ -1,7 +1,7 @@
 ---
 
 name: Feature request
-about: Suggest a new capability for @fumaly/exo
+about: Suggest a new capability for jango.js
 title: "[feature] "
 labels: enhancement
 assignees: ''
@@ -9,7 +9,7 @@ assignees: ''
 
 **Problem**
 
-<!-- What are you trying to build that @fumaly/exo currently cannot do? -->
+<!-- What are you trying to build that jango.js currently cannot do? -->
 
 **Proposed solution**
 

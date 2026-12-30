@@ -10,7 +10,7 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { actionId, analyzeModule } from '@fumaly/exo-compiler';
+import { actionId, analyzeModule } from '@fumaly/jango-compiler';
 
 export interface ActionExportInfo {
   name: string;
@@ -26,7 +26,7 @@ export interface ActionModuleInfo {
 }
 
 const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx']);
-const IGNORED_DIRS = new Set(['node_modules', 'dist', '.git', '.exo', 'coverage']);
+const IGNORED_DIRS = new Set(['node_modules', 'dist', '.git', '.jango', 'coverage']);
 
 function isSourceFile(name: string): boolean {
   if (name.endsWith('.d.ts')) {

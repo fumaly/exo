@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** @jsxImportSource @fumaly/exo */
+/** @jsxImportSource jango.js */
 
 /**
  * Client router regression tests:
@@ -8,8 +8,8 @@
  * - the document title always follows the route (or the app name fallback)
  */
 
-import { component, h, mount, unmount } from '@fumaly/exo';
-import { type ClientRoute, createRouter, Form, RouterRoot } from '@fumaly/exo/router';
+import { component, h, mount, unmount } from 'jango.js';
+import { type ClientRoute, createRouter, Form, RouterRoot } from 'jango.js/router';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const initial = {
@@ -154,7 +154,7 @@ describe('GET forms', () => {
     mount(h(RouterRoot, { router }), root);
 
     const field = root.querySelector('input') as HTMLInputElement;
-    field.value = 'exo rocks';
+    field.value = 'jango rocks';
     root
       .querySelector('form')!
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
@@ -163,8 +163,8 @@ describe('GET forms', () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]?.init?.method ?? 'GET').toBe('GET');
     expect(calls[0]?.init?.body).toBeUndefined();
-    expect(decodeURIComponent(String(calls[0]?.url))).toContain('q=exo+rocks');
-    expect(window.location.search).toBe('?q=exo+rocks');
+    expect(decodeURIComponent(String(calls[0]?.url))).toContain('q=jango+rocks');
+    expect(window.location.search).toBe('?q=jango+rocks');
   });
 });
 
@@ -191,8 +191,8 @@ describe('head updates', () => {
       app: null,
       initial,
       fetcher,
-      appName: 'My exo App',
-      appDescription: 'An exo application',
+      appName: 'My jango App',
+      appDescription: 'An jango application',
     });
     mounted.push(() => {
       unmount(root);
@@ -204,6 +204,6 @@ describe('head updates', () => {
     expect(document.title).toBe('First page');
 
     await router.navigate('/second');
-    expect(document.title).toBe('My exo App');
+    expect(document.title).toBe('My jango App');
   });
 });

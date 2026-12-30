@@ -1,15 +1,19 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import type { PageRouteRecord } from '@fumaly/exo-router';
-import { createRequestHandler, type HandlerOptions, staticFileResponse } from '@fumaly/exo-server';
+import type { PageRouteRecord } from '@fumaly/jango-router';
+import {
+  createRequestHandler,
+  type HandlerOptions,
+  staticFileResponse,
+} from '@fumaly/jango-server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 let staticRoot: string;
 const cleanups: Array<() => Promise<void>> = [];
 
 beforeAll(async () => {
-  staticRoot = await mkdtemp(path.join(tmpdir(), 'exo-static-'));
+  staticRoot = await mkdtemp(path.join(tmpdir(), 'jango-static-'));
   await writeFile(path.join(staticRoot, 'index.txt'), 'hello static', 'utf8');
   await writeFile(path.join(staticRoot, 'app.js'), 'console.log(1)', 'utf8');
   await mkdir(path.join(staticRoot, 'sub'), { recursive: true });

@@ -1,16 +1,16 @@
 /**
- * The browser-side development client. Served at /__exo/dev-client.js.
+ * The browser-side development client. Served at /__jango/dev-client.js.
  * Receives reload and error-overlay messages over a WebSocket.
  */
 export const DEV_CLIENT_SCRIPT = `
 (function () {
   'use strict';
   var protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  var ws = new WebSocket(protocol + '//' + location.host + '/__exo/dev');
+  var ws = new WebSocket(protocol + '//' + location.host + '/__jango/dev');
   var overlay = null;
 
   ws.onopen = function () {
-    console.log('[exo] dev client connected');
+    console.log('[jango] dev client connected');
   };
 
   ws.onmessage = function (event) {
@@ -26,7 +26,7 @@ export const DEV_CLIENT_SCRIPT = `
       for (var i = 0; i < links.length; i++) {
         var link = links[i];
         var base = link.href.split('?')[0];
-        link.href = base + '?exo=' + Date.now();
+        link.href = base + '?jango=' + Date.now();
       }
       hideError();
       return;
@@ -52,7 +52,7 @@ export const DEV_CLIENT_SCRIPT = `
         'display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;position:sticky;top:-32px;background:rgba(11,13,16,0.94);padding:8px 0;';
       var title = document.createElement('strong');
       title.style.cssText = 'font-size:15px;color:#f5b544;';
-      title.textContent = 'exo build error';
+      title.textContent = 'jango build error';
       var close = document.createElement('button');
       close.textContent = 'Dismiss';
       close.style.cssText =

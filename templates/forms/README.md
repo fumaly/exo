@@ -1,13 +1,13 @@
-# **EXO_APP_TITLE**
+# **JANGO_APP_TITLE**
 
-A forms template built with [exo](https://github.com/fumaly/exo): a server-validated route action,
+A forms template built with [jango](https://github.com/fumaly/jango): a server-validated route action,
 a `use server` action, pending states and both field-level and form-level errors.
 
 ## Getting started
 
 ```bash
-__EXO_INSTALL_COMMAND__
-__EXO_DEV_COMMAND__
+__JANGO_INSTALL_COMMAND__
+__JANGO_DEV_COMMAND__
 ```
 
 Open http://localhost:3000 and submit the contact form with invalid data to see the validation
@@ -44,15 +44,15 @@ src/
 ## Next steps
 
 1. Persist submissions in `src/actions/feedback.ts`.
-2. Redirect after success with `redirect('/thanks')` (imported from `@fumaly/exo/router`).
+2. Redirect after success with `redirect('/thanks')` (imported from `jango.js/router`).
 3. Add a `src/pages/error.tsx` boundary for unexpected loader or action failures.
 
 ## Scripts
 
-| Script       | Description                       |
-| ------------ | --------------------------------- |
-| `exo dev`    | Development server                |
-| `exo build`  | Production build                  |
-| `exo start`  | Serve the production build        |
-| `exo routes` | Show the route table              |
-| `exo check`  | Diagnose configuration and routes |
+| Script         | Description                       |
+| -------------- | --------------------------------- |
+| `jango dev`    | Development server                |
+| `jango build`  | Production build                  |
+| `jango start`  | Serve the production build        |
+| `jango routes` | Show the route table              |
+| `jango check`  | Diagnose configuration and routes |

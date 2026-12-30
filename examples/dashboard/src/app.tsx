@@ -1,5 +1,5 @@
-import { component, type Props } from '@fumaly/exo';
-import { Link } from '@fumaly/exo/router';
+import { component, type Props } from 'jango.js';
+import { Link } from 'jango.js/router';
 import './app.css';
 
 export default component(function App({ children }: Props) {

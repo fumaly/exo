@@ -1,4 +1,4 @@
-import { computed, state } from '@fumaly/exo';
+import { computed, state } from 'jango.js';
 
 export const metadata = { description: 'Reactive state, memo and events.' };
 
@@ -11,7 +11,7 @@ export default function Counter() {
       <h2>Reactive counter</h2>
       <p>
         <code>state()</code> holds the count and <code>computed()</code> derives double the value.
-        Click the buttons — the DOM updates without a page reload.
+        Click the buttons. The DOM updates without a page reload.
       </p>
       <div class="counter">
         <button type="button" onClick={() => count.value--}>

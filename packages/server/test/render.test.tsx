@@ -1,7 +1,7 @@
-/** @jsxImportSource @fumaly/exo */
+/** @jsxImportSource jango.js */
 
-import { component, Fragment, h } from '@fumaly/exo-core';
-import { renderToString } from '@fumaly/exo-server';
+import { component, Fragment, h } from '@fumaly/jango-core';
+import { renderToString } from '@fumaly/jango-server';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('renderToString: elements', () => {
@@ -50,12 +50,12 @@ describe('renderToString: elements', () => {
   it('renders TSX', () => {
     const html = renderToString(
       <div class="app">
-        <h1>Hello from exo!</h1>
-        <p>Built with @fumaly/exo.</p>
+        <h1>Hello from jango!</h1>
+        <p>Built with jango.js.</p>
       </div>,
     );
     expect(html).toBe(
-      '<div class="app"><h1>Hello from exo!</h1><p>Built with @fumaly/exo.</p></div>',
+      '<div class="app"><h1>Hello from jango!</h1><p>Built with jango.js.</p></div>',
     );
   });
 });
@@ -164,8 +164,8 @@ describe('renderToString: security', () => {
 
 describe('renderToString: components', () => {
   it('renders function components', () => {
-    const Hello = component(() => h('p', null, 'Hello from exo!'));
-    expect(renderToString(h(Hello))).toBe('<p>Hello from exo!</p>');
+    const Hello = component(() => h('p', null, 'Hello from jango!'));
+    expect(renderToString(h(Hello))).toBe('<p>Hello from jango!</p>');
   });
 
   it('renders nested components', () => {
@@ -178,7 +178,7 @@ describe('renderToString: components', () => {
     const Greeting = component((props: { name?: unknown }) =>
       h('p', null, `Hi ${String(props.name)}`),
     );
-    expect(renderToString(h(Greeting, { name: 'exo' }))).toBe('<p>Hi exo</p>');
+    expect(renderToString(h(Greeting, { name: 'jango' }))).toBe('<p>Hi jango</p>');
   });
 
   it('supports components returning arrays and strings', () => {

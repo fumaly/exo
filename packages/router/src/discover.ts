@@ -21,7 +21,7 @@
  */
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { normalizeUrlPath } from '@fumaly/exo-shared';
+import { normalizeUrlPath } from '@fumaly/jango-shared';
 import { compareRoutePrecedence } from './match';
 import { type PageRouteInfo, RouteConflictError, type RouteInfo } from './types';
 
@@ -51,7 +51,7 @@ interface DirectoryContext {
   group: string | null;
 }
 
-/** Discover all routes synchronously (used by `exo dev`, `exo build`, `exo routes`). */
+/** Discover all routes synchronously (used by `jango dev`, `jango build`, `jango routes`). */
 export function discoverRoutes(options: DiscoveryOptions): DiscoveryResult {
   const notFoundFile = options.notFoundFile ?? '404.tsx';
   const routes: RouteInfo[] = [];
@@ -298,7 +298,7 @@ export function fileSegmentToPattern(segment: string, original: string): string 
     const name = segment.slice(2, -2).trim();
     if (!name.startsWith('...') || name.length <= 3) {
       throw new Error(
-        `[exo] Invalid optional catch-all segment "${original}": use [[...param]] with a parameter name.`,
+        `[jango] Invalid optional catch-all segment "${original}": use [[...param]] with a parameter name.`,
       );
     }
     return validateCatchAll(name.slice(3), segment, true);
@@ -312,17 +312,17 @@ export function fileSegmentToPattern(segment: string, original: string): string 
     const name = dynamic[1]!.trim();
     if (name === '') {
       throw new Error(
-        `[exo] Invalid dynamic route segment "${original}": the parameter name cannot be empty.`,
+        `[jango] Invalid dynamic route segment "${original}": the parameter name cannot be empty.`,
       );
     }
     if (name.startsWith('...')) {
       throw new Error(
-        `[exo] Catch-all routes must use the "[...param]" form (or "[[...param]]" for optional).`,
+        `[jango] Catch-all routes must use the "[...param]" form (or "[[...param]]" for optional).`,
       );
     }
     if (!PARAM_NAME.test(name)) {
       throw new Error(
-        `[exo] Invalid dynamic route parameter "${name}": use letters, digits and underscores.`,
+        `[jango] Invalid dynamic route parameter "${name}": use letters, digits and underscores.`,
       );
     }
     return `:${name}`;
@@ -333,7 +333,7 @@ export function fileSegmentToPattern(segment: string, original: string): string 
 function validateCatchAll(name: string, original: string, optional: boolean): string {
   if (name === '' || !PARAM_NAME.test(name)) {
     throw new Error(
-      `[exo] Invalid catch-all segment "${original}": use letters, digits and underscores for the parameter name.`,
+      `[jango] Invalid catch-all segment "${original}": use letters, digits and underscores for the parameter name.`,
     );
   }
   return optional ? `*${name}?` : `*${name}`;

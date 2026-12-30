@@ -5,7 +5,7 @@
 `createContext(defaultValue)` returns an object with a `Provider` component. `useContext(context)` reads the nearest provided value during render.
 
 ```tsx
-import { createContext, useContext } from '@fumaly/exo';
+import { createContext, useContext } from 'jango.js';
 
 const ThemeContext = createContext<'light' | 'dark'>('light');
 
@@ -30,7 +30,7 @@ Context is the supported mechanism for route data (`useLoaderData`), params (`us
 ## Lifecycle
 
 ```tsx
-import { onCleanup, onMount, onUpdate } from '@fumaly/exo';
+import { onCleanup, onMount, onUpdate } from 'jango.js';
 
 export default function Clock() {
   onMount(() => console.log('mounted'));
@@ -50,7 +50,7 @@ Lifecycle callbacks are owned by the component instance. Unmounting a component 
 ## Error boundaries
 
 ```tsx
-import { ErrorBoundary } from '@fumaly/exo';
+import { ErrorBoundary } from 'jango.js';
 
 <ErrorBoundary
   fallback={(error, reset) => (
@@ -69,16 +69,16 @@ import { ErrorBoundary } from '@fumaly/exo';
 ## Head management
 
 ```tsx
-import { useHead } from '@fumaly/exo';
+import { useHead } from 'jango.js';
 
 useHead({
-  title: 'Dashboard - exo',
+  title: 'Dashboard - Jango',
   meta: [{ name: 'description', content: 'Your dashboard' }],
   link: [{ rel: 'canonical', href: 'https://example.com/dashboard' }],
 });
 ```
 
-During SSR, head values are collected into the document. On client navigation, exo applies the new title and meta tags. Pages may also export `metadata = { title, description }`.
+During SSR, head values are collected into the document. On client navigation, Jango applies the new title and meta tags. Pages may also export `metadata = { title, description }`.
 
 ## Related
 

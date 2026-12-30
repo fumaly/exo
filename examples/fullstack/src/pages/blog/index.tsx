@@ -1,6 +1,6 @@
 import { posts } from '../../posts';
 
-export const metadata = { title: 'Blog — full-stack example' };
+export const metadata = { title: 'Blog: full-stack example' };
 
 export default function BlogIndex() {
   return (
@@ -9,7 +9,7 @@ export default function BlogIndex() {
       <ul>
         {posts.map((post) => (
           <li key={post.slug}>
-            <a href={`/blog/${post.slug}`}>{post.title}</a> — {post.excerpt}
+            <a href={`/blog/${post.slug}`}>{post.title}</a>: {post.excerpt}
           </li>
         ))}
       </ul>

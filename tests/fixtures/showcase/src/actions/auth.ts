@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from '@fumaly/exo/router';
+import { redirect } from 'jango.js/router';
 
 export async function goHome(): Promise<never> {
   redirect('/');

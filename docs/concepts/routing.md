@@ -52,21 +52,21 @@ export default function BlogPost({
   const from = query.get('from') ?? 'nowhere';
   return (
     <h1>
-      {params.slug} — {from}
+      {params.slug} by {from}
     </h1>
   );
 }
 ```
 
-- `params` — decoded route parameters. Catch-alls join the remaining segments with `/`.
-- `query` — `URLSearchParams`.
-- `url` — the full request URL.
-- `route.path` — the matched pattern, for example `/blog/:slug`.
+- `params`: decoded route parameters. Catch-alls join the remaining segments with `/`.
+- `query`: `URLSearchParams`.
+- `url`: the full request URL.
+- `route.path`: the matched pattern, for example `/blog/:slug`.
 
 The same values are available through hooks inside any component rendered for the route:
 
 ```tsx
-import { useParams, useQuery, useRoute } from '@fumaly/exo/router';
+import { useParams, useQuery, useRoute } from 'jango.js/router';
 
 const params = useParams();
 const query = useQuery();
@@ -87,7 +87,7 @@ src/pages/dashboard/settings/layout.tsx  -> inner for /dashboard/settings/**
 A layout receives `children` and the same route props as a page:
 
 ```tsx
-import type { Props } from '@fumaly/exo';
+import type { Props } from 'jango.js';
 
 export default function DashboardLayout({ children }: Props) {
   return (
@@ -111,7 +111,7 @@ Layouts can export their own `loader`. Its data is available with `useLoaderData
 ## Client navigation
 
 ```tsx
-import { Link, navigate, useRouter } from '@fumaly/exo/router';
+import { Link, navigate, useRouter } from 'jango.js/router';
 
 <Link href="/dashboard">Dashboard</Link>;
 
@@ -125,7 +125,7 @@ await navigate('/dashboard');
 Loaders and actions can throw a redirect:
 
 ```ts
-import { redirect } from '@fumaly/exo/router';
+import { redirect } from 'jango.js/router';
 
 export async function loader() {
   throw redirect('/login');
@@ -154,13 +154,13 @@ Supported method exports are `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` and
 
 ## 404s
 
-Create `src/pages/not-found.tsx` for a boundary-style not-found renderer, or `src/pages/404.tsx` for a full page. Without either, exo serves its built-in not-found page.
+Create `src/pages/not-found.tsx` for a boundary-style not-found renderer, or `src/pages/404.tsx` for a full page. Without either, Jango serves its built-in not-found page.
 
 ## Route manifests
 
-`exo dev` and `exo build` generate manifests. After a build:
+`jango dev` and `jango build` generate manifests. After a build:
 
 - `dist/server/manifest.json` lists every route, kind, segments, source file, layouts and actions.
 - `dist/client/manifest.json` maps page routes to their client entry and CSS.
 
-`exo routes` prints a table; `exo inspect --json` prints the full resolved route and action metadata.
+`jango routes` prints a table; `jango inspect --json` prints the full resolved route and action metadata.

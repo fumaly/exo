@@ -69,10 +69,10 @@ export function normalizePackageName(raw: string): string {
     .replace(/[.~-]+$/g, '');
 
   if (name === '') {
-    return 'exo-app';
+    return 'jango-app';
   }
   if (!/^[a-z0-9]/.test(name)) {
-    name = `exo-${name}`;
+    name = `jango-${name}`;
   }
   return name.slice(0, MAX_NAME_LENGTH);
 }
@@ -84,7 +84,7 @@ export function toDisplayName(packageName: string): string {
     .split(/[-._~]+/)
     .filter(Boolean);
   if (words.length === 0) {
-    return 'exo App';
+    return 'jango App';
   }
   return words.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 }

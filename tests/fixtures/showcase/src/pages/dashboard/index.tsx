@@ -1,4 +1,4 @@
-import { useLoaderData } from '@fumaly/exo';
+import { useLoaderData } from 'jango.js';
 
 export async function loader({ query }: { query: URLSearchParams }) {
   if (query.get('fail') === '1') {

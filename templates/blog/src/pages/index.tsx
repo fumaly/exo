@@ -1,5 +1,5 @@
-import { component } from '@fumaly/exo';
-import { useLoaderData } from '@fumaly/exo/router';
+import { component } from 'jango.js';
+import { useLoaderData } from 'jango.js/router';
 import { PostCard } from '../components/PostCard';
 import { listPosts, type Post } from '../lib/posts';
 
@@ -22,7 +22,7 @@ export default component(function Index() {
       <section class="intro">
         <h1>Notes on building a web framework</h1>
         <p>
-          Four essays about rendering, reactivity, routing and forms — written while building exo.
+          Four essays about rendering, reactivity, routing and forms, written while building jango.
         </p>
       </section>
 

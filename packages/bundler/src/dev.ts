@@ -1,13 +1,13 @@
 /**
- * The exo development engine.
+ * The jango development engine.
  *
  * - compiles all page entries in memory (no client files written to disk)
- * - rebuilds the SSR bundle into `.exo/dev/server-<n>.js` and hot-swaps the
+ * - rebuilds the SSR bundle into `.jango/dev/server-<n>.js` and hot-swaps the
  *   module without restarting the process
  * - serves client outputs, public files and dev endpoints
  * - pushes "reload" or error-overlay messages over a WebSocket
  *
- * exo v0.1.0 uses full page reloads on rebuild (no in-place HMR), which
+ * jango v0.1.0 uses full page reloads on rebuild (no in-place HMR), which
  * this engine reports honestly to the browser.
  */
 
@@ -23,9 +23,9 @@ import {
   virtualEntryPlugin,
   type WatchHandle,
   watchPaths,
-} from '@fumaly/exo-compiler';
-import type { PageRouteInfo, RouteInfo } from '@fumaly/exo-router';
-import { discoverRoutes } from '@fumaly/exo-router/node';
+} from '@fumaly/jango-compiler';
+import type { PageRouteInfo, RouteInfo } from '@fumaly/jango-router';
+import { discoverRoutes } from '@fumaly/jango-router/node';
 import {
   DEFAULT_MAX_BODY_BYTES,
   nodeToWebRequest,
@@ -33,8 +33,8 @@ import {
   resolveStaticFile,
   sendWebResponse,
   staticFileResponse,
-} from '@fumaly/exo-server';
-import type { ResolvedConfig } from '@fumaly/exo-shared';
+} from '@fumaly/jango-server';
+import type { ResolvedConfig } from '@fumaly/jango-shared';
 import * as esbuild from 'esbuild';
 import { discoverActionModules, toActionStubMap } from './actions';
 import { collectEsbuildErrors } from './build';
@@ -47,7 +47,7 @@ import {
   routeEntryName,
 } from './entries';
 import { frameworkTransformPlugin, runPluginHook } from './plugins';
-import { exoRuntimePlugin } from './runtime';
+import { jangoRuntimePlugin } from './runtime';
 import { createDevSocketServer } from './ws';
 
 export interface DevEngineOptions {
@@ -80,8 +80,8 @@ type VirtualModules = Map<string, { contents: string; loader: esbuild.Loader; re
 export function createDevEngine(options: DevEngineOptions): DevEngine {
   const config = options.config;
   const root = config.root;
-  const devDir = path.join(root, '.exo', 'dev');
-  const outBase = path.join(root, '.exo', 'client');
+  const devDir = path.join(root, '.jango', 'dev');
+  const outBase = path.join(root, '.jango', 'client');
   const publicDir = path.join(root, 'public');
 
   const inMemory = new Map<string, InMemoryOutput>();
@@ -109,7 +109,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
   });
   httpServer.on('upgrade', (req, socket) => {
     const url = req.url ?? '/';
-    if (url.startsWith('/__exo/dev')) {
+    if (url.startsWith('/__jango/dev')) {
       ws.handleUpgrade(req, socket);
     } else {
       socket.destroy();
@@ -123,7 +123,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
     }));
     if (routes.length === 0) {
       throw new Error(
-        `[exo] No pages were found in ${config.pagesDir}. Create src/pages/index.tsx to get started.`,
+        `[jango] No pages were found in ${config.pagesDir}. Create src/pages/index.tsx to get started.`,
       );
     }
     appFile = (await fileExists(config.appFile)) ? config.appFile : null;
@@ -206,7 +206,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
         name = `${name}-${clientVirtual.size}`;
       }
       usedNames.add(name);
-      clientVirtual.set(`exo-page-${name}`, {
+      clientVirtual.set(`jango-page-${name}`, {
         contents: generateClientEntry(page, devEntryOptions()),
         loader: 'ts',
         resolveDir: root,
@@ -238,7 +238,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
         serverActionStubPlugin(toActionStubMap(actions)),
         stripServerExportsPlugin(clientSourceFiles()),
         serverOnlyGuardPlugin({ apiDir: path.join(config.pagesDir, 'api') }),
-        exoRuntimePlugin(),
+        jangoRuntimePlugin(),
         virtualEntryPlugin(clientVirtual),
         frameworkTransformPlugin(config.plugins),
       ],
@@ -269,13 +269,13 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
     // Recreate the client virtual entries so newly generated data (assets,
     // action stubs) is consistent with the server build.
     for (const [name, entry] of clientVirtual) {
-      const route = allPageRoutes().find((page) => name === `exo-page-${routeEntryName(page)}`);
+      const route = allPageRoutes().find((page) => name === `jango-page-${routeEntryName(page)}`);
       if (route !== undefined) {
         entry.contents = generateClientEntry(route, devEntryOptions(pageAssets));
       }
     }
     serverVirtual = new Map();
-    serverVirtual.set('exo-server', {
+    serverVirtual.set('jango-server', {
       contents: generateServerEntry(notFoundRoute, devEntryOptions(pageAssets), 'development'),
       loader: 'ts',
       resolveDir: root,
@@ -284,7 +284,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
       await serverContext.dispose();
     }
     serverContext = await esbuild.context({
-      entryPoints: ['exo-server'],
+      entryPoints: ['jango-server'],
       outdir: devDir,
       bundle: true,
       format: 'esm',
@@ -300,7 +300,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
       define: { 'process.env.NODE_ENV': '"development"' },
       loader: { '.css': 'empty', ...ASSET_LOADERS_DEV },
       plugins: [
-        exoRuntimePlugin(),
+        jangoRuntimePlugin(),
         virtualEntryPlugin(serverVirtual),
         frameworkTransformPlugin(config.plugins),
       ],
@@ -321,7 +321,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
 
   async function buildClientAndServerInner(): Promise<void> {
     if (clientContext === null) {
-      throw new Error('[exo] Internal error: client build context missing.');
+      throw new Error('[jango] Internal error: client build context missing.');
     }
     const clientResult = await clientContext.rebuild();
     if (clientResult.errors.length > 0) {
@@ -335,7 +335,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
 
   async function swapServerBundle(): Promise<void> {
     if (serverContext === null) {
-      throw new Error('[exo] Internal error: server build context missing.');
+      throw new Error('[jango] Internal error: server build context missing.');
     }
     const result = await serverContext.rebuild();
     if (result.errors.length > 0) {
@@ -345,14 +345,14 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
     const outFile = path.join(devDir, `server-${serverBundleGeneration}.js`);
     const output = result.outputFiles?.[0];
     if (output === undefined) {
-      throw new Error('[exo] Internal error: server bundle produced no output.');
+      throw new Error('[jango] Internal error: server bundle produced no output.');
     }
     await writeFile(outFile, output.contents, 'utf8');
     const mod = (await import(pathToFileURL(outFile).href)) as {
       handler: (request: Request) => Promise<Response>;
     };
     if (typeof mod.handler !== 'function') {
-      throw new Error('[exo] Internal error: dev server bundle did not export a handler.');
+      throw new Error('[jango] Internal error: dev server bundle did not export a handler.');
     }
     currentHandler = mod.handler;
     for (let i = 1; i < serverBundleGeneration; i++) {
@@ -381,7 +381,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
       ...(notFoundRoute !== null ? [notFoundRoute] : []),
     ];
     for (const page of allPages) {
-      const entryPath = `exo-page-${routeEntryName(page)}`;
+      const entryPath = `jango-page-${routeEntryName(page)}`;
       const entryOutput = Object.entries(outputs).find(
         ([key, output]) => output.entryPoint?.endsWith(entryPath) && key.endsWith('.js'),
       );
@@ -498,7 +498,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
 
   async function rebuildClientOnly(): Promise<void> {
     if (clientContext === null) {
-      throw new Error('[exo] Internal error: client build context missing.');
+      throw new Error('[jango] Internal error: client build context missing.');
     }
     const result = await clientContext.rebuild();
     if (result.errors.length > 0) {
@@ -512,7 +512,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
       console.error(`\n${error.formatted.join('\n')}\n`);
       ws.broadcast({ type: 'error', errors: error.formatted });
     } else {
-      console.error('[exo] Rebuild failed:', error);
+      console.error('[jango] Rebuild failed:', error);
       ws.broadcast({ type: 'error', errors: [String(error)] });
     }
   }
@@ -526,7 +526,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
       const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
       const pathname = url.pathname;
 
-      if (req.method === 'GET' && pathname === '/__exo/dev-client.js') {
+      if (req.method === 'GET' && pathname === '/__jango/dev-client.js') {
         res.writeHead(200, {
           'content-type': 'text/javascript; charset=utf-8',
           'cache-control': 'no-store',
@@ -557,7 +557,7 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
 
       if (currentHandler === null) {
         res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' });
-        res.end('exo dev server is still compiling. Try again in a moment.');
+        res.end('jango dev server is still compiling. Try again in a moment.');
         return;
       }
 
@@ -573,10 +573,10 @@ export function createDevEngine(options: DevEngineOptions): DevEngine {
         res.end(JSON.stringify({ error: error.message, status: 413 }));
         return;
       }
-      console.error('[exo] Dev server request failed:', error);
+      console.error('[jango] Dev server request failed:', error);
       if (!res.headersSent) {
         res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
-        res.end('exo dev server error. Check the terminal for details.');
+        res.end('jango dev server error. Check the terminal for details.');
       } else {
         res.destroy();
       }
@@ -663,10 +663,10 @@ async function listenWithFallback(
     if (result !== null) {
       return result;
     }
-    console.warn(`[exo] Port ${attemptPort} is in use, trying ${attemptPort + 1}...`);
+    console.warn(`[jango] Port ${attemptPort} is in use, trying ${attemptPort + 1}...`);
     attemptPort += 1;
   }
-  throw new Error(`[exo] Could not find an open port between ${port} and ${attemptPort}.`);
+  throw new Error(`[jango] Could not find an open port between ${port} and ${attemptPort}.`);
 }
 
 function tryListen(

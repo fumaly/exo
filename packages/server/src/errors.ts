@@ -31,13 +31,14 @@ export function errorPageHtml(
   message: string,
   stack?: string,
 ): string {
-  const stackHtml = stack !== undefined ? `<pre class="exo-stack">${escapeHtml(stack)}</pre>` : '';
+  const stackHtml =
+    stack !== undefined ? `<pre class="jango-stack">${escapeHtml(stack)}</pre>` : '';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${status} — ${escapeHtml(title)}</title>
+<title>${status} ${escapeHtml(title)}</title>
 <style>
 :root{color-scheme:light dark}
 body{margin:0;font:16px/1.6 system-ui,-apple-system,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;background:#0b0d10;color:#e7ebf0}

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-const root = process.env.EXO_ROOT ?? fileURLToPath(new URL('../..', import.meta.url));
+const root = process.env.JANGO_ROOT ?? fileURLToPath(new URL('../..', import.meta.url));
 const cli = path.join(root, 'dist', 'cli.js');
 
 interface ExampleSpec {
@@ -31,7 +31,7 @@ const EXAMPLES: ExampleSpec[] = [
     port: 4332,
     checks: [
       { path: '/', contains: 'count: 0 · doubled: 0' },
-      { path: '/todos', contains: 'Install @fumaly/exo' },
+      { path: '/todos', contains: 'Install jango.js' },
     ],
   },
   {
@@ -39,8 +39,8 @@ const EXAMPLES: ExampleSpec[] = [
     port: 4333,
     checks: [
       { path: '/', contains: 'A tiny full-stack blog' },
-      { path: '/blog/hello-exo', contains: 'Why this framework exists.' },
-      { path: '/api/posts', contains: 'hello-exo', json: true },
+      { path: '/blog/hello-jango', contains: 'Why this framework exists.' },
+      { path: '/api/posts', contains: 'hello-jango', json: true },
       { path: '/api/posts/reactivity', contains: 'state, effect, memo and computed', json: true },
     ],
   },
@@ -157,7 +157,7 @@ describe.each(EXAMPLES)('example: $name', (example) => {
         headers: { 'content-type': 'application/x-www-form-urlencoded', origin: base },
       });
       expect(valid.status).toBe(200);
-      expect(await valid.text()).toContain('Thanks — we received your message.');
+      expect(await valid.text()).toContain('Thanks. We received your message.');
     });
   }
 

@@ -11,7 +11,7 @@
  * environment, so context works identically during SSR, hydration and
  * client re-renders.
  */
-import type { ComponentFunction, RenderResult } from '@fumaly/exo-shared';
+import type { ComponentFunction, RenderResult } from '@fumaly/jango-shared';
 import { currentEnvironmentValue, readContextValue } from './env';
 
 export interface ContextProvider<T>
@@ -19,7 +19,7 @@ export interface ContextProvider<T>
     value: T;
     children?: RenderResult;
   }> {
-  readonly __exoContextProvider: Context<T>;
+  readonly __jangoContextProvider: Context<T>;
 }
 
 export interface Context<T> {
@@ -36,11 +36,11 @@ export interface CreateContextOptions {
 /** Create a context with a default value. */
 export function createContext<T>(defaultValue: T, options: CreateContextOptions = {}): Context<T> {
   const context = {} as Context<T>;
-  const id = Symbol(options.name ?? 'exo.context');
+  const id = Symbol(options.name ?? 'jango.context');
   const Provider = ((props: { value: T; children?: RenderResult }): RenderResult => {
     return props.children;
   }) as ContextProvider<T>;
-  Object.defineProperty(Provider, '__exoContextProvider', { value: context });
+  Object.defineProperty(Provider, '__jangoContextProvider', { value: context });
   Object.defineProperty(Provider, 'displayName', {
     value: `${options.name ?? 'Context'}.Provider`,
   });
@@ -61,11 +61,11 @@ export function useContext<T>(context: Context<T>): T {
 export function isContextProvider(fn: unknown): fn is ContextProvider<unknown> {
   return (
     typeof fn === 'function' &&
-    (fn as { __exoContextProvider?: unknown }).__exoContextProvider !== undefined
+    (fn as { __jangoContextProvider?: unknown }).__jangoContextProvider !== undefined
   );
 }
 
 /** The context a provider provides. */
 export function contextOfProvider(fn: ContextProvider<unknown>): Context<unknown> {
-  return fn.__exoContextProvider;
+  return fn.__jangoContextProvider;
 }

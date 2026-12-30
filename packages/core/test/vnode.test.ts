@@ -5,8 +5,8 @@ import {
   isValidElement,
   normalizeChildren,
   Text,
-} from '@fumaly/exo-core';
-import { VNode } from '@fumaly/exo-shared';
+} from '@fumaly/jango-core';
+import { VNode } from '@fumaly/jango-shared';
 import { describe, expect, it } from 'vitest';
 
 describe('createElement', () => {

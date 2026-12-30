@@ -1,5 +1,5 @@
 /**
- * Project configuration loading: finds exo.config.ts, compiles it with
+ * Project configuration loading: finds jango.config.ts, compiles it with
  * esbuild, validates the export and resolves it with env/flag overrides.
  */
 
@@ -8,17 +8,22 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   ConfigError,
-  type ExoMode,
+  type JangoMode,
   orderPlugins,
   pluginError,
   type ResolvedConfig,
   resolveConfig,
   type UserConfig,
   validateUserConfig,
-} from '@fumaly/exo-shared';
+} from '@fumaly/jango-shared';
 import * as esbuild from 'esbuild';
 
-const CONFIG_CANDIDATES = ['exo.config.ts', 'exo.config.mts', 'exo.config.js', 'exo.config.mjs'];
+const CONFIG_CANDIDATES = [
+  'jango.config.ts',
+  'jango.config.mts',
+  'jango.config.js',
+  'jango.config.mjs',
+];
 
 export interface ConfigFlagOverrides {
   port?: number;
@@ -36,7 +41,7 @@ export interface LoadedConfig {
 /** Load, validate and resolve the project configuration. */
 export async function loadProjectConfig(
   root: string,
-  mode: ExoMode,
+  mode: JangoMode,
   overrides: ConfigFlagOverrides = {},
 ): Promise<LoadedConfig> {
   let configPath: string | null = null;
@@ -75,8 +80,8 @@ export async function loadProjectConfig(
     root,
     mode,
     env: {
-      EXO_PORT: process.env.EXO_PORT,
-      EXO_HOST: process.env.EXO_HOST,
+      JANGO_PORT: process.env.JANGO_PORT,
+      JANGO_HOST: process.env.JANGO_HOST,
     },
     overrides,
   });
@@ -106,7 +111,7 @@ async function importUserConfig(configPath: string): Promise<UserConfig> {
     });
     const temp = path.join(
       path.dirname(configPath),
-      `.exo.config.compiled-${process.pid}-${Date.now()}.mjs`,
+      `.jango.config.compiled-${process.pid}-${Date.now()}.mjs`,
     );
     try {
       await import('node:fs/promises').then((fs) => fs.writeFile(temp, result.code, 'utf8'));

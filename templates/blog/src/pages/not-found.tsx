@@ -1,5 +1,5 @@
-import { component } from '@fumaly/exo';
-import { Link, useRoute } from '@fumaly/exo/router';
+import { component } from 'jango.js';
+import { Link, useRoute } from 'jango.js/router';
 
 export const metadata = {
   title: 'Not found',

@@ -33,12 +33,12 @@ export interface Session {
   readonly isDirty: boolean;
 }
 
-const DEFAULT_COOKIE = 'exo_session';
+const DEFAULT_COOKIE = 'jango_session';
 
 function assertSecret(secret: string): void {
   if (typeof secret !== 'string' || secret.length < 32) {
     throw new Error(
-      '[exo] Session secret must be at least 32 characters. Generate one with: node -e "console.log(crypto.randomBytes(32).toString(\'base64url\'))"',
+      '[jango] Session secret must be at least 32 characters. Generate one with: node -e "console.log(crypto.randomBytes(32).toString(\'base64url\'))"',
     );
   }
 }

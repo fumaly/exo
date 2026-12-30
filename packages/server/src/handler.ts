@@ -1,12 +1,12 @@
 /**
- * The exo request pipeline shared by the development server and the
+ * The jango request pipeline shared by the development server and the
  * production server bundle.
  *
  * Order:
  * 1. static assets
  * 2. middleware chain
- * 3. `/_exo/data` (client navigation data)
- * 4. `/_exo/actions/<id>` (server actions)
+ * 3. `/_jango/data` (client navigation data)
+ * 4. `/_jango/actions/<id>` (server actions)
  * 5. file routes (API routes and pages)
  * 6. not-found and error handling
  *
@@ -14,7 +14,7 @@
  * loaders, actions, API routes and middleware reach the browser.
  */
 import { randomBytes } from 'node:crypto';
-import { type ComponentFunction, createElement, type VNode } from '@fumaly/exo-core';
+import { type ComponentFunction, createElement, type VNode } from '@fumaly/jango-core';
 import {
   type ApiRouteRecord,
   buildRouteErrorTree,
@@ -28,7 +28,7 @@ import {
   type RouteParams,
   type RouteRecord,
   runRouteLoaders,
-} from '@fumaly/exo-router/node';
+} from '@fumaly/jango-router/node';
 import {
   ACTION_ENDPOINT,
   ACTION_HEADER,
@@ -36,16 +36,16 @@ import {
   DATA_ENDPOINT,
   DATA_HEADER,
   decodePayload,
-  type ExoMode,
   encodePayload,
   isNotFound,
+  type JangoMode,
   NotFoundError,
   normalizeUrlPath,
   PayloadError,
-} from '@fumaly/exo-shared';
+} from '@fumaly/jango-shared';
 import { type ActionRegistry, invokeActionById } from './actions';
 import { type ApiContext, type ApiModule, invokeApiModule } from './api';
-import { createRequestContext, type ExoRequestContext, runWithRequestContext } from './context';
+import { createRequestContext, type JangoRequestContext, runWithRequestContext } from './context';
 import { type DocumentState, renderDocument } from './document';
 import { apiErrorJson, errorPageHtml, HttpError, RequestBodyTooLargeError } from './errors';
 import { composeMiddleware, type Middleware, type MiddlewareContext } from './middleware';
@@ -72,7 +72,7 @@ export interface HandlerOptions {
   routes: RouteRecord[];
   /** Client asset URLs per route path, from the build manifest. */
   assets: { pages: Record<string, PageAssets> };
-  mode: ExoMode;
+  mode: JangoMode;
   appName: string;
   appDescription: string;
   /** Directory of built client output. Null in dev (the dev server serves it). */
@@ -142,7 +142,7 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
 
   async function handleCore(
     context: MiddlewareContext,
-    requestContext: ExoRequestContext,
+    requestContext: JangoRequestContext,
   ): Promise<Response> {
     const request = context.request;
     const url = context.url;
@@ -226,11 +226,14 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
   async function handleDataRequest(
     request: Request,
     url: URL,
-    _context: ExoRequestContext,
+    _context: JangoRequestContext,
     pageRoutes: PageRouteRecord[],
   ): Promise<Response> {
     if (request.headers.get(DATA_HEADER) === null) {
-      return json({ error: 'Data requests must include the x-exo-data header.' }, { status: 400 });
+      return json(
+        { error: 'Data requests must include the x-jango-data header.' },
+        { status: 400 },
+      );
     }
     const targetRaw = url.searchParams.get('path') ?? '/';
     let target: URL;
@@ -313,7 +316,7 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
     record: PageRouteRecord,
     params: RouteParams,
     url: URL,
-    context: ExoRequestContext,
+    context: JangoRequestContext,
     request: Request,
     pageOptions: { status: number; actionData?: unknown; pageOverride?: ComponentFunction },
   ): Promise<Response> {
@@ -381,7 +384,7 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
     tree: VNode,
     record: PageRouteRecord,
     url: URL,
-    context: ExoRequestContext,
+    context: JangoRequestContext,
     _request: Request,
     pageOptions: {
       status: number;
@@ -452,7 +455,7 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
     record: PageRouteRecord,
     params: RouteParams,
     url: URL,
-    context: ExoRequestContext,
+    context: JangoRequestContext,
     request: Request,
   ): Promise<Response> {
     const wantsJson = request.headers.get(ACTION_HEADER) === '1';
@@ -574,7 +577,7 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
   async function notFoundResponse(
     request: Request,
     url: URL,
-    context: ExoRequestContext,
+    context: JangoRequestContext,
   ): Promise<Response> {
     const pathname = normalizeUrlPath(url.pathname);
     const isData = request.headers.get(DATA_HEADER) !== null;
@@ -637,7 +640,7 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
     tree: VNode,
     pathname: string,
     url: URL,
-    context: ExoRequestContext,
+    context: JangoRequestContext,
     assets: PageAssets,
   ): Promise<Response> {
     const rendered = await renderPageToString(tree, {
@@ -741,13 +744,13 @@ async function errorResponse(
   error: unknown,
   request: Request,
   url: URL,
-  context: ExoRequestContext,
+  context: JangoRequestContext,
   options: HandlerOptions,
 ): Promise<Response> {
   if (options.onError !== undefined) {
     options.onError(error, request);
   } else {
-    console.error('[exo] Request failed:', error);
+    console.error('[jango] Request failed:', error);
   }
 
   if (isRedirect(error)) {

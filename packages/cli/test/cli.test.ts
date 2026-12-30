@@ -75,7 +75,7 @@ describe('flag readers', () => {
 
 describe('createProject', () => {
   it('creates a working project from the default template', async () => {
-    const cwd = await mkdtemp(path.join(tmpdir(), 'exo-create-'));
+    const cwd = await mkdtemp(path.join(tmpdir(), 'jango-create-'));
     tempDirs.push(cwd);
     const previousCwd = process.cwd();
     process.chdir(cwd);
@@ -86,13 +86,13 @@ describe('createProject', () => {
 
       const pkg = JSON.parse(await readFile(path.join(target, 'package.json'), 'utf8'));
       expect(pkg.name).toBe('my-test-app');
-      expect(pkg.scripts.dev).toBe('exo dev');
-      expect(pkg.dependencies['@fumaly/exo']).toBe('^0.3.0');
+      expect(pkg.scripts.dev).toBe('jango dev');
+      expect(pkg.dependencies['jango.js']).toBe('^0.3.1');
 
       const expectedFiles = [
         'package.json',
         'tsconfig.json',
-        'exo.config.ts',
+        'jango.config.ts',
         'src/app.tsx',
         'src/app.css',
         'src/components/Counter.tsx',
@@ -107,7 +107,7 @@ describe('createProject', () => {
         expect(stats.isFile(), file).toBe(true);
       }
 
-      const config = await readFile(path.join(target, 'exo.config.ts'), 'utf8');
+      const config = await readFile(path.join(target, 'jango.config.ts'), 'utf8');
       expect(config).toContain("'My Test App'"); // placeholder replaced
 
       const page = await readFile(path.join(target, 'src', 'pages', 'index.tsx'), 'utf8');
@@ -128,7 +128,7 @@ describe('createProject', () => {
   });
 
   it('refuses to overwrite an existing directory', async () => {
-    const cwd = await mkdtemp(path.join(tmpdir(), 'exo-create-dup-'));
+    const cwd = await mkdtemp(path.join(tmpdir(), 'jango-create-dup-'));
     tempDirs.push(cwd);
     const previousCwd = process.cwd();
     process.chdir(cwd);

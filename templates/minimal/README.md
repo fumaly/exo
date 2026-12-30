@@ -1,13 +1,13 @@
-# **EXO_APP_TITLE**
+# **JANGO_APP_TITLE**
 
-A minimal [exo](https://github.com/fumaly/exo) application: one layout, two pages and a reactive
+A minimal [jango](https://github.com/fumaly/jango) application: one layout, two pages and a reactive
 component.
 
 ## Getting started
 
 ```bash
-__EXO_INSTALL_COMMAND__
-__EXO_DEV_COMMAND__
+__JANGO_INSTALL_COMMAND__
+__JANGO_DEV_COMMAND__
 ```
 
 The dev server prints the URL to open (http://localhost:3000 by default).
@@ -16,11 +16,11 @@ The dev server prints the URL to open (http://localhost:3000 by default).
 
 | Script         | Description                               |
 | -------------- | ----------------------------------------- |
-| `exo dev`      | Start the development server with HMR     |
-| `exo build`    | Build the production server and client    |
-| `exo start`    | Serve the production build                |
-| `exo routes`   | Print the discovered route table          |
-| `exo check`    | Diagnose configuration and route problems |
+| `jango dev`    | Start the development server with HMR     |
+| `jango build`  | Build the production server and client    |
+| `jango start`  | Serve the production build                |
+| `jango routes` | Print the discovered route table          |
+| `jango check`  | Diagnose configuration and route problems |
 | `tsc --noEmit` | Typecheck the project                     |
 
 ## Project structure
@@ -33,7 +33,7 @@ src/
   pages/
     index.tsx    # /
     about.tsx    # /about
-exo.config.ts    # framework configuration
+jango.config.ts    # framework configuration
 tsconfig.json    # TypeScript configuration
 ```
 
@@ -41,10 +41,10 @@ tsconfig.json    # TypeScript configuration
 
 - Add a page: create `src/pages/notes.tsx`.
 - Add data: export `loader` from a page and read it with `useLoaderData()`.
-- Add a form: export `action` and use `<Form>` from `@fumaly/exo/router`.
+- Add a form: export `action` and use `<Form>` from `jango.js/router`.
 
 ## Documentation
 
-- Routing: https://github.com/fumaly/exo/blob/main/docs/concepts/routing.md
-- Data loading: https://github.com/fumaly/exo/blob/main/docs/concepts/data-loading.md
-- Rendering: https://github.com/fumaly/exo/blob/main/docs/concepts/rendering.md
+- Routing: https://github.com/fumaly/jango/blob/main/docs/concepts/routing.md
+- Data loading: https://github.com/fumaly/jango/blob/main/docs/concepts/data-loading.md
+- Rendering: https://github.com/fumaly/jango/blob/main/docs/concepts/rendering.md

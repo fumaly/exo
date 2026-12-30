@@ -1,6 +1,6 @@
 # Architecture
 
-@fumaly/exo is a pnpm monorepo. The published `@fumaly/exo` package is built from these workspace packages; internal names never leak into published metadata because the release build bundles everything.
+jango.js is a pnpm monorepo. The published `jango.js` package is built from these workspace packages; internal names never leak into published metadata because the release build bundles everything.
 
 ```
 packages/
@@ -12,7 +12,8 @@ packages/
 ├── router       route discovery/matching, nested layouts, loaders, data client, forms, actions client
 ├── compiler     esbuild integration: transforms, virtual modules, server-only guards, watching
 ├── bundler      build orchestration, generated entries, dev engine, dev WebSocket
-└── cli          argument parsing and the exo commands
+├── cli          argument parsing and the Jango commands
+└── create-jango-app  the project scaffolder, published as its own package
 ```
 
 Dependency direction (no cycles): `shared` ← `core` ← `jsx-runtime`/`client` ← `server` ← `bundler` ← `cli`; `router` and `compiler` depend only on `shared`/esbuild.
@@ -23,7 +24,7 @@ Dependency direction (no cycles): `shared` ← `core` ← `jsx-runtime`/`client`
 
 **Reactivity** (`core`) is a dependency-tracking system: `state` signals subscribe effects; `effect` runs track reads; writes schedule microtask-batched re-runs. Component bodies are wrapped in **render effects** on the client: a component re-renders when the reactive values it reads change, and the resulting VNode tree is diffed against the previous one. Reactive cells created in a component body are cached per instance in call order (hooks rules). Render effects own the resources created during their render, so unmounting disposes everything.
 
-**Renderer** (`client`): instances mirror the VNode tree. Patching matches children by key (falling back to positionally), reuses instances, and a final reorder pass normalizes DOM order — moving nodes rather than recreating them. Hydration walks the server DOM with a cursor; matched nodes are adopted (listeners attached), mismatches are replaced by client-rendered fallbacks.
+**Renderer** (`client`): instances mirror the VNode tree. Patching matches children by key (falling back to positionally), reuses instances, and a final reorder pass normalizes DOM order by moving nodes rather than recreating them. Hydration walks the server DOM with a cursor; matched nodes are adopted (listeners attached), mismatches are replaced by client-rendered fallbacks.
 
 ## Request pipeline (`server`)
 
@@ -31,7 +32,7 @@ Dependency direction (no cycles): `shared` ← `core` ← `jsx-runtime`/`client`
 Request (standard web)
   → middleware (same-origin checks, cookies, locals)
   → static file? (traversal-safe resolution, hashed files immutable)
-  → special endpoints: /_exo/data (client loaders), /_exo/actions/:id
+  → special endpoints: /_jango/data (client loaders), /_jango/actions/:id
   → route match (router)
       api  → module handler for the method (405 + Allow otherwise)
       page → run layout/page loaders
@@ -45,21 +46,22 @@ Response (standard web) → Node
 
 ## Build system (`compiler` + `bundler`)
 
-All compilation goes through esbuild with exo's JSX configuration (`jsx: automatic`, `jsxImportSource: "@fumaly/exo"`, `jsxDev` in development). The bundler generates a virtual client entry per page (imports app + page, rebuilds route props from `location`, calls `hydrate`) and a virtual server entry (imports `createRequestHandler`, all route modules and the asset map).
+All compilation goes through esbuild with Jango's JSX configuration (`jsx: automatic`, `jsxImportSource: "jango.js"`, `jsxDev` in development). The bundler generates a virtual client entry per page (imports app + page, rebuilds route props from `location`, calls `hydrate`) and a virtual server entry (imports `createRequestHandler`, all route modules and the asset map).
 
 - **Production**: one split client build (shared runtime chunks, hashed names) plus a self-contained server bundle; public files are copied; manifests are written.
-- **Development**: the client build stays in memory and is served by the dev server; the SSR bundle is rebuilt into `.exo/dev/server-<n>.js` and hot-imported — the process never restarts on change. A dependency-free WebSocket pushes reload/error messages to a small injected dev client. Rebuilds are full page reloads (no in-place HMR) — stated plainly wherever the dev server is documented.
+- **Development**: the client build stays in memory and is served by the dev server; the SSR bundle is rebuilt into `.jango/dev/server-<n>.js` and hot-imported: the process never restarts on change. A dependency-free WebSocket pushes reload/error messages to a small injected dev client. Rebuilds are full page reloads (no in-place HMR), as the dev server documentation states.
 
-Guards ensure server-only modules (Node builtins, `@fumaly/exo/server`, API routes) can never enter the browser bundle.
+Guards ensure server-only modules (Node builtins, `jango.js/server`, API routes) can never enter the browser bundle.
 
 ## Release build (`scripts/build.mjs`)
 
 - bundles the public runtime entries (`index`, `server`, `jsx-runtime`, `jsx-dev-runtime`) in **one** esbuild invocation with code splitting, so all subpaths share one runtime instance (single VNode class identity);
-- bundles the CLI separately, with `esbuild` kept external as a runtime dependency, including the `exo create` scaffolder so project generation needs no extra dependency;
-- copies the official templates from `templates/` to `dist/scaffold-templates`, which is where `exo create` looks at runtime;
-- emits the declaration tree with `tsc`, then rewrites internal `@fumaly/exo-*` and `@fumaly/exo/<subpath>` specifiers (including `import("...")` type references) to paths inside `dist/types`, so the published types are self-contained and do not reference workspace files;
-- the result is a single publishable package with exactly one runtime dependency (`esbuild`).
+- bundles the CLI separately, with `esbuild` kept external as a runtime dependency, including the `jango create` scaffolder so project generation needs no extra dependency;
+- copies the official templates from `templates/` to `dist/scaffold-templates`, which is where `jango create` looks at runtime;
+- emits the declaration tree with `tsc`, then rewrites internal `@fumaly/jango-*` and `jango.js/<subpath>` specifiers (including `import("...")` type references) to paths inside `dist/types`, so the published types are self-contained and do not reference workspace files;
+- `scripts/build-create-app.mjs` bundles the scaffolder into `create-jango-app` and copies the same templates to `packages/create-jango-app/dist/scaffold-templates`;
+- the result is two publishable packages, `jango.js` with one runtime dependency (`esbuild`) and `create-jango-app` with none.
 
 ## Tests
 
-Unit tests live in each package (`packages/*/test`). Integration tests in `tests/integration` pack the real tarballs on every run, run `exo create` in a temp directory, `npm install` the tarball, type-check the generated project against the published types, and exercise `exo inspect`, `exo check`, `exo upgrade --dry-run`, `exo dev` (SSR, hydration entry, CSS, API, public files, 404, live rebuild), `exo build` and `exo start`. The showcase fixture covers nested layouts, loaders, route groups, actions, forms, middleware, sessions and security headers; the bundler test spawns the built production server of a fixture app and verifies it over HTTP. A second consumer test installs the packed framework, runs `exo create` for all four templates, type-checks, builds, serves and hydrates them.
+Unit tests live in each package (`packages/*/test`). Integration tests in `tests/integration` pack both real tarballs on every run, run `jango create` and `create-jango-app` in temp directories, `npm install` the tarball, type-check the generated project against the published types, and exercise `jango inspect`, `jango check`, `jango upgrade --dry-run`, `jango dev` (SSR, hydration entry, CSS, API, public files, 404, live rebuild), `jango build` and `jango start`. The showcase fixture covers nested layouts, loaders, route groups, actions, forms, middleware, sessions and security headers; the bundler test spawns the built production server of a fixture app and verifies it over HTTP. A second consumer test installs the packed framework, runs `jango create` for all four templates, type-checks, builds, serves and hydrates them.

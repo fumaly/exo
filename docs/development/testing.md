@@ -1,4 +1,4 @@
-# Testing exo applications and the framework
+# Testing Jango applications and the framework
 
 ## Commands
 
@@ -13,7 +13,7 @@ pnpm test:unit      # package unit tests
 pnpm test:integration
 pnpm test           # both vitest projects
 pnpm bench          # reproducible runtime micro-benchmarks
-pnpm pack:check     # npm pack --dry-run with the prepack build
+pnpm verify:packages  # check both release tarballs (jango.js and create-jango-app)
 ```
 
 ## Test layout
@@ -22,32 +22,33 @@ pnpm pack:check     # npm pack --dry-run with the prepack build
   reactivity, context, lifecycle, JSX runtime, the DOM renderer, hydration,
   routing, the HTTP pipeline, actions, cookies, sessions, the compiler and the
   bundler.
-- `packages/cli/test` covers `exo create`: argument parsing, name validation and
-  normalization, package-manager detection, template generation,
+- `packages/create-jango-app/test` covers the scaffolder: argument parsing, name
+  validation and normalization, package-manager detection, template generation,
   existing-directory protection, symlink refusal, install/git failure reporting
   and the interactive and non-interactive CLI flows.
 - `tests/integration` contains integration and end-to-end tests. The global
-  setup packs the `@fumaly/exo` tarball on every run, so a stale build cannot
-  pass.
+  setup packs the `jango.js` and `create-jango-app` tarballs on every run, so a
+  stale build cannot pass.
 - `tests/fixtures/showcase` is a full application used for SSR, middleware,
   security headers, loaders, actions, forms, nested layouts and hydration.
 - `tests/integration/hydrate-harness.mjs` hydrates the showcase production client
   bundle in happy-dom and reports the resulting DOM behavior as JSON.
 - `tests/integration/template-harness.mjs` does the same for a template generated
-  by `exo create`, driven by `EXO_TEMPLATE`: reactive updates
+  by `jango create`, driven by `JANGO_TEMPLATE`: reactive updates
   (`minimal`), navigation and nested layouts (`dashboard`), dynamic routes and
   not-found handling (`blog`), and a form submission against the route action
   (`forms`).
 - `tests/integration/create.test.ts` installs the packed framework in a clean
-  directory, runs `exo create` for all four templates, and type-checks, builds
-  and serves them.
+  directory, runs `jango create` for all four templates, and type-checks, builds
+  and serves them. It also installs `create-jango-app` on its own and scaffolds a
+  project with it.
 
 ## What the integration suite covers
 
-The suite creates a project with `exo create`, installs the tarball with npm,
+The suite creates a project with `jango create`, installs the tarball with npm,
 type-checks the generated project and all public subpath exports, runs
-`exo inspect`, `exo check` and `exo upgrade --dry-run`, exercises `exo dev`
-(SSR, CSS, API, public files, 404, rebuilds), `exo build`, and `exo start`.
+`jango inspect`, `jango check` and `jango upgrade --dry-run`, exercises `jango dev`
+(SSR, CSS, API, public files, 404, rebuilds), `jango build`, and `jango start`.
 Every example is built and served over HTTP. The showcase fixture also submits
 forms without JavaScript, invokes server actions from the browser stub, verifies
 CSRF protection and checks session cookies.
@@ -55,7 +56,7 @@ CSRF protection and checks session cookies.
 The template consumer test additionally proves the published file lists:
 the template `.gitignore` is shipped as `_gitignore` (npm strips `.gitignore`
 from tarballs) and renamed during generation, the binary is executable, and
-`exo.config.ts`/`README.md` contain no leftover placeholders.
+`jango.config.ts`/`README.md` contain no leftover placeholders.
 
 ## Writing a test
 
@@ -64,7 +65,7 @@ Unit tests use Vitest and import workspace sources through the aliases in
 
 ```ts
 import { describe, expect, it } from 'vitest';
-import { computed, state } from '@fumaly/exo-core';
+import { computed, state } from '@fumaly/jango-core';
 
 describe('computed', () => {
   it('invalidates when a dependency changes', () => {
@@ -83,6 +84,6 @@ standard `Request` and assert on the standard `Response`.
 ## Production checks
 
 `pnpm build` must be run before `pnpm typecheck` because examples resolve
-`@fumaly/exo` through the generated `dist/types` declarations. A release should
+`jango.js` through the generated `dist/types` declarations. A release should
 also pass `pnpm test:integration`, which installs the packed tarball into a
 temporary consumer app and performs the external-consumer check.

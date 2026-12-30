@@ -1,6 +1,6 @@
 {
-  "name": "@fumaly/exo-cli",
-  "version": "0.2.0",
+  "name": "@fumaly/jango-cli",
+  "version": "0.3.1",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
@@ -8,9 +8,10 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@fumaly/exo-bundler": "workspace:*",
-    "@fumaly/exo-compiler": "workspace:*",
-    "@fumaly/exo-router": "workspace:*",
-    "@fumaly/exo-shared": "workspace:*"
+    "@fumaly/jango-bundler": "workspace:*",
+    "@fumaly/jango-compiler": "workspace:*",
+    "@fumaly/jango-router": "workspace:*",
+    "@fumaly/jango-shared": "workspace:*",
+    "create-jango-app": "workspace:*"
   }
 }

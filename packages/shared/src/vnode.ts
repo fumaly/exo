@@ -6,10 +6,10 @@
  */
 
 /** Marker for fragment nodes (`<></>` or `Fragment`). */
-export const Fragment = Symbol.for('exo.fragment');
+export const Fragment = Symbol.for('jango.fragment');
 
 /** Marker for internal text nodes. Not part of the public authoring API. */
-export const Text = Symbol.for('exo.text');
+export const Text = Symbol.for('jango.text');
 
 export type FragmentSymbol = typeof Fragment;
 export type TextSymbol = typeof Text;

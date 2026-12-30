@@ -3,7 +3,7 @@
 ## Build
 
 ```bash
-exo build
+jango build
 ```
 
 produces:
@@ -24,18 +24,18 @@ dist/
 
 Key properties:
 
-- **No dev dependencies at runtime.** `dist/server/entry.js` bundles the app, its modules and the exo server runtime. Run it with plain `node`.
+- **No dev dependencies at runtime.** `dist/server/entry.js` bundles the app, its modules and the Jango server runtime. Run it with plain `node`.
 - **Content-hashed client output** served with `Cache-Control: public, max-age=31536000, immutable`.
-- **Server-only code excluded from the browser**: API routes, `@fumaly/exo/server` and Node builtins fail the build when imported from client-reachable code.
+- **Server-only code excluded from the browser**: API routes, `jango.js/server` and Node builtins fail the build when imported from client-reachable code.
 - **Source maps** for client and server (toggle with `build.sourcemap`).
 - **Minification** on by default (`build.minify`).
 
 ## Run
 
 ```bash
-exo start                    # port from config
-exo start --port 8080         # override
-EXO_PORT=8080 exo start       # override via environment
+jango start                    # port from config
+jango start --port 8080         # override
+JANGO_PORT=8080 jango start       # override via environment
 ```
 
 or directly:
@@ -55,8 +55,8 @@ The production server is a plain Node process, so it runs anywhere Node 22+ runs
 [Service]
 WorkingDirectory=/srv/my-app
 ExecStart=/usr/bin/node dist/server/entry.js
-Environment=EXO_PORT=3000
-Environment=EXO_HOST=0.0.0.0
+Environment=JANGO_PORT=3000
+Environment=JANGO_HOST=0.0.0.0
 Restart=on-failure
 ```
 
@@ -70,9 +70,9 @@ EXPOSE 3000
 CMD ["node", "dist/server/entry.js"]
 ```
 
-(Build the image with a multi-stage stage that runs `exo build` first.)
+(Build the image with a multi-stage stage that runs `jango build` first.)
 
 ## Platform notes
 
-- @fumaly/exo v0.2.0 targets Node.js (no edge runtimes).
-- Bind `EXO_HOST=0.0.0.0` behind a reverse proxy, and proxy `X-Forwarded-*` headers at your proxy if needed.
+- jango.js targets Node.js (no edge runtimes).
+- Bind `JANGO_HOST=0.0.0.0` behind a reverse proxy, and proxy `X-Forwarded-*` headers at your proxy if needed.

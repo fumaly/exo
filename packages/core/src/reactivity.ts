@@ -1,5 +1,5 @@
 /**
- * @fumaly/exo reactivity: a small, independently testable dependency-tracking
+ * jango.js reactivity: a small, independently testable dependency-tracking
  * system with microtask-batched effects.
  *
  * Primitives:
@@ -14,7 +14,7 @@
  * effects own the effects created during a component render, so everything
  * created inside a component is disposed when the component unmounts.
  */
-import { devWarn } from '@fumaly/exo-shared';
+import { devWarn } from '@fumaly/jango-shared';
 
 type CleanupFn = () => void;
 
@@ -256,7 +256,7 @@ export class EffectNode implements Subscriber, TrackingTarget, Disposable {
       try {
         hook();
       } catch (error) {
-        console.error('[exo] onUpdate() callback failed:', error);
+        console.error('[jango] onUpdate() callback failed:', error);
       }
     }
   }
@@ -385,14 +385,14 @@ function flushEffectsInternal(): void {
     if (++runs > MAX_RUNS_PER_FLUSH) {
       pendingEffects.clear();
       console.error(
-        `[exo] Effect cycle detected: more than ${MAX_RUNS_PER_FLUSH} reactive updates ran in a single batch. This usually means an effect writes to state it also reads.`,
+        `[jango] Effect cycle detected: more than ${MAX_RUNS_PER_FLUSH} reactive updates ran in a single batch. This usually means an effect writes to state it also reads.`,
       );
       return;
     }
     try {
       node.run();
     } catch (error) {
-      console.error(`[exo] Effect "${node.name}" failed:`, error);
+      console.error(`[jango] Effect "${node.name}" failed:`, error);
     }
   }
   if (!flushingMounts) {
@@ -419,12 +419,12 @@ export function flushEffects(): void {
  * Group reactive writes so dependent effects run once at the end.
  *
  * ```ts
- * batch(() => { count.value = 1; name.value = 'exo'; });
+ * batch(() => { count.value = 1; name.value = 'jango'; });
  * ```
  */
 export function batch<T>(fn: () => T): T {
   if (typeof fn !== 'function') {
-    throw new TypeError(`[exo] batch() expects a function, received ${typeof fn}.`);
+    throw new TypeError(`[jango] batch() expects a function, received ${typeof fn}.`);
   }
   batchDepth += 1;
   try {
@@ -443,7 +443,7 @@ export function batch<T>(fn: () => T): T {
  */
 export function untrack<T>(fn: () => T): T {
   if (typeof fn !== 'function') {
-    throw new TypeError(`[exo] untrack() expects a function, received ${typeof fn}.`);
+    throw new TypeError(`[jango] untrack() expects a function, received ${typeof fn}.`);
   }
   const previous = activeTarget;
   activeTarget = null;
@@ -493,7 +493,7 @@ export function flushMountHooks(): void {
       try {
         hook();
       } catch (error) {
-        console.error('[exo] onMount() callback failed:', error);
+        console.error('[jango] onMount() callback failed:', error);
       }
     }
   }
@@ -503,7 +503,7 @@ function safeCall(fn: CleanupFn): void {
   try {
     fn();
   } catch (error) {
-    console.error('[exo] A cleanup callback failed:', error);
+    console.error('[jango] A cleanup callback failed:', error);
   }
 }
 
@@ -550,7 +550,7 @@ function renderCell<T>(create: () => T): T {
 /** Create an effect. `fn` runs immediately, then again when dependencies change. */
 export function effect(fn: EffectCallback, options?: { name?: string }): EffectHandle {
   if (typeof fn !== 'function') {
-    throw new TypeError(`[exo] effect() expects a function, received ${typeof fn}.`);
+    throw new TypeError(`[jango] effect() expects a function, received ${typeof fn}.`);
   }
   if (isSSRMode() && activeTarget === null) {
     // Running side effects during SSR would leak timers and subscriptions
@@ -572,7 +572,7 @@ export function effect(fn: EffectCallback, options?: { name?: string }): EffectH
  */
 export function cleanup(fn: () => void): void {
   if (typeof fn !== 'function') {
-    throw new TypeError(`[exo] cleanup() expects a function, received ${typeof fn}.`);
+    throw new TypeError(`[jango] cleanup() expects a function, received ${typeof fn}.`);
   }
   if (activeTarget instanceof EffectNode) {
     activeTarget.addCleanup(fn);
@@ -584,7 +584,7 @@ export function cleanup(fn: () => void): void {
 /** Lazy, cached derivation. Recomputes on first read after a dependency changed. */
 export function memo<T>(fn: () => T): Memo<T> {
   if (typeof fn !== 'function') {
-    throw new TypeError(`[exo] memo() expects a function, received ${typeof fn}.`);
+    throw new TypeError(`[jango] memo() expects a function, received ${typeof fn}.`);
   }
   const cell = renderCell(() => {
     const node = new MemoSignal(fn);
@@ -603,7 +603,7 @@ export interface Computed<T> extends Disposable {
 /** Eager derivation kept up to date by an internal effect. */
 export function computed<T>(fn: () => T, options?: { name?: string }): Computed<T> {
   if (typeof fn !== 'function') {
-    throw new TypeError(`[exo] computed() expects a function, received ${typeof fn}.`);
+    throw new TypeError(`[jango] computed() expects a function, received ${typeof fn}.`);
   }
   const cell = renderCell(() => {
     const store = new StateSignal<T>(undefined as T);

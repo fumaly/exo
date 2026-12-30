@@ -6,7 +6,7 @@ import {
   type RenderResult,
   Text,
   type VNode,
-} from '@fumaly/exo-shared';
+} from '@fumaly/jango-shared';
 
 export function isTextVNode(node: VNode): boolean {
   return node.type === Text;

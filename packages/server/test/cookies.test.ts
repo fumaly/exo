@@ -13,19 +13,19 @@ import {
   serializeCookie,
   signSessionPayload,
   verifySessionPayload,
-} from '@fumaly/exo-server';
+} from '@fumaly/jango-server';
 import { describe, expect, it } from 'vitest';
 
 const secret = `${'a'.repeat(32)}-test-session-secret`;
 
 describe('serializeCookie', () => {
   it('uses secure defaults', () => {
-    const cookie = serializeCookie('exo', 'value');
-    expect(cookie).toBe('exo=value; Path=/; HttpOnly; SameSite=Lax');
+    const cookie = serializeCookie('jango', 'value');
+    expect(cookie).toBe('jango=value; Path=/; HttpOnly; SameSite=Lax');
   });
 
   it('supports every attribute', () => {
-    const cookie = serializeCookie('exo', 'v', {
+    const cookie = serializeCookie('jango', 'v', {
       path: '/app',
       domain: 'example.com',
       maxAge: 60,
@@ -44,11 +44,13 @@ describe('serializeCookie', () => {
   });
 
   it('encodes values', () => {
-    expect(serializeCookie('exo', 'a b;c')).toBe('exo=a%20b%3Bc; Path=/; HttpOnly; SameSite=Lax');
+    expect(serializeCookie('jango', 'a b;c')).toBe(
+      'jango=a%20b%3Bc; Path=/; HttpOnly; SameSite=Lax',
+    );
   });
 
   it('accepts dot-prefixed domains', () => {
-    expect(serializeCookie('exo', 'v', { domain: '.example.com' })).toContain(
+    expect(serializeCookie('jango', 'v', { domain: '.example.com' })).toContain(
       'Domain=.example.com',
     );
   });
@@ -60,12 +62,12 @@ describe('serializeCookie', () => {
     ['domain with a space', { domain: 'evil domain' }],
     ['domain with a slash', { domain: 'example.com/path' }],
   ])('rejects an invalid %s', (_label, options) => {
-    expect(() => serializeCookie('exo', 'v', options)).toThrowError(CookieError);
+    expect(() => serializeCookie('jango', 'v', options)).toThrowError(CookieError);
   });
 
   it('rejects invalid names and values', () => {
     expect(() => serializeCookie('bad name', 'v')).toThrowError(/Invalid cookie name/);
-    expect(() => serializeCookie('exo', 'a\u0000b')).toThrowError(/must not contain/);
+    expect(() => serializeCookie('jango', 'a\u0000b')).toThrowError(/must not contain/);
   });
 });
 
@@ -107,7 +109,7 @@ describe('CookieJar', () => {
 
   it('marks cookies secure when the request is HTTPS', () => {
     const jar = new CookieJar(null, { secure: true });
-    jar.set('exo', 'v');
+    jar.set('jango', 'v');
     expect(jar.setCookieHeaders()[0]).toContain('Secure');
   });
 });
@@ -150,26 +152,26 @@ describe('signed sessions', () => {
     expect(session.isDirty).toBe(true);
     commitSession(session, jar, { secret });
     const cookie = jar.setCookieHeaders()[0] ?? '';
-    expect(cookie).toContain('exo_session=');
+    expect(cookie).toContain('jango_session=');
     expect(cookie).toContain('HttpOnly');
 
     const value = decodeURIComponent(cookie.split(';')[0]!.split('=')[1]!);
-    const reloaded = loadSession(new CookieJar(`exo_session=${encodeURIComponent(value)}`), {
+    const reloaded = loadSession(new CookieJar(`jango_session=${encodeURIComponent(value)}`), {
       secret,
     });
     expect(reloaded.get('count')).toBe(1);
   });
 
   it('starts empty for an invalid signature', () => {
-    const jar = new CookieJar('exo_session=forged.value');
+    const jar = new CookieJar('jango_session=forged.value');
     const session = loadSession(jar, { secret });
     expect(session.data).toEqual({});
   });
 
   it('destroySession clears the cookie', () => {
-    const jar = new CookieJar('exo_session=value');
+    const jar = new CookieJar('jango_session=value');
     destroySession(jar, { secret });
-    expect(jar.get('exo_session')).toBeUndefined();
+    expect(jar.get('jango_session')).toBeUndefined();
     expect(jar.setCookieHeaders().at(-1)).toContain('Max-Age=0');
   });
 });

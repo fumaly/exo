@@ -1,4 +1,4 @@
-import { component, state } from '@fumaly/exo';
+import { component, state } from 'jango.js';
 
 export default component(function Counter() {
   const count = state(5);

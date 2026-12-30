@@ -4,7 +4,7 @@ import {
   HttpError,
   loadSession,
   tryGetRequestContext,
-} from '@fumaly/exo/server';
+} from 'jango.js/server';
 import { sessionOptions } from '../../lib/session';
 
 interface User {

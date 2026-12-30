@@ -1,6 +1,6 @@
-/** `exo inspect` — print the resolved project configuration and routes. */
-import { discoverActionModules, loadProjectConfig } from '@fumaly/exo-bundler';
-import { discoverRoutes } from '@fumaly/exo-router/node';
+/** `jango inspect`: print the resolved project configuration and routes. */
+import { discoverActionModules, loadProjectConfig } from '@fumaly/jango-bundler';
+import { discoverRoutes } from '@fumaly/jango-router/node';
 
 export interface InspectOptions {
   json: boolean;
@@ -48,8 +48,8 @@ export async function runInspect(options: InspectOptions): Promise<void> {
     return;
   }
 
-  console.log(`\n  @fumaly/exo project: ${root}`);
-  console.log(`  Config: ${file ?? '(defaults, no exo.config.ts)'}`);
+  console.log(`\n  jango.js project: ${root}`);
+  console.log(`  Config: ${file ?? '(defaults, no jango.config.ts)'}`);
   console.log(`  App: ${config.app.name}`);
   console.log(`  Server: http://${config.server.host}:${config.server.port}`);
   console.log(

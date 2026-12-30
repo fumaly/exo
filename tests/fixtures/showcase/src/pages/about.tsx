@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'About — Showcase',
+  title: 'About: Showcase',
   description: 'The about page.',
 };
 

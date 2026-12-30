@@ -1,8 +1,8 @@
-/** `exo dev` — start the development server. */
+/** `jango dev`: start the development server. */
 
 import { spawn } from 'node:child_process';
-import type { DevEngine } from '@fumaly/exo-bundler';
-import { createDevEngine, loadProjectConfig } from '@fumaly/exo-bundler';
+import type { DevEngine } from '@fumaly/jango-bundler';
+import { createDevEngine, loadProjectConfig } from '@fumaly/jango-bundler';
 
 export interface DevCommandOptions {
   port?: number;
@@ -26,7 +26,7 @@ export async function runDev(options: DevCommandOptions): Promise<void> {
       return;
     }
     shuttingDown = true;
-    console.log('\n[exo] Shutting down development server...');
+    console.log('\n[jango] Shutting down development server...');
     void engine.close().then(() => process.exit(0));
   };
   process.on('SIGINT', shutdown);
@@ -34,8 +34,8 @@ export async function runDev(options: DevCommandOptions): Promise<void> {
 
   try {
     const info = await engine.start();
-    const configNote = file !== null ? '' : ' (no exo.config.ts found, using defaults)';
-    console.log(`\n  @fumaly/exo dev server${configNote}`);
+    const configNote = file !== null ? '' : ' (no jango.config.ts found, using defaults)';
+    console.log(`\n  jango.js dev server${configNote}`);
     console.log(`  ${'-'.repeat(40)}`);
     console.log(`  ➜  ${info.url}  (ready in ${info.buildMs}ms)`);
     console.log('  ➜  watching for file changes (full page reload on rebuild)');
@@ -44,7 +44,7 @@ export async function runDev(options: DevCommandOptions): Promise<void> {
       openBrowser(info.url);
     }
   } catch (error) {
-    console.error('[exo] Failed to start the development server:');
+    console.error('[jango] Failed to start the development server:');
     throw error;
   }
 
@@ -57,7 +57,7 @@ function openBrowser(url: string): void {
   const command = platform === 'darwin' ? 'open' : platform === 'win32' ? 'start' : 'xdg-open';
   const child = spawn(command, [url], { stdio: 'ignore', detached: true });
   child.on('error', () => {
-    console.warn(`[exo] Could not open a browser automatically. Open ${url} manually.`);
+    console.warn(`[jango] Could not open a browser automatically. Open ${url} manually.`);
   });
   child.unref();
 }

@@ -1,4 +1,4 @@
-import { type ApiContext, commitSession, destroySession, loadSession } from '@fumaly/exo/server';
+import { type ApiContext, commitSession, destroySession, loadSession } from 'jango.js/server';
 import { sessionOptions } from '../../lib/session';
 
 export async function GET({ context }: ApiContext) {

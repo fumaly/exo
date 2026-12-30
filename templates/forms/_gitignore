@@ -3,7 +3,7 @@ node_modules/
 
 # build output
 dist/
-.exo/
+.jango/
 *.tsbuildinfo
 
 # environment

@@ -6,12 +6,12 @@ import {
   useFormError,
   useLoaderData,
   useNavigation,
-} from '@fumaly/exo';
-import { Form, SubmitButton } from '@fumaly/exo/router';
+} from 'jango.js';
+import { Form, SubmitButton } from 'jango.js/router';
 import { increment, saveNote } from '../actions/counter';
 
 export const metadata = {
-  title: 'Home — Showcase',
+  title: 'Home: Showcase',
   description: 'Loader data, reactivity and a progressive-enhancement form.',
 };
 

@@ -1,13 +1,13 @@
-import { h } from '@fumaly/exo-core';
-import type { ApiRouteRecord, PageRouteRecord, RouteRecord } from '@fumaly/exo-router';
+import { h } from '@fumaly/jango-core';
+import type { ApiRouteRecord, PageRouteRecord, RouteRecord } from '@fumaly/jango-router';
 import {
   type ApiModule,
   createRequestHandler,
   createServer,
   type HandlerOptions,
   type PageAssets,
-} from '@fumaly/exo-server';
-import type { ComponentFunction, Props } from '@fumaly/exo-shared';
+} from '@fumaly/jango-server';
+import type { ComponentFunction, Props } from '@fumaly/jango-shared';
 import { afterAll, describe, expect, it } from 'vitest';
 
 const servers: Array<() => Promise<void>> = [];
@@ -126,8 +126,8 @@ describe('request handler: pages', () => {
     const Q: ComponentFunction<Props> = (props) =>
       h('p', null, `q=${(props.query as URLSearchParams | undefined)?.get('q')}`);
     const handler = createRequestHandler(handlerOptions([page('/', [], Q)]));
-    const html = await (await handler(request('/?q=exo'))).text();
-    expect(html).toContain('q=exo');
+    const html = await (await handler(request('/?q=jango'))).text();
+    expect(html).toContain('q=jango');
   });
 
   it('normalizes trailing slashes', async () => {
@@ -160,7 +160,7 @@ describe('request handler: pages', () => {
     const html = await (await handler(request('/'))).text();
     expect(html).toContain('<script type="module" src="/chunks/page-index-ABC.js"></script>');
     expect(html).toContain(
-      '<link rel="stylesheet" href="/chunks/page-index-CSS.css" data-exo-css>',
+      '<link rel="stylesheet" href="/chunks/page-index-CSS.css" data-jango-css>',
     );
   });
 
@@ -268,11 +268,11 @@ describe('request handler: API routes', () => {
         }),
       ]),
     );
-    const response = await handler(request('/api/users/42?q=exo'));
+    const response = await handler(request('/api/users/42?q=jango'));
     expect(await response.json()).toEqual({
       id: '42',
-      q: 'exo',
-      url: 'http://localhost/api/users/42?q=exo',
+      q: 'jango',
+      url: 'http://localhost/api/users/42?q=jango',
     });
   });
 

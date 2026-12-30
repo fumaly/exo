@@ -25,7 +25,7 @@ import {
   type RenderEnvironment,
   renderBoundaryFallback,
   withEnvironment,
-} from '@fumaly/exo-core';
+} from '@fumaly/jango-core';
 import {
   BOOLEAN_ATTRS,
   devWarn,
@@ -39,10 +39,10 @@ import {
   serializeStyleObject,
   type VNode,
   VOID_ELEMENTS,
-} from '@fumaly/exo-shared';
+} from '@fumaly/jango-shared';
 
-export const ASYNC_START_MARKER = 'exo-async';
-export const ASYNC_END_MARKER = 'exo-async-end';
+export const ASYNC_START_MARKER = 'jango-async';
+export const ASYNC_END_MARKER = 'jango-async-end';
 
 /** Escape text content. */
 export function escapeText(value: string): string {
@@ -127,7 +127,7 @@ function serializeComponentSync(node: VNode, state: SerializeState): string {
     }
   }
   if (isContextProvider(fn)) {
-    const childEnv = provideContext(state.env, fn.__exoContextProvider, node.props.value);
+    const childEnv = provideContext(state.env, fn.__jangoContextProvider, node.props.value);
     return serializeChildrenSync(node.children, { env: childEnv, svg: state.svg });
   }
 
@@ -137,13 +137,13 @@ function serializeComponentSync(node: VNode, state: SerializeState): string {
     result = withEnvironment(state.env, () => fn(props));
   } catch (error) {
     throw new Error(
-      `[exo] Component <${name}> threw while rendering on the server: ${describeError(error)}`,
+      `[jango] Component <${name}> threw while rendering on the server: ${describeError(error)}`,
       { cause: error },
     );
   }
   if (isPromiseLike(result)) {
     throw new Error(
-      `[exo] Component <${name}> is async. Use renderPageToString()/renderToStream() (which await async components) or make the component synchronous.`,
+      `[jango] Component <${name}> is async. Use renderPageToString()/renderToStream() (which await async components) or make the component synchronous.`,
     );
   }
   return serializeResultSync(result, state);
@@ -155,7 +155,7 @@ function notifyBoundary(node: VNode, error: unknown): void {
     try {
       (onError as (error: unknown) => void)(error);
     } catch (hookError) {
-      console.error('[exo] ErrorBoundary onError handler failed:', hookError);
+      console.error('[jango] ErrorBoundary onError handler failed:', hookError);
     }
   }
 }
@@ -184,7 +184,7 @@ function serializeResultSync(result: unknown, state: SerializeState): string {
   }
   if (isPromiseLike(result)) {
     throw new Error(
-      '[exo] Async render results require renderPageToString() or renderToStream(). renderToString() is synchronous.',
+      '[jango] Async render results require renderPageToString() or renderToStream(). renderToString() is synchronous.',
     );
   }
   devWarn(`A component returned an invalid value of type ${typeof result}; it was ignored.`);
@@ -254,7 +254,7 @@ async function serializeComponentAsync(node: VNode, state: SerializeState): Prom
     }
   }
   if (isContextProvider(fn)) {
-    const childEnv = provideContext(state.env, fn.__exoContextProvider, node.props.value);
+    const childEnv = provideContext(state.env, fn.__jangoContextProvider, node.props.value);
     return serializeChildrenAsync(node.children, { env: childEnv, svg: state.svg });
   }
 
@@ -265,7 +265,7 @@ async function serializeComponentAsync(node: VNode, state: SerializeState): Prom
     result = withEnvironment(state.env, () => fn(props));
   } catch (error) {
     throw new Error(
-      `[exo] Component <${name}> threw while rendering on the server: ${describeError(error)}`,
+      `[jango] Component <${name}> threw while rendering on the server: ${describeError(error)}`,
       { cause: error },
     );
   }
@@ -375,7 +375,7 @@ async function* streamComponent(node: VNode, state: SerializeState): AsyncGenera
     return;
   }
   if (isContextProvider(fn)) {
-    const childEnv = provideContext(state.env, fn.__exoContextProvider, node.props.value);
+    const childEnv = provideContext(state.env, fn.__jangoContextProvider, node.props.value);
     yield* streamChildren(node.children, { env: childEnv, svg: state.svg });
     return;
   }
@@ -387,7 +387,7 @@ async function* streamComponent(node: VNode, state: SerializeState): AsyncGenera
     result = withEnvironment(state.env, () => fn(props));
   } catch (error) {
     throw new Error(
-      `[exo] Component <${name}> threw while rendering on the server: ${describeError(error)}`,
+      `[jango] Component <${name}> threw while rendering on the server: ${describeError(error)}`,
       { cause: error },
     );
   }

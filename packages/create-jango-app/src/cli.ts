@@ -1,7 +1,6 @@
-/** `exo create` command-line entry: prompts, generation and next steps. */
+/** `jango create` command-line entry: prompts, generation and next steps. */
 import path from 'node:path';
 import type { Readable, Writable } from 'node:stream';
-import { VERSION } from '../version.js';
 import {
   type CliOptions,
   HELP_TEXT,
@@ -15,6 +14,7 @@ import { detectPackageManager, devCommand, installCommand } from './package-mana
 import { PromptCancelledError, Prompter } from './prompt.js';
 import { hasGitOnPath, ScaffoldError, scaffoldProject } from './scaffold.js';
 import { TEMPLATES, templateNames } from './templates.js';
+import { VERSION } from './version.js';
 
 export interface CliStreams {
   stdin: Readable;
@@ -57,7 +57,7 @@ export async function runCli(
   const parsed = parseArgs(argv);
   if (!parsed.ok) {
     stderr.write(`${paint(stderr, 31, 'error')} ${parsed.error}\n`);
-    stderr.write('Run "exo create --help" for usage.\n');
+    stderr.write('Run "jango create --help" for usage.\n');
     return 2;
   }
   const args = parsed.options;
@@ -120,7 +120,7 @@ export async function runCli(
     stderr.write(
       `${paint(stderr, 31, 'error')} ${error instanceof Error ? error.message : String(error)}\n`,
     );
-    if (process.env.EXO_DEBUG === '1' && error instanceof Error) {
+    if (process.env.JANGO_DEBUG === '1' && error instanceof Error) {
       stderr.write(`${error.stack ?? ''}\n`);
     }
     return 1;
@@ -152,8 +152,8 @@ async function resolveOptions(args: CliOptions, context: ResolveContext): Promis
     if (prompter === null) {
       throw new ScaffoldError(
         'INVALID_NAME',
-        'Missing project name.\nUsage: exo create <project-name> [--template minimal]\n' +
-          'Or run "exo create --help" for all options.',
+        'Missing project name.\nUsage: jango create <project-name> [--template minimal]\n' +
+          'Or run "jango create --help" for all options.',
       );
     }
     projectName = await prompter.ask('Project name', {
@@ -217,7 +217,7 @@ function printSuccess(
 ): void {
   const relative = path.basename(result.directory) || result.directory;
   stdout.write('\n');
-  stdout.write(`${paint(stdout, 32, 'exo application created successfully!')}\n\n`);
+  stdout.write(`${paint(stdout, 32, 'jango application created successfully!')}\n\n`);
   for (const warning of result.warnings) {
     stderr.write(`${paint(stderr, 33, 'warning')} ${warning}\n`);
   }
@@ -231,5 +231,5 @@ function printSuccess(
     stdout.write(`  ${installCommand(result.packageManager)}\n`);
   }
   stdout.write(`  ${devCommand(result.packageManager)}\n\n`);
-  stdout.write('Happy building with exo!\n');
+  stdout.write('Happy building with jango!\n');
 }

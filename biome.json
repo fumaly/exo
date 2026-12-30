@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/dist", "!**/.exo", "!**/.exo-test", "!**/coverage"]
+    "includes": ["**", "!**/dist", "!**/.jango", "!**/.jango-test", "!**/coverage"]
   },
   "formatter": {
     "enabled": true,

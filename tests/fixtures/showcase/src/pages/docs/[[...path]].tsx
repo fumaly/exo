@@ -1,4 +1,4 @@
-import { useLoaderData } from '@fumaly/exo';
+import { useLoaderData } from 'jango.js';
 
 export async function loader({ params }: { params: Record<string, string> }) {
   return { rest: params.path ?? '' };

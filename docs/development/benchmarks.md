@@ -32,7 +32,7 @@ From `pnpm build` and the example builds in this run:
 
 - Release runtime bundle: 15 files, 237.5 kB of JavaScript (unminified entry
   facades plus shared chunks used by the published package).
-- `@fumaly/exo` npm tarball: 341.3 kB packed, 1.4 MB unpacked, 133 files.
+- `jango.js` npm tarball: 341.3 kB packed, 1.4 MB unpacked, 133 files.
 - `examples/dashboard` production output: 36 files, 510.7 kB total (JS, CSS and
   assets), 3 page routes.
 - `examples/forms` production output: 499.6 kB total, 2 page routes.

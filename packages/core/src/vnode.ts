@@ -13,7 +13,7 @@ import {
   Text,
   VNode,
   type VNodeType,
-} from '@fumaly/exo-shared';
+} from '@fumaly/jango-shared';
 
 /**
  * Loosest component shape: accepts any props. Using `never` for the
@@ -109,11 +109,11 @@ function splitSpecialProps(props: Props | null | undefined): Props {
     rest[key] = value;
   }
   if (sawRef) {
-    devWarn('The "ref" prop is not supported in @fumaly/exo v0.1.0 and was ignored.');
+    devWarn('The "ref" prop is not supported in jango.js v0.1.0 and was ignored.');
   }
   if (sawDangerous) {
     devWarn(
-      'dangerouslySetInnerHTML is intentionally not supported by @fumaly/exo. There is no raw HTML injection; build markup with elements instead.',
+      'dangerouslySetInnerHTML is intentionally not supported by jango.js. There is no raw HTML injection; build markup with elements instead.',
     );
   }
   return rest;

@@ -1,6 +1,6 @@
 # API reference: components and VNodes
 
-Import from `@fumaly/exo`:
+Import from `jango.js`:
 
 ```ts
 import {
@@ -9,14 +9,14 @@ import {
   h,
   Fragment,
   isValidElement,
-  isExoComponent,
+  isJangoComponent,
   getComponentName,
-} from '@fumaly/exo';
+} from 'jango.js';
 ```
 
 ## `component(fn, options?)`
 
-Wraps a render function into an exo component. Optional — plain functions work identically.
+Wraps a render function into a Jango component. Optional: plain functions work identically.
 
 ```ts
 const Card = component(function Card({ children }: Props) {
@@ -36,7 +36,7 @@ const el = h('div', { id: 'x' }, 'text', h('span'));
 const page = h(Card, { title: 'Hi' }, h('p', null, 'body'));
 ```
 
-- `type` — tag string, component function, or `Fragment`
+- `type`: tag string, component function, or `Fragment`
 - `props.key` and `props.children` are consumed by the runtime (children may also be passed as rest arguments)
 - `ref` and `dangerouslySetInnerHTML` are ignored with a development warning
 
@@ -46,9 +46,9 @@ Symbol used for fragment nodes: `h(Fragment, null, ...)` or `<></>`.
 
 ## `isValidElement(value)`
 
-True when the value is an exo VNode.
+True when the value is a Jango VNode.
 
-## `isExoComponent(value)` / `getComponentName(fn)`
+## `isJangoComponent(value)` / `getComponentName(fn)`
 
 Introspection helpers.
 

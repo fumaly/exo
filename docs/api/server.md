@@ -1,10 +1,10 @@
-# API reference: server (`@fumaly/exo/server`)
+# API reference: server (`jango.js/server`)
 
 ```ts
-import { createServer, createRequestHandler, renderToString } from '@fumaly/exo/server';
+import { createServer, createRequestHandler, renderToString } from 'jango.js/server';
 ```
 
-## `createServer(options): ExoServer`
+## `createServer(options): JangoServer`
 
 ```ts
 interface CreateServerOptions {
@@ -14,7 +14,7 @@ interface CreateServerOptions {
   maxBodyBytes?: number; // default 1 MiB
 }
 
-interface ExoServer {
+interface JangoServer {
   listen(options?: { port?: number; host?: string }): Promise<ListenInfo>;
   close(): Promise<void>;
   readonly listening: boolean;
@@ -43,7 +43,7 @@ console.log(info.url);
 
 ## `createRequestHandler(options): RequestHandler`
 
-The full exo pipeline as a pure function — static assets, route matching, API routes, page rendering, 404/405/500 handling:
+The full Jango pipeline as a pure function: static assets, route matching, API routes, page rendering, 404/405/500 handling:
 
 ```ts
 const handler = createRequestHandler({
@@ -85,15 +85,15 @@ import {
   defineMiddleware,
   getRequestContext,
   tryGetRequestContext,
-} from '@fumaly/exo/server';
+} from 'jango.js/server';
 ```
 
-- `defineMiddleware(fn)` — identity helper for `(context, next) => Response`.
-- `composeMiddleware(list, terminal)` — compose a chain, rejecting multiple `next()` calls.
-- `createRequestContext(request, params)` — build a context with a cookie jar.
-- `getRequestContext()` / `tryGetRequestContext()` — access the active request from loaders, actions, API routes and middleware.
-- `parseCookieHeader`, `serializeCookie`, `CookieJar`, `CookieError` — cookie helpers with validation.
-- `loadSession(cookies, options)` (also exported as `createSession`), `commitSession`, `destroySession`, `signSessionPayload`, `verifySessionPayload` — signed session helpers. Secrets must be at least 32 characters.
+- `defineMiddleware(fn)`: identity helper for `(context, next) => Response`.
+- `composeMiddleware(list, terminal)`: compose a chain, rejecting multiple `next()` calls.
+- `createRequestContext(request, params)`: build a context with a cookie jar.
+- `getRequestContext()` / `tryGetRequestContext()`: access the active request from loaders, actions, API routes and middleware.
+- `parseCookieHeader`, `serializeCookie`, `CookieJar`, `CookieError`: cookie helpers with validation.
+- `loadSession(cookies, options)` (also exported as `createSession`), `commitSession`, `destroySession`, `signSessionPayload`, `verifySessionPayload`: signed session helpers. Secrets must be at least 32 characters.
 
 ## Server actions
 
@@ -101,11 +101,11 @@ import {
 | ---------------------------------------- | ------------------------------------------ |
 | `invokeActionById(id, request, options)` | Execute a registered action from a request |
 | `encodeActionResult(value)`              | Serialize an action result                 |
-| `ensureCsrfToken(cookies, secure)`       | Issue/read the readable `exo_csrf` token   |
+| `ensureCsrfToken(cookies, secure)`       | Issue/read the readable `jango_csrf` token |
 | `validateCsrf(request, options)`         | Same-origin + double-submit validation     |
 | `createCsrfToken()`                      | Generate a random token                    |
 
-Action discovery (`discoverActionModules`) is exported by `@fumaly/exo-bundler`; the server consumes the generated registry. Action implementations are never included in the client bundle.
+Action discovery (`discoverActionModules`) is exported by `@fumaly/jango-bundler`; the server consumes the generated registry. Action implementations are never included in the client bundle.
 
 ## Other exports
 

@@ -3,24 +3,24 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { parseArgs, TEMPLATE_NAMES } from '../src/scaffold/args.js';
-import { normalizePackageName, toDisplayName, validateProjectName } from '../src/scaffold/names.js';
+import { parseArgs, TEMPLATE_NAMES } from '../src/args.js';
+import { normalizePackageName, toDisplayName, validateProjectName } from '../src/names.js';
 import {
   detectPackageManager,
   devCommand,
   installCommand,
   packageManagerFromLockfile,
   packageManagerFromUserAgent,
-} from '../src/scaffold/package-manager.js';
-import { scaffoldProject } from '../src/scaffold/scaffold.js';
-import { TEMPLATES } from '../src/scaffold/templates.js';
+} from '../src/package-manager.js';
+import { scaffoldProject } from '../src/scaffold.js';
+import { TEMPLATES } from '../src/templates.js';
 import { VERSION } from '../src/version.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '../../..');
 
 const tempDirs: string[] = [];
-async function tempDir(prefix = 'exo-create-'): Promise<string> {
+async function tempDir(prefix = 'jango-create-'): Promise<string> {
   const dir = await mkdtemp(path.join(tmpdir(), prefix));
   tempDirs.push(dir);
   return dir;
@@ -47,7 +47,7 @@ describe('version alignment', () => {
       const files = await readdir(dir);
       expect(files).toContain('package.json');
       expect(files).toContain('tsconfig.json');
-      expect(files).toContain('exo.config.ts');
+      expect(files).toContain('jango.config.ts');
       expect(files).toContain('_gitignore');
       expect(files).toContain('README.md');
       expect(files).toContain('src');
@@ -152,7 +152,7 @@ describe('project names', () => {
     expect(normalizePackageName('My App')).toBe('my-app');
     expect(normalizePackageName('  Report_2026  ')).toBe('report-2026');
     expect(normalizePackageName('a')).toBe('a');
-    expect(normalizePackageName('***')).toBe('exo-app');
+    expect(normalizePackageName('***')).toBe('jango-app');
     expect(normalizePackageName('-lead')).toBe('lead');
     expect(normalizePackageName('@scope/pkg')).toBe('pkg');
   });
@@ -264,19 +264,19 @@ describe('scaffoldProject', () => {
         await readFile(path.join(result.directory, 'package.json'), 'utf8'),
       ) as { name: string; dependencies: Record<string, string>; scripts: Record<string, string> };
       expect(pkg.name).toBe('my-fancy-app');
-      expect(pkg.dependencies['@fumaly/exo']).toBe(`^${VERSION}`);
-      expect(pkg.scripts.dev).toBe('exo dev');
-      expect(pkg.scripts.build).toBe('exo build');
+      expect(pkg.dependencies['jango.js']).toBe(`^${VERSION}`);
+      expect(pkg.scripts.dev).toBe('jango dev');
+      expect(pkg.scripts.build).toBe('jango build');
 
-      const config = await readFile(path.join(result.directory, 'exo.config.ts'), 'utf8');
+      const config = await readFile(path.join(result.directory, 'jango.config.ts'), 'utf8');
       expect(config).toContain("'My Fancy App'");
 
       const readme = await readFile(path.join(result.directory, 'README.md'), 'utf8');
-      expect(readme).not.toContain('__EXO_');
+      expect(readme).not.toContain('__JANGO_');
       expect(readme).toContain('npm install');
 
       const app = await readFile(path.join(result.directory, 'src/app.tsx'), 'utf8');
-      expect(app).not.toContain('__EXO_');
+      expect(app).not.toContain('__JANGO_');
 
       const gitignore = await readFile(path.join(result.directory, '.gitignore'), 'utf8');
       expect(gitignore).toContain('node_modules/');
@@ -285,7 +285,7 @@ describe('scaffoldProject', () => {
     });
   }
 
-  it('writes a typecheck-ready tsconfig with the exo JSX runtime', async () => {
+  it('writes a typecheck-ready tsconfig with the jango JSX runtime', async () => {
     const cwd = await tempDir();
     const result = await scaffoldProject({
       projectName: 'tscheck',
@@ -298,7 +298,7 @@ describe('scaffoldProject', () => {
       await readFile(path.join(result.directory, 'tsconfig.json'), 'utf8'),
     ) as { compilerOptions: Record<string, string> };
     expect(tsconfig.compilerOptions.jsx).toBe('react-jsx');
-    expect(tsconfig.compilerOptions.jsxImportSource).toBe('@fumaly/exo');
+    expect(tsconfig.compilerOptions.jsxImportSource).toBe('jango.js');
   });
 
   it('reuses an existing empty directory', async () => {
@@ -372,7 +372,7 @@ describe('scaffoldProject', () => {
 
   it('cleans up when copying fails', async () => {
     const cwd = await tempDir();
-    const templatesDir = await tempDir('exo-templates-');
+    const templatesDir = await tempDir('jango-templates-');
     const templateRoot = path.join(templatesDir, 'minimal');
     await mkdir(templateRoot, { recursive: true });
     await writeFile(path.join(templateRoot, 'package.json'), '{"name":"broken"}');

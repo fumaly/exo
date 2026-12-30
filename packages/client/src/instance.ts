@@ -26,7 +26,7 @@ import {
   renderBoundaryFallback,
   runEffectNow,
   withEnvironment,
-} from '@fumaly/exo-core';
+} from '@fumaly/jango-core';
 import {
   type ComponentFunction,
   devWarn,
@@ -37,7 +37,7 @@ import {
   shallowEqual,
   Text,
   VNode,
-} from '@fumaly/exo-shared';
+} from '@fumaly/jango-shared';
 import { applyElementProps, attachListenersOnly, createDomElement, isSvgTag } from './dom';
 import type {
   ComponentInstance,
@@ -47,8 +47,8 @@ import type {
   TextInstance,
 } from './types';
 
-export const ASYNC_START_MARKER = 'exo-async';
-export const ASYNC_END_MARKER = 'exo-async-end';
+export const ASYNC_START_MARKER = 'jango-async';
+export const ASYNC_END_MARKER = 'jango-async-end';
 
 /** Cursor over existing DOM nodes used during hydration. */
 export interface HydrationCursor {
@@ -265,7 +265,7 @@ function instantiateComponent(
   const fn = vnode.type as ComponentFunction;
   const parentEnv = currentEnvironmentValue();
   const env = isContextProvider(fn)
-    ? provideContext(parentEnv, fn.__exoContextProvider, vnode.props.value)
+    ? provideContext(parentEnv, fn.__jangoContextProvider, vnode.props.value)
     : parentEnv;
   const inst: ComponentInstance = {
     kind: 'component',
@@ -298,7 +298,7 @@ function instantiateComponent(
       if (!inst.boundary) {
         throw error instanceof Error
           ? error
-          : new Error(`[exo] Component <${getComponentName(fn)}> failed: ${String(error)}`);
+          : new Error(`[jango] Component <${getComponentName(fn)}> failed: ${String(error)}`);
       }
       applyBoundaryFailure(inst, cursor, error);
     }
@@ -333,7 +333,7 @@ function renderComponent(
     result = fn(props);
   } catch (error) {
     throw new Error(
-      `[exo] Component <${getComponentName(fn)}> threw while rendering on the client: ${describeError(error)}`,
+      `[jango] Component <${getComponentName(fn)}> threw while rendering on the client: ${describeError(error)}`,
       { cause: error },
     );
   }
@@ -390,7 +390,7 @@ function beginAsyncRender(
     }
   }
   if (state.hydrateRange === null && state.sentinel === null) {
-    const sentinel = document.createComment('exo:async');
+    const sentinel = document.createComment('jango:async');
     if (cursor !== null && cursor.node !== null) {
       inst.parentDom.insertBefore(sentinel, cursor.node);
     } else {
@@ -443,7 +443,7 @@ function handleAsyncError(inst: ComponentInstance, error: unknown): void {
     applyBoundaryFailure(inst, null, error);
     return;
   }
-  console.error(`[exo] Async component <${getComponentName(inst.fn)}> failed:`, error);
+  console.error(`[jango] Async component <${getComponentName(inst.fn)}> failed:`, error);
 }
 
 function removeRange(start: ChildNode, end: ChildNode): void {
@@ -458,7 +458,7 @@ function removeRange(start: ChildNode, end: ChildNode): void {
   }
 }
 
-/** Find the server-rendered `<!--exo-async-->…<!--exo-async-end-->` range. */
+/** Find the server-rendered `<!--jango-async-->…<!--jango-async-end-->` range. */
 function findAsyncRange(node: ChildNode | null): { start: Comment; end: Comment } | null {
   if (node === null || node.nodeType !== Node.COMMENT_NODE) {
     return null;
@@ -525,7 +525,7 @@ function notifyBoundary(inst: ComponentInstance, error: unknown): void {
     try {
       (onError as (error: unknown) => void)(error);
     } catch (hookError) {
-      console.error('[exo] ErrorBoundary onError handler failed:', hookError);
+      console.error('[jango] ErrorBoundary onError handler failed:', hookError);
     }
   }
 }

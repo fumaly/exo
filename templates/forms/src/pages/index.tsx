@@ -1,5 +1,5 @@
-import { component, useActionData, useFormError, useNavigation } from '@fumaly/exo';
-import { Form, SubmitButton } from '@fumaly/exo/router';
+import { component, useActionData, useFormError, useNavigation } from 'jango.js';
+import { Form, SubmitButton } from 'jango.js/router';
 
 export const metadata = {
   title: 'Contact',
@@ -89,8 +89,8 @@ export default component(function Contact() {
           <div class="banner success" role="status">
             <strong>Message received.</strong>
             <p>
-              Thanks {values?.name ?? 'there'} — we will reply to {values?.email} within one
-              business day. (Received at {result.receivedAt}.)
+              Thanks {values?.name ?? 'there'}. We will reply to {values?.email} within one business
+              day. (Received at {result.receivedAt}.)
             </p>
           </div>
         ) : null}

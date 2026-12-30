@@ -1,5 +1,5 @@
 /** URL matching for discovered routes. */
-import { normalizeUrlPath } from '@fumaly/exo-shared';
+import { normalizeUrlPath } from '@fumaly/jango-shared';
 import type { Routable, RouteMatch, RouteParams } from './types';
 
 /** Split a URL pathname into decoded segments. */
@@ -14,7 +14,7 @@ function decodeSegment(segment: string): string {
   try {
     return decodeURIComponent(segment);
   } catch {
-    throw new Error(`[exo] The URL segment "${segment}" contains an invalid percent-encoding.`);
+    throw new Error(`[jango] The URL segment "${segment}" contains an invalid percent-encoding.`);
   }
 }
 

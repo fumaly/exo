@@ -1,13 +1,13 @@
 # Reactivity
 
-@fumaly/exo ships its own dependency-tracking reactive system. It is small, understandable and independently testable.
+jango.js ships its own dependency-tracking reactive system. It is small, understandable and independently testable.
 
 ## `state(initial)`
 
 A reactive value. Read and write it through `.value`:
 
 ```tsx
-import { state } from '@fumaly/exo';
+import { state } from 'jango.js';
 
 const count = state(0);
 count.value++; // count.value === 1
@@ -23,17 +23,17 @@ export default function Counter() {
 }
 ```
 
-State created at the top level of a component is cached per instance (call order, like hooks) — values survive re-renders of the same component.
+State created at the top level of a component is cached per instance (call order, like hooks), so values survive re-renders of the same component.
 
 ## `effect(fn)`
 
 Runs `fn` immediately, tracks every reactive value read during the run, and re-runs when any of them change. Multiple writes in the same tick are batched into one re-run.
 
 ```ts
-const name = state('exo');
+const name = state('jango');
 const handle = effect(() => {
   console.log(name.value);
-}); // logs 'exo'
+}); // logs 'jango'
 name.value = 'world'; // logs 'world' (after a microtask)
 handle.dispose(); // stops future runs
 ```
@@ -47,7 +47,7 @@ Effects that write to state they also read are guarded: after 1,000 updates in a
 `signal()` is an alias of `state()` and returns the same `{ value }` handle:
 
 ```ts
-import { signal } from '@fumaly/exo';
+import { signal } from 'jango.js';
 const selected = signal<string | null>(null);
 selected.value = 'inbox';
 ```
@@ -57,7 +57,7 @@ selected.value = 'inbox';
 Defers effect notifications until `fn` finishes. Reads inside the batch see new values immediately; subscribers run once afterward:
 
 ```ts
-import { batch, effect } from '@fumaly/exo';
+import { batch, effect } from 'jango.js';
 batch(() => {
   first.value = 1;
   second.value = 2;
@@ -84,10 +84,10 @@ A lazy, cached derivation. Recomputes on the first read after a dependency chang
 ```ts
 const count = state(2);
 const doubled = memo(() => count.value * 2);
-doubled.value; // 2 — computed now
+doubled.value; // 2, computed now
 doubled.value; // cached
 count.value = 5;
-doubled.value; // 10 — recomputed on read
+doubled.value; // 10, recomputed on read
 ```
 
 ## `computed(fn)`

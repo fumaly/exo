@@ -69,7 +69,7 @@ export function DELETE() {
 
 Returning anything other than a `Response` is a 500 with a clear message in development.
 
-## Status codes exo generates
+## Status codes Jango generates
 
 | Situation                                   | Response                                                                  |
 | ------------------------------------------- | ------------------------------------------------------------------------- |
@@ -81,10 +81,10 @@ Returning anything other than a `Response` is a 500 with a clear message in deve
 
 ## Server-only
 
-API route modules are excluded from the browser bundle. Importing an API route (or any Node builtin, or `@fumaly/exo/server`) from client-rendered code fails the build with an explanatory error. Keep shared logic in modules outside `src/pages/api/`.
+API route modules are excluded from the browser bundle. Importing an API route (or any Node builtin, or `jango.js/server`) from client-rendered code fails the build with an explanatory error. Keep shared logic in modules outside `src/pages/api/`.
 
 ## Notes
 
 - Handlers may be async.
 - The request body limit is 1 MiB by default and enforced for non-GET/HEAD requests.
-- exo does not include a database layer — bring your own data layer.
+- Jango does not include a database layer: bring your own data layer.

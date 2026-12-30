@@ -1,13 +1,13 @@
 # Configuration
 
-Configuration lives in `exo.config.ts` at the project root.
+Configuration lives in `jango.config.ts` at the project root.
 
 ```ts
-import { defineConfig } from '@fumaly/exo';
+import { defineConfig } from 'jango.js';
 
 export default defineConfig({
   app: {
-    name: 'My exo Application',
+    name: 'My Jango Application',
     description: 'What this app does.',
   },
   server: {
@@ -37,7 +37,7 @@ export default defineConfig({
 
 | Option                | Default                              | Description                             |
 | --------------------- | ------------------------------------ | --------------------------------------- |
-| `app.name`            | `"exo Application"`                  | Document title default                  |
+| `app.name`            | `"Jango Application"`                | Document title default                  |
 | `app.description`     | `""`                                 | Meta description                        |
 | `server.port`         | `3000`                               | Production port (`0` = ephemeral)       |
 | `server.host`         | `"localhost"`                        | Production host                         |
@@ -57,10 +57,10 @@ export default defineConfig({
 Configs are validated on load. Errors point at the offending field:
 
 ```
-[exo] server.port must be an integer between 0 and 65535, received "3000".
+[jango] server.port must be an integer between 0 and 65535, received "3000".
 ```
 
-Unknown keys are rejected — a typo fails the command instead of being silently ignored. A config file without a default export produces a clear error too.
+Unknown keys are rejected, so a typo fails the command instead of being silently ignored. A config file without a default export produces a clear error too.
 
 ## Precedence
 
@@ -68,16 +68,16 @@ For the effective port and host:
 
 ```
 CLI flags (--port, --host)
-  > environment (EXO_PORT, EXO_HOST)
-    > exo.config.ts
+  > environment (JANGO_PORT, JANGO_HOST)
+    > jango.config.ts
       > defaults
 ```
 
-`EXO_PORT`/`EXO_HOST` also affect `exo start` and the generated production server.
+`JANGO_PORT`/`JANGO_HOST` also affect `jango start` and the generated production server.
 
 ## Modes
 
-- **development** (`exo dev`): dev runtime, no minification, dev JSX runtime, live rebuilds.
-- **production** (`exo build`, `exo start`): minified hashed client output, self-contained server bundle.
+- **development** (`jango dev`): dev runtime, no minification, dev JSX runtime, live rebuilds.
+- **production** (`jango build`, `jango start`): minified hashed client output, self-contained server bundle.
 
-The production server additionally reads `EXO_PORT`, `PORT`, `EXO_HOST` and `HOST` at startup.
+The production server additionally reads `JANGO_PORT`, `PORT`, `JANGO_HOST` and `HOST` at startup.

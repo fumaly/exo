@@ -1,4 +1,4 @@
-import { state } from '@fumaly/exo';
+import { state } from 'jango.js';
 import { findPost } from '../../posts';
 
 export default function BlogPost({ params }: { params: Record<string, string> }) {

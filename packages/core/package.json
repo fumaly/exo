@@ -1,6 +1,6 @@
 {
-  "name": "@fumaly/exo-core",
-  "version": "0.2.0",
+  "name": "@fumaly/jango-core",
+  "version": "0.3.1",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
@@ -8,6 +8,6 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@fumaly/exo-shared": "workspace:*"
+    "@fumaly/jango-shared": "workspace:*"
   }
 }

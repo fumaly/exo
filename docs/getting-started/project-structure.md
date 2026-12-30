@@ -1,10 +1,10 @@
 # Project structure
 
-A standard @fumaly/exo project looks like this:
+A standard jango.js project looks like this:
 
 ```
 my-app/
-├── exo.config.ts        # framework configuration
+├── jango.config.ts        # framework configuration
 ├── package.json
 ├── tsconfig.json
 ├── public/              # static files served as-is at /
@@ -72,5 +72,5 @@ Public files are copied into `dist/client/` at build time.
 
 ## Configuration files
 
-- `exo.config.ts` — typed configuration ([see configuration](../concepts/configuration.md)).
-- `tsconfig.json` — uses `jsx: "react-jsx"` and `jsxImportSource: "@fumaly/exo"` so TSX compiles against the exo runtime.
+- `jango.config.ts`: typed configuration ([see configuration](../concepts/configuration.md)).
+- `tsconfig.json`: uses `jsx: "react-jsx"` and `jsxImportSource: "jango.js"` so TSX compiles against the Jango runtime.
