@@ -1,4 +1,4 @@
-/** `jango upgrade`: update the project's jango.js dependency. */
+/** `jango upgrade`: update the project's jango-web dependency. */
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { VERSION } from './version';
@@ -26,7 +26,7 @@ export async function runUpgrade(options: UpgradeOptions): Promise<void> {
 
   let current: string | undefined;
   for (const section of sections) {
-    const value = pkg[section]?.['jango.js'];
+    const value = pkg[section]?.['jango-web'];
     if (value !== undefined) {
       current = value;
       break;
@@ -34,26 +34,26 @@ export async function runUpgrade(options: UpgradeOptions): Promise<void> {
   }
   if (current === undefined) {
     throw new Error(
-      'This project does not depend on jango.js. Add it with "npm install jango.js" first.',
+      'This project does not depend on jango-web. Add it with "npm install jango-web" first.',
     );
   }
   if (current === target) {
-    console.log(`jango.js is already at ${current}.`);
+    console.log(`jango-web is already at ${current}.`);
     return;
   }
 
   if (options.dryRun) {
-    console.log(`Would update jango.js from ${current} to ${target}.`);
+    console.log(`Would update jango-web from ${current} to ${target}.`);
     return;
   }
 
   for (const section of sections) {
-    if (pkg[section]?.['jango.js'] !== undefined) {
-      pkg[section]['jango.js'] = target;
+    if (pkg[section]?.['jango-web'] !== undefined) {
+      pkg[section]['jango-web'] = target;
     }
   }
   await writeFile(file, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8');
-  console.log(`Updated jango.js from ${current} to ${target}.`);
+  console.log(`Updated jango-web from ${current} to ${target}.`);
 
   if (options.install) {
     const { detectPackageManager, installDependencies } = await import('./install');

@@ -1,6 +1,6 @@
 # **JANGO_APP_TITLE**
 
-A blog built with [jango](https://github.com/fumaly/jango): server loaders, a dynamic article route,
+A blog built with [Jango](https://github.com/fumaly/jango): server loaders, a dynamic article route,
 per-page metadata and a not-found boundary.
 
 ## Getting started

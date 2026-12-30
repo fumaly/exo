@@ -208,7 +208,7 @@ Examples:
   npx create-jango-app my-app --template blog --no-install
   npx create-jango-app my-app --template forms --package-manager pnpm
   npx create-jango-app my-app --yes
-  npx jango.js create my-app
+  npx jango-web create my-app
 
 Documentation: https://github.com/fumaly/jango
 `;

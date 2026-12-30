@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'jango.js/router';
+import { redirect } from 'jango-web/router';
 
 export async function goHome(): Promise<never> {
   redirect('/');

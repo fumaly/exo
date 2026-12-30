@@ -5,7 +5,7 @@
 `createContext(defaultValue)` returns an object with a `Provider` component. `useContext(context)` reads the nearest provided value during render.
 
 ```tsx
-import { createContext, useContext } from 'jango.js';
+import { createContext, useContext } from 'jango-web';
 
 const ThemeContext = createContext<'light' | 'dark'>('light');
 
@@ -30,7 +30,7 @@ Context is the supported mechanism for route data (`useLoaderData`), params (`us
 ## Lifecycle
 
 ```tsx
-import { onCleanup, onMount, onUpdate } from 'jango.js';
+import { onCleanup, onMount, onUpdate } from 'jango-web';
 
 export default function Clock() {
   onMount(() => console.log('mounted'));
@@ -50,7 +50,7 @@ Lifecycle callbacks are owned by the component instance. Unmounting a component 
 ## Error boundaries
 
 ```tsx
-import { ErrorBoundary } from 'jango.js';
+import { ErrorBoundary } from 'jango-web';
 
 <ErrorBoundary
   fallback={(error, reset) => (
@@ -69,7 +69,7 @@ import { ErrorBoundary } from 'jango.js';
 ## Head management
 
 ```tsx
-import { useHead } from 'jango.js';
+import { useHead } from 'jango-web';
 
 useHead({
   title: 'Dashboard - Jango',

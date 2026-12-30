@@ -1,10 +1,10 @@
-# jango.js
+# Jango
 
-Jango is a full-stack JavaScript web framework, published as the `jango.js` package. It has JSX components, fine-grained reactivity, file-based routing, server-side rendering and API routes, plus its own runtime, renderer, router, dev server and build system. It does not depend on React, Vue, Svelte, Next.js, Nuxt, Remix or Vite.
+Jango is a full-stack JavaScript web framework, published as the `jango-web` package. It has JSX components, fine-grained reactivity, file-based routing, server-side rendering and API routes, plus its own runtime, renderer, router, dev server and build system. It does not depend on React, Vue, Svelte, Next.js, Nuxt, Remix or Vite.
 
 ```tsx
 // src/pages/index.tsx
-import { state } from 'jango.js';
+import { state } from 'jango-web';
 
 export default function Home() {
   const count = state(0);
@@ -37,7 +37,7 @@ npx create-jango-app my-app --template dashboard --yes
 `jango create` runs the same generator and ships with the framework:
 
 ```bash
-npx jango.js create my-app
+npx jango-web create my-app
 npm exec -- jango --version
 ```
 
@@ -69,7 +69,7 @@ See [Create a project](./docs/getting-started/create.md) for every option.
 | `jango routes`                    | List routes                                                           |
 | `jango inspect`                   | Show resolved config, routes and actions (`--json`)                   |
 | `jango check`                     | Validate config, routes and TypeScript (`--no-types`)                 |
-| `jango upgrade`                   | Update `jango.js` (`--dry-run`, `--no-install`)                       |
+| `jango upgrade`                   | Update `jango-web` (`--dry-run`, `--no-install`)                      |
 | `jango --version`, `jango --help` | Show version or help                                                  |
 
 ## Project structure
@@ -127,7 +127,7 @@ export function GET() {
 
 ```ts
 // jango.config.ts
-import { defineConfig } from 'jango.js';
+import { defineConfig } from 'jango-web';
 
 export default defineConfig({
   app: { name: 'My Jango Application' },
@@ -140,7 +140,7 @@ export default defineConfig({
 
 ```tsx
 // src/pages/blog/[slug].tsx
-import { useLoaderData, type LoaderContext } from 'jango.js/router';
+import { useLoaderData, type LoaderContext } from 'jango-web/router';
 
 export async function loader({ params }: LoaderContext) {
   return await getPost(params.slug);

@@ -1,6 +1,6 @@
 # Self-hosting checklist
 
-jango.js apps are ordinary Node.js processes. This page collects what you need beyond the build itself.
+Jango apps are ordinary Node.js processes. This page collects what you need beyond the build itself.
 
 ## 1. Build once, run anywhere
 

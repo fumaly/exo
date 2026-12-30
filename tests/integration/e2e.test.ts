@@ -1,13 +1,13 @@
 /**
- * End-to-end full-stack test against the packed jango.js tarball:
+ * End-to-end full-stack test against the packed jango-web tarball:
  *
  * 1. `jango create` a fresh project in a temp directory
- * 2. install the packed tarball as the jango.js dependency (real npm install)
+ * 2. install the packed tarball as the jango-web dependency (real npm install)
  * 3. type-check the generated project against the published types
  * 4. run `jango dev`, verify SSR pages, API routes, static files, 404
  * 5. run `jango build`, verify the production output
  * 6. run `jango start`, verify the production server over HTTP
- * 7. verify `npx jango.js` / `npm exec -- jango` work
+ * 7. verify `npx jango-web` / `npm exec -- jango` work
  */
 import { execFile, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -90,7 +90,7 @@ describe('jango create', () => {
     await writeFile(
       path.join(appDir, 'src', 'pages', 'api', 'hello.ts'),
       `export function GET(): Response {
-  return Response.json({ hello: 'world', framework: 'jango.js' });
+  return Response.json({ hello: 'world', framework: 'jango-web' });
 }
 `,
       'utf8',
@@ -115,21 +115,21 @@ describe('consumer install', () => {
       appDir,
     );
     expect(output).not.toMatch(/ERR/i);
-    const cli = path.join(appDir, 'node_modules', 'jango.js', 'dist', 'cli.js');
+    const cli = path.join(appDir, 'node_modules', 'jango-web', 'dist', 'cli.js');
     expect(existsSync(cli)).toBe(true);
     const installed = JSON.parse(
-      await readFile(path.join(appDir, 'node_modules', 'jango.js', 'package.json'), 'utf8'),
+      await readFile(path.join(appDir, 'node_modules', 'jango-web', 'package.json'), 'utf8'),
     );
-    expect(installed.name).toBe('jango.js');
+    expect(installed.name).toBe('jango-web');
   }, 300_000);
 
   it('type-checks the generated project against the published types', async () => {
     await writeFile(
       path.join(appDir, 'src', 'package-exports.ts'),
-      `import { Form, navigate, useLoaderData, type LoaderContext } from 'jango.js/router';
-import { CookieJar, renderToString, type Middleware } from 'jango.js/server';
-import { mount, unmount, type MountHandle } from 'jango.js/client';
-import { invokeServerAction, type ServerActionEndpointOptions } from 'jango.js/actions';
+      `import { Form, navigate, useLoaderData, type LoaderContext } from 'jango-web/router';
+import { CookieJar, renderToString, type Middleware } from 'jango-web/server';
+import { mount, unmount, type MountHandle } from 'jango-web/client';
+import { invokeServerAction, type ServerActionEndpointOptions } from 'jango-web/actions';
 
 export type ExportsSmoke = {
   context: LoaderContext;
@@ -159,22 +159,22 @@ export type ExportsSmoke = {
 
   it('imports every documented subpath at runtime', async () => {
     const script = [
-      "const names = ['jango.js', 'jango.js/router', 'jango.js/server', 'jango.js/client', 'jango.js/actions'];",
+      "const names = ['jango-web', 'jango-web/router', 'jango-web/server', 'jango-web/client', 'jango-web/actions'];",
       'const mods = await Promise.all(names.map((name) => import(name)));',
       "if (mods.some((mod) => Object.keys(mod).length === 0)) throw new Error('empty export');",
       "console.log(names.map((name, index) => name + ':' + Object.keys(mods[index]).length).join(' '));",
     ].join('\n');
     const output = await run('node', ['--input-type=module', '-e', script], appDir);
-    expect(output).toContain('jango.js/router');
-    expect(output).toContain('jango.js/server');
-    expect(output).toContain('jango.js/client');
-    expect(output).toContain('jango.js/actions');
+    expect(output).toContain('jango-web/router');
+    expect(output).toContain('jango-web/server');
+    expect(output).toContain('jango-web/client');
+    expect(output).toContain('jango-web/actions');
   }, 60_000);
 
   it('inspects the project as JSON', async () => {
     const output = await run(
       'node',
-      ['node_modules/jango.js/dist/cli.js', 'inspect', '--json'],
+      ['node_modules/jango-web/dist/cli.js', 'inspect', '--json'],
       appDir,
     );
     const report = JSON.parse(output) as {
@@ -190,7 +190,7 @@ export type ExportsSmoke = {
   it('checks configuration and routes', async () => {
     const output = await run(
       'node',
-      ['node_modules/jango.js/dist/cli.js', 'check', '--no-types'],
+      ['node_modules/jango-web/dist/cli.js', 'check', '--no-types'],
       appDir,
     );
     expect(output).toContain('ok');
@@ -201,16 +201,16 @@ export type ExportsSmoke = {
     const before = await readFile(path.join(appDir, 'package.json'), 'utf8');
     const output = await run(
       'node',
-      ['node_modules/jango.js/dist/cli.js', 'upgrade', '--dry-run'],
+      ['node_modules/jango-web/dist/cli.js', 'upgrade', '--dry-run'],
       appDir,
     );
-    expect(output).toContain('jango.js');
+    expect(output).toContain('jango-web');
     expect(output).toContain(`^${expectedVersion}`);
     expect(await readFile(path.join(appDir, 'package.json'), 'utf8')).toBe(before);
   }, 60_000);
 
-  it('runs the CLI through npx jango.js and npm exec -- jango', async () => {
-    const viaNpx = await run('npx', ['--no-install', 'jango.js', '--version'], appDir);
+  it('runs the CLI through npx jango-web and npm exec -- jango', async () => {
+    const viaNpx = await run('npx', ['--no-install', 'jango-web', '--version'], appDir);
     expect(viaNpx.trim().endsWith(expectedVersion)).toBe(true);
     const viaExec = await run('npm', ['exec', '--', 'jango', '--version'], appDir);
     expect(viaExec.trim().endsWith(expectedVersion)).toBe(true);
@@ -222,7 +222,7 @@ describe('jango dev', () => {
   const port = 4310;
 
   beforeAll(async () => {
-    dev = spawn('node', ['node_modules/jango.js/dist/cli.js', 'dev', '--port', String(port)], {
+    dev = spawn('node', ['node_modules/jango-web/dist/cli.js', 'dev', '--port', String(port)], {
       cwd: appDir,
       env: { ...process.env, NO_COLOR: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -270,7 +270,7 @@ describe('jango dev', () => {
     expect(response.status).toBe(200);
     const js = await response.text();
     expect(js).toContain('jango-app');
-    expect(js).not.toContain('jango.js/server');
+    expect(js).not.toContain('jango-web/server');
     expect(js).not.toContain('node:http');
   });
 
@@ -288,7 +288,7 @@ describe('jango dev', () => {
     expect(response.status).toBe(200);
     const json = (await response.json()) as { hello: string; framework: string };
     expect(json.hello).toBe('world');
-    expect(json.framework).toBe('jango.js');
+    expect(json.framework).toBe('jango-web');
   });
 
   it('serves public/ files', async () => {
@@ -329,7 +329,7 @@ describe('jango dev', () => {
 
 describe('jango build', () => {
   it('produces a runnable production build', async () => {
-    const output = await run('node', ['node_modules/jango.js/dist/cli.js', 'build'], appDir);
+    const output = await run('node', ['node_modules/jango-web/dist/cli.js', 'build'], appDir);
     expect(output).not.toMatch(/Build failed/);
     expect(existsSync(path.join(appDir, 'dist', 'server', 'entry.js'))).toBe(true);
     expect(existsSync(path.join(appDir, 'dist', 'client', 'manifest.json'))).toBe(true);
@@ -346,7 +346,7 @@ describe('jango start (production server)', () => {
   let prod: ReturnType<typeof spawn> | null = null;
 
   beforeAll(async () => {
-    prod = spawn('node', ['node_modules/jango.js/dist/cli.js', 'start', '--port', String(port)], {
+    prod = spawn('node', ['node_modules/jango-web/dist/cli.js', 'start', '--port', String(port)], {
       cwd: appDir,
       env: { ...process.env, NO_COLOR: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -387,7 +387,7 @@ describe('jango start (production server)', () => {
     const json = (await (await fetch(`http://localhost:${port}/api/hello`)).json()) as {
       framework: string;
     };
-    expect(json.framework).toBe('jango.js');
+    expect(json.framework).toBe('jango-web');
   });
 
   it('answers HEAD requests without a body', async () => {

@@ -1,5 +1,5 @@
 /**
- * jango.js automatic JSX dev runtime: adds development-time validation with
+ * Jango automatic JSX dev runtime: adds development-time validation with
  * source locations on top of the production runtime.
  */
 

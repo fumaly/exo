@@ -48,7 +48,7 @@ export async function runInspect(options: InspectOptions): Promise<void> {
     return;
   }
 
-  console.log(`\n  jango.js project: ${root}`);
+  console.log(`\n  Jango project: ${root}`);
   console.log(`  Config: ${file ?? '(defaults, no jango.config.ts)'}`);
   console.log(`  App: ${config.app.name}`);
   console.log(`  Server: http://${config.server.host}:${config.server.port}`);

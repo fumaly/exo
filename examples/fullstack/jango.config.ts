@@ -1,6 +1,6 @@
-import { defineConfig } from 'jango.js';
+import { defineConfig } from 'jango-web';
 
 export default defineConfig({
-  app: { name: 'jango.js: full-stack example' },
+  app: { name: 'Jango: full-stack example' },
   server: { port: 3003 },
 });

@@ -1,4 +1,4 @@
-/** @jsxImportSource jango.js */
+/** @jsxImportSource jango-web */
 
 import { component, Fragment, h } from '@fumaly/jango-core';
 import { renderToString } from '@fumaly/jango-server';
@@ -51,12 +51,10 @@ describe('renderToString: elements', () => {
     const html = renderToString(
       <div class="app">
         <h1>Hello from jango!</h1>
-        <p>Built with jango.js.</p>
+        <p>Built with Jango.</p>
       </div>,
     );
-    expect(html).toBe(
-      '<div class="app"><h1>Hello from jango!</h1><p>Built with jango.js.</p></div>',
-    );
+    expect(html).toBe('<div class="app"><h1>Hello from jango!</h1><p>Built with Jango.</p></div>');
   });
 });
 

@@ -3,7 +3,7 @@
 Configuration lives in `jango.config.ts` at the project root.
 
 ```ts
-import { defineConfig } from 'jango.js';
+import { defineConfig } from 'jango-web';
 
 export default defineConfig({
   app: {

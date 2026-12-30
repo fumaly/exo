@@ -1,6 +1,6 @@
-# Contributing to jango.js
+# Contributing to Jango
 
-Thanks for helping with jango.js.
+Thanks for helping with Jango.
 
 ## Getting started
 
@@ -29,7 +29,7 @@ pnpm build      # builds dist/, required for the examples and integration tests
 ## Repository layout
 
 - `packages/*`: workspace packages (`shared`, `core`, `jsx-runtime`, `client`, `server`, `router`, `compiler`, `bundler`, `cli`). `packages/create-jango-app` is the standalone scaffolder.
-- `src/`: public entry points bundled into the published `jango.js` package
+- `src/`: public entry points bundled into the published `jango-web` package
 - `templates/`: the four project templates (`minimal`, `dashboard`, `blog`, `forms`) used by `jango create` and `create-jango-app`
 - `examples/`: runnable example apps, built as workspace packages
 - `tests/`: integration tests and fixtures
@@ -60,4 +60,4 @@ See [docs/architecture.md](./docs/architecture.md) for how the pieces fit togeth
 
 ## Reporting bugs
 
-Open an issue with your Node version, the jango.js version, a minimal reproduction, and what you expected instead.
+Open an issue with your Node version, the jango-web version, a minimal reproduction, and what you expected instead.

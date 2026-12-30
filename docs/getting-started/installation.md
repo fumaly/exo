@@ -12,7 +12,7 @@ Use the standalone generator or the framework CLI. Both run the same scaffolder:
 ```bash
 npx create-jango-app my-app
 # or
-npx jango.js create my-app
+npx jango-web create my-app
 cd my-app
 npm run dev
 ```
@@ -34,25 +34,25 @@ See [create](./create.md) for every option.
 
 ## Install into an existing project
 
-The framework is published as the `jango.js` package:
+The framework is published as the `jango-web` package:
 
 ```bash
-npm install jango.js
+npm install jango-web
 # or
-pnpm add jango.js
+pnpm add jango-web
 ```
 
-The package provides the `jango` CLI (`node_modules/.bin/jango`), the runtime imports (`jango.js`, `jango.js/server`, `jango.js/jsx-runtime`), and TypeScript declarations. Its single runtime dependency is `esbuild`.
+The package provides the `jango` CLI (`node_modules/.bin/jango`), the runtime imports (`jango-web`, `jango-web/server`, `jango-web/jsx-runtime`), and TypeScript declarations. Its single runtime dependency is `esbuild`.
 
 ## Editor / TypeScript setup
 
-jango.js apps use `jsx: "react-jsx"` with `jsxImportSource: "jango.js"`, which makes TSX compile against Jango's JSX runtime. The template's `tsconfig.json` is a good starting point:
+Jango apps use `jsx: "react-jsx"` with `jsxImportSource: "jango-web"`, which makes TSX compile against Jango's JSX runtime. The template's `tsconfig.json` is a good starting point:
 
 ```json
 {
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "jango.js",
+    "jsxImportSource": "jango-web",
     "moduleResolution": "bundler",
     "strict": true
   }
@@ -61,4 +61,4 @@ jango.js apps use `jsx: "react-jsx"` with `jsxImportSource: "jango.js"`, which m
 
 ## Upgrades
 
-jango.js follows semver within 0.x: patch releases are safe upgrades, minor releases may add features and deprecate behavior. See [CHANGELOG.md](https://github.com/fumaly/jango/blob/main/CHANGELOG.md) for release notes.
+Jango follows semver within 0.x: patch releases are safe upgrades, minor releases may add features and deprecate behavior. See [CHANGELOG.md](https://github.com/fumaly/jango/blob/main/CHANGELOG.md) for release notes.

@@ -1,4 +1,4 @@
-import { type ApiContext, commitSession, destroySession, loadSession } from 'jango.js/server';
+import { type ApiContext, commitSession, destroySession, loadSession } from 'jango-web/server';
 import { sessionOptions } from '../../lib/session';
 
 export async function GET({ context }: ApiContext) {

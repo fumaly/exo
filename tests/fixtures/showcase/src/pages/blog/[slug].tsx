@@ -1,4 +1,4 @@
-import { useLoaderData } from 'jango.js';
+import { useLoaderData } from 'jango-web';
 import { findPost, type Post } from '../../lib/data';
 
 export async function loader({ params }: { params: Record<string, string> }) {

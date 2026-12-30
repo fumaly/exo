@@ -1,5 +1,5 @@
 /**
- * jango.js reactivity: a small, independently testable dependency-tracking
+ * Jango reactivity: a small, independently testable dependency-tracking
  * system with microtask-batched effects.
  *
  * Primitives:

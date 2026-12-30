@@ -1,7 +1,7 @@
 /**
  * esbuild plugins enforcing the client/server module boundary.
  *
- * The client graph may never include Node builtins, `jango.js/server`,
+ * The client graph may never include Node builtins, `jango-web/server`,
  * or API route modules.
  */
 import { readFileSync, statSync } from 'node:fs';
@@ -38,11 +38,11 @@ export function serverOnlyGuardPlugin(options: ServerOnlyGuardOptions = {}): esb
             ],
           };
         }
-        if (args.path === 'jango.js/server' || args.path === '@fumaly/jango-server') {
+        if (args.path === 'jango-web/server' || args.path === '@fumaly/jango-server') {
           return {
             errors: [
               {
-                text: '[jango] "jango.js/server" is server-only and cannot be imported from client code. It contains the HTTP server and SSR APIs.',
+                text: '[jango] "jango-web/server" is server-only and cannot be imported from client code. It contains the HTTP server and SSR APIs.',
                 location: args.importer
                   ? { file: args.importer, namespace: args.namespace }
                   : undefined,

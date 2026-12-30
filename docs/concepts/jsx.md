@@ -1,6 +1,6 @@
 # JSX
 
-jango.js implements its own automatic JSX runtime. Your TSX compiles to calls to `jsx`/`jsxs` (or `jsxDEV` in development) imported from `jango.js/jsx-runtime`, the same runtime the `jango.js` package re-exports. React is not involved.
+Jango implements its own automatic JSX runtime. Your TSX compiles to calls to `jsx`/`jsxs` (or `jsxDEV` in development) imported from `jango-web/jsx-runtime`, the same runtime the `jango-web` package re-exports. React is not involved.
 
 ## Setup
 
@@ -10,12 +10,12 @@ Your `tsconfig.json` needs:
 {
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "jango.js"
+    "jsxImportSource": "jango-web"
   }
 }
 ```
 
-That is all: the compiler and the editor resolve JSX types and the runtime through `jango.js`.
+That is all: the compiler and the editor resolve JSX types and the runtime through `jango-web`.
 
 ## Elements
 
@@ -46,7 +46,7 @@ All the usual child forms work:
 ## Fragments
 
 ```tsx
-import { Fragment } from 'jango.js';
+import { Fragment } from 'jango-web';
 
 const list = (
   <Fragment>
@@ -85,7 +85,7 @@ Props like `onClick` attach DOM event listeners in the browser (`onDblClick` →
 - Event handlers never appear in server HTML.
 - There is no `dangerouslySetInnerHTML`; using it logs a warning and is ignored.
 
-## What JSX in jango.js does not support
+## What JSX in Jango does not support
 
 - Refs (`ref` prop is ignored with a warning)
 - Raw HTML injection (`dangerouslySetInnerHTML`)

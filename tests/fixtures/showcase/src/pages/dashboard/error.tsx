@@ -1,4 +1,4 @@
-import { component } from 'jango.js';
+import { component } from 'jango-web';
 
 export default component(function DashboardError({ error }: { error: unknown }) {
   return (

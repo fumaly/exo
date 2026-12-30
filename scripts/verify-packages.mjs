@@ -1,6 +1,6 @@
 /**
  * Release verification for the two published packages:
- *   - jango.js (framework, CLI and bundled templates)
+ *   - jango-web (framework, CLI and bundled templates)
  *   - create-jango-app (standalone scaffolder)
  *
  * Run after `pnpm build`:
@@ -99,7 +99,7 @@ function checkPackage({ dir, name, bin, binFile, required, forbiddenPrefixes }) 
 
 const framework = checkPackage({
   dir: root,
-  name: 'jango.js',
+  name: 'jango-web',
   bin: 'jango',
   binFile: 'dist/cli.js',
   required: [
@@ -150,7 +150,7 @@ const createApp = checkPackage({
 
 check(
   framework.manifest.version === createApp.manifest.version,
-  `package versions differ: jango.js ${framework.manifest.version}, create-jango-app ${createApp.manifest.version}`,
+  `package versions differ: jango-web ${framework.manifest.version}, create-jango-app ${createApp.manifest.version}`,
 );
 
 if (problems.length > 0) {
@@ -162,6 +162,6 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `[verify-packages] ok: jango.js@${framework.manifest.version} (${framework.fileCount} files), ` +
+  `[verify-packages] ok: jango-web@${framework.manifest.version} (${framework.fileCount} files), ` +
     `create-jango-app@${createApp.manifest.version} (${createApp.fileCount} files)`,
 );

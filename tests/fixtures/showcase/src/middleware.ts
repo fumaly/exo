@@ -1,4 +1,4 @@
-import { defineMiddleware } from 'jango.js/server';
+import { defineMiddleware } from 'jango-web/server';
 
 export default defineMiddleware(async (context, next) => {
   context.locals.set('startedAt', Date.now());

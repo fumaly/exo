@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** @jsxImportSource jango.js */
+/** @jsxImportSource jango-web */
 
 /**
  * Client router regression tests:
@@ -8,8 +8,8 @@
  * - the document title always follows the route (or the app name fallback)
  */
 
-import { component, h, mount, unmount } from 'jango.js';
-import { type ClientRoute, createRouter, Form, RouterRoot } from 'jango.js/router';
+import { component, h, mount, unmount } from 'jango-web';
+import { type ClientRoute, createRouter, Form, RouterRoot } from 'jango-web/router';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const initial = {

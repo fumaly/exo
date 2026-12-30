@@ -1,7 +1,7 @@
-# API reference: client (`jango.js`)
+# API reference: client (`jango-web`)
 
 ```ts
-import { mount, render, hydrate, unmount } from 'jango.js';
+import { mount, render, hydrate, unmount } from 'jango-web';
 ```
 
 ## `mount(app, container): MountHandle`

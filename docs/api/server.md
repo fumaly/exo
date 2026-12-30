@@ -1,7 +1,7 @@
-# API reference: server (`jango.js/server`)
+# API reference: server (`jango-web/server`)
 
 ```ts
-import { createServer, createRequestHandler, renderToString } from 'jango.js/server';
+import { createServer, createRequestHandler, renderToString } from 'jango-web/server';
 ```
 
 ## `createServer(options): JangoServer`
@@ -85,7 +85,7 @@ import {
   defineMiddleware,
   getRequestContext,
   tryGetRequestContext,
-} from 'jango.js/server';
+} from 'jango-web/server';
 ```
 
 - `defineMiddleware(fn)`: identity helper for `(context, next) => Response`.

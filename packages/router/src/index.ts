@@ -1,4 +1,4 @@
-/** `jango.js/router`: routing, navigation, data and forms. */
+/** `jango-web/router`: routing, navigation, data and forms. */
 
 export { isNotFound, NotFoundError, notFound } from '@fumaly/jango-shared';
 export {

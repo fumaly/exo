@@ -1,6 +1,6 @@
 # Project structure
 
-A standard jango.js project looks like this:
+A standard Jango project looks like this:
 
 ```
 my-app/
@@ -73,4 +73,4 @@ Public files are copied into `dist/client/` at build time.
 ## Configuration files
 
 - `jango.config.ts`: typed configuration ([see configuration](../concepts/configuration.md)).
-- `tsconfig.json`: uses `jsx: "react-jsx"` and `jsxImportSource: "jango.js"` so TSX compiles against the Jango runtime.
+- `tsconfig.json`: uses `jsx: "react-jsx"` and `jsxImportSource: "jango-web"` so TSX compiles against the Jango runtime.

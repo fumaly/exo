@@ -1,4 +1,4 @@
-/** JSX type declarations for the jango.js automatic JSX runtime. */
+/** JSX type declarations for the Jango automatic JSX runtime. */
 import type { RenderResult } from '@fumaly/jango-shared';
 
 type EventHandler<E extends Event = Event> = (event: E) => void;
@@ -239,7 +239,7 @@ export interface JangoSVGAttributes extends JangoEventHandlers {
 
 /**
  * The JSX namespace consumed by the TypeScript compiler when
- * `jsxImportSource` is set to `jango.js`.
+ * `jsxImportSource` is set to `jango-web`.
  */
 export namespace JSX {
   /** Components may return elements, text, arrays, fragments or nothing. */

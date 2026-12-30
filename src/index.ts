@@ -1,10 +1,10 @@
 /**
- * jango.js public runtime entry.
+ * Jango public runtime entry.
  *
  * Components, JSX, reactivity, context, lifecycle, head management and the
- * client DOM renderer. The router lives in "jango.js/router"; the HTTP
+ * client DOM renderer. The router lives in "jango-web/router"; the HTTP
  * server, SSR, cookies, sessions and server actions live in
- * "jango.js/server".
+ * "jango-web/server".
  */
 
 export { hydrate, type MountHandle, mount, render, unmount } from '@fumaly/jango-client';
@@ -75,7 +75,7 @@ export {
   withEnvironment,
 } from '@fumaly/jango-core';
 // The automatic JSX runtime resolves against the main entry when users
-// compile with jsxImportSource "jango.js".
+// compile with jsxImportSource "jango-web".
 export { jsx, jsxs } from '@fumaly/jango-jsx-runtime';
 export { jsxDEV } from '@fumaly/jango-jsx-runtime/dev';
 export {
@@ -106,4 +106,4 @@ export {
   useQuery,
   useRoute,
   useRouter,
-} from 'jango.js/router';
+} from 'jango-web/router';

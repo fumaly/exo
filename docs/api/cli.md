@@ -1,9 +1,9 @@
 # API reference: CLI
 
-The `jango` binary (package `jango.js`):
+The `jango` binary (package `jango-web`):
 
 ```bash
-npx jango.js <command>     # or, inside a project: npm exec -- jango <command>
+npx jango-web <command>     # or, inside a project: npm exec -- jango <command>
 ```
 
 ## Commands
@@ -42,7 +42,7 @@ Loads and validates `jango.config.ts`, discovers routes and actions (surfacing r
 
 ### `jango upgrade [--dry-run] [--no-install]`
 
-Updates `jango.js` in `package.json` to `^<CLI version>` and installs with the detected package manager. `--dry-run` prints the planned change; `--no-install` writes `package.json` without installing.
+Updates `jango-web` in `package.json` to `^<CLI version>` and installs with the detected package manager. `--dry-run` prints the planned change; `--no-install` writes `package.json` without installing.
 
 ### `jango --version` / `jango --help`
 

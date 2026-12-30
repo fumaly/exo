@@ -5,15 +5,15 @@ Each section covers one release. The sections are ordered from oldest to newest.
 ## Migration from v0.1.0 to v0.2.0
 
 v0.2.0 is additive for applications that used the v0.1.0 API. The package stays
-`jango.js`, the CLI stays `jango`, and the directory conventions under
+`jango-web`, the CLI stays `jango`, and the directory conventions under
 `src/pages/` are unchanged.
 
 ## Upgrade
 
 ```bash
-pnpm add jango.js@0.2.0
+pnpm add jango-web@0.2.0
 # or
-npm install jango.js@0.2.0
+npm install jango-web@0.2.0
 ```
 
 `jango upgrade --dry-run` shows the package.json change before writing it; run
@@ -21,7 +21,7 @@ npm install jango.js@0.2.0
 
 ## What keeps working
 
-- Root imports such as `import { component, state } from 'jango.js'`
+- Root imports such as `import { component, state } from 'jango-web'`
 - Plain function components and `component()` wrappers
 - Static, nested and dynamic routes (`[slug].tsx`)
 - `renderToString`, `mount`, `hydrate`, the CLI commands and `jango.config.ts`
@@ -32,13 +32,13 @@ npm install jango.js@0.2.0
 The v0.2.0 package adds subpath exports. Importing from the root still works,
 but the narrower entry points make browser/server boundaries explicit:
 
-| Import             | Contents                                                |
-| ------------------ | ------------------------------------------------------- |
-| `jango.js`         | components, reactivity, lifecycle, context, head, forms |
-| `jango.js/router`  | `Form`, `Link`, `navigate`, `useLoaderData`, actions    |
-| `jango.js/client`  | `mount`, `render`, `hydrate`, `unmount`                 |
-| `jango.js/server`  | request context, cookies, sessions, middleware, SSR     |
-| `jango.js/actions` | `invokeServerAction` for generated stubs                |
+| Import              | Contents                                                |
+| ------------------- | ------------------------------------------------------- |
+| `jango-web`         | components, reactivity, lifecycle, context, head, forms |
+| `jango-web/router`  | `Form`, `Link`, `navigate`, `useLoaderData`, actions    |
+| `jango-web/client`  | `mount`, `render`, `hydrate`, `unmount`                 |
+| `jango-web/server`  | request context, cookies, sessions, middleware, SSR     |
+| `jango-web/actions` | `invokeServerAction` for generated stubs                |
 
 ## New conventions
 
@@ -75,15 +75,15 @@ same subpaths, using the same route conventions and the same `jango.config.ts`.
 ### Upgrade
 
 ```bash
-pnpm add jango.js@0.3.0
+pnpm add jango-web@0.3.0
 # or
-npm install jango.js@0.3.0
+npm install jango-web@0.3.0
 ```
 
 ### Project scaffolding
 
 ```bash
-npx jango.js create my-app
+npx jango-web create my-app
 ```
 
 `jango create` ships with the framework package and offers four templates (`minimal`, `dashboard`,
@@ -91,7 +91,7 @@ npx jango.js create my-app
 
 ### Behaviour changes worth knowing
 
-- **`notFound()`** is available from `jango.js/router` and from `jango.js`. Throwing it from
+- **`notFound()`** is available from `jango-web/router` and from `jango-web`. Throwing it from
   a loader or action renders the not-found boundary with a 404 status instead of the error
   boundary. Existing error handling is unchanged.
 - **`onUpdate()`** now runs exactly once after the next re-render of the component, and never
@@ -121,8 +121,8 @@ v0.3.1 renames the framework to Jango. Runtime behavior does not change.
 
 ### Package and CLI
 
-- The npm package `@fumaly/exo` becomes `jango.js`: `npm install jango.js`.
-- `npx @fumaly/exo` becomes `npx jango.js`.
+- The npm package `@fumaly/exo` becomes `jango-web`: `npm install jango-web`.
+- `npx @fumaly/exo` becomes `npx jango-web`.
 - The `exo` command becomes `jango`. Scripts such as `"dev": "exo dev"` become `"dev": "jango dev"`.
 - The standalone generator is `create-jango-app` (`npx create-jango-app my-app`). It is also available as `jango create`.
 
@@ -135,8 +135,8 @@ v0.3.1 renames the framework to Jango. Runtime behavior does not change.
 
 ### Imports and types
 
-- `@fumaly/exo`, `@fumaly/exo/router`, `@fumaly/exo/server` and `@fumaly/exo/client` become `jango.js`, `jango.js/router`, `jango.js/server` and `jango.js/client`.
-- `jsxImportSource: "@fumaly/exo"` becomes `"jango.js"`.
+- `@fumaly/exo`, `@fumaly/exo/router`, `@fumaly/exo/server` and `@fumaly/exo/client` become `jango-web`, `jango-web/router`, `jango-web/server` and `jango-web/client`.
+- `jsxImportSource: "@fumaly/exo"` becomes `"jango-web"`.
 - Public types named `Exo*` are now `Jango*`, for example `ExoComponent` becomes `JangoComponent`.
 
 There is no codemod. Searching the project for `@fumaly/exo`, `exo.config`, `exo_csrf`, `x-exo-` and `Exo` finds every occurrence.

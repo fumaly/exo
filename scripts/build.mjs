@@ -1,5 +1,5 @@
 /**
- * jango.js release build.
+ * Jango release build.
  *
  * 1. Bundles the public entry points and the CLI into dist/
  *    (runtime code is bundled from the workspace sources, so the published
@@ -122,8 +122,8 @@ const NODE_BUILTIN_EXTERNALS = [
 /**
  * Bundle every public runtime entry in ONE esbuild call with code
  * splitting. Shared modules (the VNode class, reactivity, ...) end up in a
- * shared chunk imported by all subpaths, so importing "jango.js" and
- * "jango.js/server" in the same process shares a single runtime, so
+ * shared chunk imported by all subpaths, so importing "jango-web" and
+ * "jango-web/server" in the same process shares a single runtime, so
  * `instanceof`-style identity across subpath bundles stays intact.
  */
 async function bundleRuntime() {
@@ -247,7 +247,7 @@ function toPosix(p) {
 }
 
 async function main() {
-  console.log('[jango] Building jango.js release bundle...');
+  console.log('[jango] Building Jango release bundle...');
   await rm(dist, { recursive: true, force: true });
   await mkdir(dist, { recursive: true });
 

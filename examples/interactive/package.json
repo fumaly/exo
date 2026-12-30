@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "jango.js": "workspace:*"
+    "jango-web": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.20.0",

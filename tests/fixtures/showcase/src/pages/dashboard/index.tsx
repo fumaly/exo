@@ -1,4 +1,4 @@
-import { useLoaderData } from 'jango.js';
+import { useLoaderData } from 'jango-web';
 
 export async function loader({ query }: { query: URLSearchParams }) {
   if (query.get('fail') === '1') {

@@ -6,7 +6,7 @@
 import type { JangoPlugin } from './plugins';
 
 export interface AppConfig {
-  /** Document title. Defaults to "<name> | jango.js". */
+  /** Document title. Defaults to "<name> | Jango". */
   name?: string;
   /** Meta description. */
   description?: string;

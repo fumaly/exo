@@ -8,12 +8,12 @@ import * as esbuild from 'esbuild';
 import { describe, expect, it } from 'vitest';
 
 describe('transformSource', () => {
-  it('compiles TSX to JavaScript using the jango.js automatic JSX runtime', () => {
+  it('compiles TSX to JavaScript using the Jango automatic JSX runtime', () => {
     const result = transformSource(
       "export default function App() {\n  return <div class='app'>hi</div>;\n}\n",
       { filename: 'App.tsx', mode: 'production', platform: 'browser' },
     );
-    expect(result.code).toContain('jango.js/jsx-runtime');
+    expect(result.code).toContain('jango-web/jsx-runtime');
     expect(result.code).not.toContain('<div');
     expect(result.code).toContain('jsx("div"');
   });
@@ -24,7 +24,7 @@ describe('transformSource', () => {
       mode: 'development',
       platform: 'browser',
     });
-    expect(result.code).toContain('jango.js/jsx-dev-runtime');
+    expect(result.code).toContain('jango-web/jsx-dev-runtime');
     expect(result.code).toContain('jsxDEV');
   });
 
@@ -113,10 +113,10 @@ describe('serverOnlyGuardPlugin', () => {
     expect(errors.join('\n')).toContain('Cannot import Node.js module');
   });
 
-  it('blocks jango.js/server imports in client bundles', async () => {
+  it('blocks jango-web/server imports in client bundles', async () => {
     const errors = await buildWithClient(
       serverOnlyGuardPlugin({}),
-      "import { createServer } from 'jango.js/server';\ncreateServer;",
+      "import { createServer } from 'jango-web/server';\ncreateServer;",
     );
     expect(errors.join('\n')).toContain('server-only');
   });

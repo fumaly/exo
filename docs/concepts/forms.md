@@ -3,8 +3,8 @@
 `<Form>` provides progressive-enhancement submissions: a normal HTML POST works without JavaScript, and the client router intercepts submissions when JavaScript is available.
 
 ```tsx
-import { Form, SubmitButton, useActionData } from 'jango.js/router';
-import { redirect } from 'jango.js/router';
+import { Form, SubmitButton, useActionData } from 'jango-web/router';
+import { redirect } from 'jango-web/router';
 
 export default function Signup() {
   const result = useActionData<{ errors?: Record<string, string> }>();

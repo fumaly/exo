@@ -1,6 +1,6 @@
 # API reference: JSX runtime
 
-The automatic JSX runtime. TSX compiles to imports from `jango.js/jsx-runtime` (production) or `jango.js/jsx-dev-runtime` (development).
+The automatic JSX runtime. TSX compiles to imports from `jango-web/jsx-runtime` (production) or `jango-web/jsx-dev-runtime` (development).
 
 ## Exports
 
@@ -12,7 +12,7 @@ The automatic JSX runtime. TSX compiles to imports from `jango.js/jsx-runtime` (
 | `Fragment`                                                   | Fragment marker                                      |
 | `JSX`                                                        | Type namespace (`Element`, `IntrinsicElements`, ...) |
 
-The `jango.js` main entry re-exports all of these, so user code rarely imports the subpaths directly.
+The `jango-web` main entry re-exports all of these, so user code rarely imports the subpaths directly.
 
 ## Behavior
 
@@ -28,7 +28,7 @@ Declare JSX support by pointing your tsconfig at the runtime:
 {
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "jango.js"
+    "jsxImportSource": "jango-web"
   }
 }
 ```

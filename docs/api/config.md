@@ -5,7 +5,7 @@
 Identity helper for `jango.config.ts`, giving full type inference:
 
 ```ts
-import { defineConfig } from 'jango.js';
+import { defineConfig } from 'jango-web';
 
 export default defineConfig({
   app: { name: 'My jango Application' },

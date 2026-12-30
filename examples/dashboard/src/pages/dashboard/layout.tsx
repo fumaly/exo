@@ -1,5 +1,5 @@
-import { component, type Props, useLoaderData } from 'jango.js';
-import { Link } from 'jango.js/router';
+import { component, type Props, useLoaderData } from 'jango-web';
+import { Link } from 'jango-web/router';
 
 export async function loader() {
   return { user: 'Ada Lovelace', plan: 'Team' };

@@ -1,5 +1,5 @@
 /**
- * jango.js/server: SSR, the HTTP server, cookies, sessions, middleware
+ * jango-web/server: SSR, the HTTP server, cookies, sessions, middleware
  * and server actions.
  */
 export {

@@ -35,7 +35,7 @@ export interface JangoServer {
  * web Request/Response objects.
  *
  * ```ts
- * import { createServer } from 'jango.js/server';
+ * import { createServer } from 'jango-web/server';
  * const server = createServer({ port: 3000, handler });
  * await server.listen();
  * ```

@@ -1,5 +1,5 @@
-import { component } from 'jango.js';
-import { useLoaderData } from 'jango.js/router';
+import { component } from 'jango-web';
+import { useLoaderData } from 'jango-web/router';
 import { PostCard } from '../components/PostCard';
 import { listPosts, type Post } from '../lib/posts';
 

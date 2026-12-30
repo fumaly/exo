@@ -13,7 +13,7 @@ pnpm test:unit      # package unit tests
 pnpm test:integration
 pnpm test           # both vitest projects
 pnpm bench          # reproducible runtime micro-benchmarks
-pnpm verify:packages  # check both release tarballs (jango.js and create-jango-app)
+pnpm verify:packages  # check both release tarballs (jango-web and create-jango-app)
 ```
 
 ## Test layout
@@ -27,7 +27,7 @@ pnpm verify:packages  # check both release tarballs (jango.js and create-jango-a
   existing-directory protection, symlink refusal, install/git failure reporting
   and the interactive and non-interactive CLI flows.
 - `tests/integration` contains integration and end-to-end tests. The global
-  setup packs the `jango.js` and `create-jango-app` tarballs on every run, so a
+  setup packs the `jango-web` and `create-jango-app` tarballs on every run, so a
   stale build cannot pass.
 - `tests/fixtures/showcase` is a full application used for SSR, middleware,
   security headers, loaders, actions, forms, nested layouts and hydration.
@@ -84,6 +84,6 @@ standard `Request` and assert on the standard `Response`.
 ## Production checks
 
 `pnpm build` must be run before `pnpm typecheck` because examples resolve
-`jango.js` through the generated `dist/types` declarations. A release should
+`jango-web` through the generated `dist/types` declarations. A release should
 also pass `pnpm test:integration`, which installs the packed tarball into a
 temporary consumer app and performs the external-consumer check.

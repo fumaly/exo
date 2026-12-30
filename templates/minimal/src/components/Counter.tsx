@@ -1,4 +1,4 @@
-import { component, state } from 'jango.js';
+import { component, state } from 'jango-web';
 
 /** Demonstrates fine-grained reactivity: only the output text updates. */
 export const Counter = component(function Counter() {

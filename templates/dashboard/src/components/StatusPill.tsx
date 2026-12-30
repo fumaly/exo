@@ -1,4 +1,4 @@
-import { component } from 'jango.js';
+import { component } from 'jango-web';
 import type { Project } from '../lib/dashboard-data';
 
 const LABELS: Record<Project['status'], string> = {

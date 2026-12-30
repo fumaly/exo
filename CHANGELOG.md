@@ -10,7 +10,7 @@ before this one were published under them.
 
 ### Renamed
 
-- npm package and JSX import source: `jango.js`. CLI command: `jango`.
+- npm package and JSX import source: `jango-web`. CLI command: `jango`.
 - Configuration file: `jango.config.ts` (was `exo.config.ts`).
 - Environment variables: `JANGO_PORT`, `JANGO_HOST`, `JANGO_DEBUG`, `JANGO_TEMPLATES_DIR`.
 - Cookies, headers and endpoints: `jango_csrf`, `x-jango-csrf`, `/_jango/data`, `/_jango/actions`.
@@ -132,7 +132,7 @@ The second release turns Jango into a full-stack framework: nested routing, serv
 
 - `jango inspect` (human/JSON project inspection)
 - `jango check` (configuration, route and TypeScript validation)
-- `jango upgrade` (update `jango.js` and install)
+- `jango upgrade` (update `jango-web` and install)
 - Existing `create`, `dev`, `build`, `start`, `routes` commands retained
 
 ### Fixes and quality
@@ -143,7 +143,7 @@ The second release turns Jango into a full-stack framework: nested routing, serv
 - `<Form action={serverAction}>` now applies the returned value to `useActionData()`; pending state resets when serialization or the request fails
 - Added tests for provider chains, provider value updates, plugin lifecycle, compiler analysis and a full showcase application (SSR, hydration, navigation, actions, forms, loaders)
 - Added `examples/dashboard` (nested layouts/loaders) and `examples/forms` (route action plus server action forms)
-- Updated `jango.js` package metadata to 0.2.0
+- Updated `jango-web` package metadata to 0.2.0
 
 ### Known limitations
 
@@ -188,7 +188,7 @@ Initial release.
 - `jango create`, `jango dev`, `jango build`, `jango start`, `jango routes`, `--version`, `--help`
 - Development server: file watching, in-memory client builds, hot-swapped SSR bundle (no process restarts), WebSocket-driven full page reloads, browser error overlay, automatic port selection
 - Production builds: code-split hashed client chunks, CSS bundling, asset processing, public file copying, minification, source maps, self-contained server bundle (`node dist/server/entry.js`), output manifests
-- Server-only module guards (Node builtins, `jango.js/server`, API routes) for the client bundle
+- Server-only module guards (Node builtins, `jango-web/server`, API routes) for the client bundle
 - Typed configuration via `jango.config.ts` (`defineConfig`) with validation, environment variables (`JANGO_PORT`/`JANGO_HOST`) and CLI flag overrides
 
 ### Testing & docs
@@ -199,7 +199,7 @@ Initial release.
 ### Tooling
 
 - CI and release workflows install the pnpm version pinned in `package.json`, build before typechecking the examples, and pass lint/format checks
-- The npm package is published as `jango.js`; the publish job refuses to run if `package.json` names a different package
+- The npm package is published as `jango-web`; the publish job refuses to run if `package.json` names a different package
 
 ### Known limitations
 

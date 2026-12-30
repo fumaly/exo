@@ -1,4 +1,4 @@
-import { useLoaderData } from 'jango.js';
+import { useLoaderData } from 'jango-web';
 
 export async function loader({ params }: { params: Record<string, string> }) {
   return { rest: params.path ?? '' };

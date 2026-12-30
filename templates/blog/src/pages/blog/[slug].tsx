@@ -1,5 +1,5 @@
-import { component, useHead } from 'jango.js';
-import { Link, type LoaderContext, notFound, useLoaderData, useParams } from 'jango.js/router';
+import { component, useHead } from 'jango-web';
+import { Link, type LoaderContext, notFound, useLoaderData, useParams } from 'jango-web/router';
 import { findPost, formatDate, listPosts, type Post } from '../../lib/posts';
 
 interface ArticleData {

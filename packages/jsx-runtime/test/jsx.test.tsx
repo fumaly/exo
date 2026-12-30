@@ -1,11 +1,11 @@
-/** @jsxImportSource jango.js */
+/** @jsxImportSource jango-web */
 
-import type { VNode } from 'jango.js';
+import type { VNode } from 'jango-web';
 // Imports resolve through the vitest alias to the source runtime, the same
 // names a user's compiled TSX would import.
-import { component, Fragment } from 'jango.js';
-import { jsxDEV } from 'jango.js/jsx-dev-runtime';
-import { jsx, jsxs } from 'jango.js/jsx-runtime';
+import { component, Fragment } from 'jango-web';
+import { jsxDEV } from 'jango-web/jsx-dev-runtime';
+import { jsx, jsxs } from 'jango-web/jsx-runtime';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('jsx', () => {

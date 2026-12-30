@@ -1,9 +1,9 @@
-import { state } from 'jango.js';
+import { state } from 'jango-web';
 
 export default function Todos() {
   const draft = state('');
   const todos = state([
-    { id: 1, text: 'Install jango.js', done: true },
+    { id: 1, text: 'Install Jango', done: true },
     { id: 2, text: 'Build something', done: false },
   ]);
 

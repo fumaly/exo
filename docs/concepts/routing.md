@@ -66,7 +66,7 @@ export default function BlogPost({
 The same values are available through hooks inside any component rendered for the route:
 
 ```tsx
-import { useParams, useQuery, useRoute } from 'jango.js/router';
+import { useParams, useQuery, useRoute } from 'jango-web/router';
 
 const params = useParams();
 const query = useQuery();
@@ -87,7 +87,7 @@ src/pages/dashboard/settings/layout.tsx  -> inner for /dashboard/settings/**
 A layout receives `children` and the same route props as a page:
 
 ```tsx
-import type { Props } from 'jango.js';
+import type { Props } from 'jango-web';
 
 export default function DashboardLayout({ children }: Props) {
   return (
@@ -111,7 +111,7 @@ Layouts can export their own `loader`. Its data is available with `useLoaderData
 ## Client navigation
 
 ```tsx
-import { Link, navigate, useRouter } from 'jango.js/router';
+import { Link, navigate, useRouter } from 'jango-web/router';
 
 <Link href="/dashboard">Dashboard</Link>;
 
@@ -125,7 +125,7 @@ await navigate('/dashboard');
 Loaders and actions can throw a redirect:
 
 ```ts
-import { redirect } from 'jango.js/router';
+import { redirect } from 'jango-web/router';
 
 export async function loader() {
   throw redirect('/login');

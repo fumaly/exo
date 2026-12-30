@@ -8,13 +8,13 @@ export interface Post {
 export const posts: Post[] = [
   {
     slug: 'hello-jango',
-    title: 'Hello, jango.js',
+    title: 'Hello, Jango',
     excerpt: 'Why this framework exists.',
-    body: 'jango.js is a standalone full-stack framework: its own JSX runtime, reactivity, renderer, router and build system.',
+    body: 'Jango is a standalone full-stack framework: its own JSX runtime, reactivity, renderer, router and build system.',
   },
   {
     slug: 'reactivity',
-    title: 'Reactivity in jango.js',
+    title: 'Reactivity in Jango',
     excerpt: 'state, effect, memo and computed.',
     body: 'Components read reactive values during render; when those values change, the component re-renders and the DOM is patched.',
   },
