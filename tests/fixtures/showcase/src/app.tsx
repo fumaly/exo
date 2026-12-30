@@ -1,4 +1,4 @@
-import { component, type Props } from 'jango.js';
+import { component, type Props } from 'jango-web';
 import './app.css';
 
 export default component(function App({ children }: Props) {

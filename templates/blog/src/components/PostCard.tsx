@@ -1,5 +1,5 @@
-import { component } from 'jango.js';
-import { Link } from 'jango.js/router';
+import { component } from 'jango-web';
+import { Link } from 'jango-web/router';
 import { formatDate, type Post } from '../lib/posts';
 
 export const PostCard = component(function PostCard(props: { post: Post }) {

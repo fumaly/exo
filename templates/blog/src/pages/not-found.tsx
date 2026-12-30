@@ -1,5 +1,5 @@
-import { component } from 'jango.js';
-import { Link, useRoute } from 'jango.js/router';
+import { component } from 'jango-web';
+import { Link, useRoute } from 'jango-web/router';
 
 export const metadata = {
   title: 'Not found',

@@ -1,5 +1,5 @@
-import { useActionData, useFormError, useFormStatus, useNavigation } from 'jango.js';
-import { Form, SubmitButton } from 'jango.js/router';
+import { useActionData, useFormError, useFormStatus, useNavigation } from 'jango-web';
+import { Form, SubmitButton } from 'jango-web/router';
 import { type SubscribeResult, subscribe } from '../actions/contact';
 
 interface ContactResult {
@@ -9,7 +9,7 @@ interface ContactResult {
 }
 
 export const metadata = {
-  title: 'Forms: jango.js',
+  title: 'Forms: Jango',
   description: 'Progressive-enhancement and server action forms.',
 };
 

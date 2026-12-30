@@ -1,7 +1,7 @@
 ---
 
 name: Feature request
-about: Suggest a new capability for jango.js
+about: Suggest a new capability for Jango
 title: "[feature] "
 labels: enhancement
 assignees: ''
@@ -9,7 +9,7 @@ assignees: ''
 
 **Problem**
 
-<!-- What are you trying to build that jango.js currently cannot do? -->
+<!-- What are you trying to build that Jango currently cannot do? -->
 
 **Proposed solution**
 

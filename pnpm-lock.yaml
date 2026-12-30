@@ -30,7 +30,7 @@ importers:
 
   examples/api:
     dependencies:
-      jango.js:
+      jango-web:
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -43,7 +43,7 @@ importers:
 
   examples/basic:
     dependencies:
-      jango.js:
+      jango-web:
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -56,7 +56,7 @@ importers:
 
   examples/dashboard:
     dependencies:
-      jango.js:
+      jango-web:
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -69,7 +69,7 @@ importers:
 
   examples/forms:
     dependencies:
-      jango.js:
+      jango-web:
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -82,7 +82,7 @@ importers:
 
   examples/fullstack:
     dependencies:
-      jango.js:
+      jango-web:
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -95,7 +95,7 @@ importers:
 
   examples/interactive:
     dependencies:
-      jango.js:
+      jango-web:
         specifier: workspace:*
         version: link:../..
     devDependencies:

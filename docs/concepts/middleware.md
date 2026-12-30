@@ -3,7 +3,7 @@
 Middleware wraps every request before routing. A project may define `src/middleware.ts` (or `.tsx`):
 
 ```ts
-import { defineMiddleware } from 'jango.js/server';
+import { defineMiddleware } from 'jango-web/server';
 
 export default defineMiddleware(async (context, next) => {
   const started = Date.now();
@@ -31,7 +31,7 @@ Cookies written through `context.cookies` are attached to the final response, in
 Authentication gate:
 
 ```ts
-import { defineMiddleware } from 'jango.js/server';
+import { defineMiddleware } from 'jango-web/server';
 
 export default defineMiddleware(async ({ url, cookies }, next) => {
   if (url.pathname.startsWith('/dashboard') && cookies.get('session') === undefined) {
@@ -64,7 +64,7 @@ export default defineMiddleware(async (_context, next) => {
 The same primitives are available when embedding Jango:
 
 ```ts
-import { createServer, composeMiddleware, defineMiddleware } from 'jango.js/server';
+import { createServer, composeMiddleware, defineMiddleware } from 'jango-web/server';
 
 const server = await createServer(handler, { port: 3000 });
 ```

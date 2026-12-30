@@ -1,6 +1,6 @@
-import { defineConfig } from 'jango.js';
+import { defineConfig } from 'jango-web';
 
 export default defineConfig({
-  app: { name: 'jango.js: dashboard example' },
+  app: { name: 'Jango: dashboard example' },
   server: { port: 3005 },
 });

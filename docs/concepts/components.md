@@ -17,7 +17,7 @@ export default function Greeting({ name }: { name: string }) {
 `component()` is optional. It marks a function as a Jango component and keeps a display name for diagnostics:
 
 ```tsx
-import { component } from 'jango.js';
+import { component } from 'jango-web';
 
 export default component(
   function Counter() {
@@ -34,7 +34,7 @@ You do not need `component()` for composition, props, children, reactivity or hy
 Props are a plain object. Components that render children read `props.children`:
 
 ```tsx
-import { component, type Props } from 'jango.js';
+import { component, type Props } from 'jango-web';
 
 export default component(function Card({ children }: Props) {
   return <div class="card">{children}</div>;
@@ -84,7 +84,7 @@ Breaking the rules shuffles the cache and produces wrong values; Jango trims unu
 `src/app.tsx` is a component that wraps every page. It receives the route props plus the matched page as `children`:
 
 ```tsx
-import { component, type Props } from 'jango.js';
+import { component, type Props } from 'jango-web';
 
 export default component(function App({ children }: Props) {
   return (

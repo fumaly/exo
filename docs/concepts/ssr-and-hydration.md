@@ -1,6 +1,6 @@
 # SSR and hydration
 
-jango.js renders pages on the server and hydrates them in the browser.
+Jango renders pages on the server and hydrates them in the browser.
 
 ## The pipeline
 
@@ -21,7 +21,7 @@ browser:      hydrate(...) attaches listeners and reactive effects to the same n
 ## Server rendering APIs
 
 ```ts
-import { renderToString, renderPageToString, renderToStream } from 'jango.js/server';
+import { renderToString, renderPageToString, renderToStream } from 'jango-web/server';
 ```
 
 - `renderToString(vnode)`: synchronous, escaped HTML. Components must return synchronously.
@@ -65,7 +65,7 @@ Compatibility contract for streaming:
 The client API is available directly:
 
 ```ts
-import { mount, unmount } from 'jango.js';
+import { mount, unmount } from 'jango-web';
 
 const handle = mount(App, document.getElementById('app')!);
 // later

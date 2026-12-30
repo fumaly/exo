@@ -10,7 +10,7 @@ cd my-app
 npm run dev
 ```
 
-`npx jango.js create my-app` runs the same generator if the project already depends on the framework.
+`npx jango-web create my-app` runs the same generator if the project already depends on the framework.
 
 Open `http://localhost:3000`. You should see the welcome page with a working counter.
 
@@ -44,7 +44,7 @@ The browser reloads automatically; open `/hello`. The optional `metadata` export
 Create `src/pages/ticker.tsx`:
 
 ```tsx
-import { state } from 'jango.js';
+import { state } from 'jango-web';
 
 export default function Ticker() {
   const count = state(0);
@@ -85,7 +85,7 @@ Add a loader and a server action:
 
 ```tsx
 // src/pages/notes/[id].tsx
-import { Form, SubmitButton, useActionData, useLoaderData } from 'jango.js/router';
+import { Form, SubmitButton, useActionData, useLoaderData } from 'jango-web/router';
 import { loadNote, saveNote } from '../../actions/notes';
 
 export async function loader({ params }: { params: Record<string, string> }) {

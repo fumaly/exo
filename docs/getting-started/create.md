@@ -3,9 +3,9 @@
 Two commands generate a Jango project:
 
 - `npx create-jango-app my-app` uses the standalone `create-jango-app` package.
-- `npx jango.js create my-app` uses the scaffolder bundled with `jango.js`.
+- `npx jango-web create my-app` uses the scaffolder bundled with `jango-web`.
 
-Both run the same code, ship the same templates and accept the same options. Use `create-jango-app` if you only need the generator. Use `jango create` if the project already depends on `jango.js`.
+Both run the same code, ship the same templates and accept the same options. Use `create-jango-app` if you only need the generator. Use `jango create` if the project already depends on `jango-web`.
 
 ```bash
 npx create-jango-app my-app
@@ -58,7 +58,7 @@ npx create-jango-app marketing --dir apps/marketing --package-manager pnpm
 npx create-jango-app my-app --yes --no-install --no-git
 
 # The same commands through the framework CLI
-npx jango.js create my-app --template dashboard --yes
+npx jango-web create my-app --template dashboard --yes
 ```
 
 ## Templates
@@ -89,7 +89,7 @@ my-app/
 └── README.md
 ```
 
-`package.json` pins `jango.js` at the matching release, sets `"type": "module"` and defines these scripts:
+`package.json` pins `jango-web` at the matching release, sets `"type": "module"` and defines these scripts:
 
 ```json
 {
@@ -104,7 +104,7 @@ my-app/
 }
 ```
 
-`tsconfig.json` sets `"jsx": "react-jsx"` with `"jsxImportSource": "jango.js"`, strict mode and bundler module resolution.
+`tsconfig.json` sets `"jsx": "react-jsx"` with `"jsxImportSource": "jango-web"`, strict mode and bundler module resolution.
 
 ## Package manager selection
 
@@ -133,6 +133,6 @@ The install command is `npm install`, `pnpm install`, `yarn install` or `bun ins
 
 **git was not found**: install git or pass `--no-git`.
 
-**The app cannot resolve `jango.js`**: the generated `package.json` pins `^<version>`. If that version is unavailable in your registry, install the package from the registry you trust.
+**The app cannot resolve `jango-web`**: the generated `package.json` pins `^<version>`. If that version is unavailable in your registry, install the package from the registry you trust.
 
 **Unknown option**: run `create-jango-app --help` or `jango create --help` for the supported options.

@@ -31,7 +31,7 @@ const EXAMPLES: ExampleSpec[] = [
     port: 4332,
     checks: [
       { path: '/', contains: 'count: 0 · doubled: 0' },
-      { path: '/todos', contains: 'Install jango.js' },
+      { path: '/todos', contains: 'Install Jango' },
     ],
   },
   {

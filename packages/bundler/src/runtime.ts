@@ -1,5 +1,5 @@
 /**
- * Locates the jango.js runtime for user builds.
+ * Locates the jango-web runtime for user builds.
  *
  * When the CLI runs from this repository, the runtime is the workspace
  * source; when it runs from the published package, it is the bundled dist
@@ -78,12 +78,12 @@ function detectRuntime(): RuntimeLocations {
   }
 
   throw new Error(
-    '[jango] Cannot locate the jango.js runtime. Are you running from a valid jango.js installation?',
+    '[jango] Cannot locate the jango-web runtime. Are you running from a valid jango-web installation?',
   );
 }
 
 /**
- * esbuild plugin resolving the public jango.js entry points to the runtime
+ * esbuild plugin resolving the public jango-web entry points to the runtime
  * used by this installation, plus internal workspace names when running
  * from the repository.
  */
@@ -93,25 +93,25 @@ export function jangoRuntimePlugin(): esbuild.Plugin {
   return {
     name: 'jango-runtime-resolver',
     setup(build) {
-      build.onResolve({ filter: /^jango\.js(\/.*)?$/ }, (args) => {
+      build.onResolve({ filter: /^jango-web(\/.*)?$/ }, (args) => {
         switch (args.path) {
-          case 'jango.js':
+          case 'jango-web':
             return { path: runtime.main };
-          case 'jango.js/server':
+          case 'jango-web/server':
             return { path: runtime.server };
-          case 'jango.js/router':
+          case 'jango-web/router':
             return { path: runtime.router };
-          case 'jango.js/client':
+          case 'jango-web/client':
             return { path: runtime.client };
-          case 'jango.js/actions':
+          case 'jango-web/actions':
             return { path: runtime.actions };
-          case 'jango.js/jsx-runtime':
+          case 'jango-web/jsx-runtime':
             return { path: runtime.jsxRuntime };
-          case 'jango.js/jsx-dev-runtime':
+          case 'jango-web/jsx-dev-runtime':
             return { path: runtime.jsxDevRuntime };
           default:
             return {
-              errors: [{ text: `[jango] Unknown jango.js import: ${args.path}` }],
+              errors: [{ text: `[jango] Unknown jango-web import: ${args.path}` }],
             };
         }
       });

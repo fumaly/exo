@@ -1,6 +1,6 @@
 # **JANGO_APP_TITLE**
 
-A minimal [jango](https://github.com/fumaly/jango) application: one layout, two pages and a reactive
+A minimal [Jango](https://github.com/fumaly/jango) application: one layout, two pages and a reactive
 component.
 
 ## Getting started
@@ -41,7 +41,7 @@ tsconfig.json    # TypeScript configuration
 
 - Add a page: create `src/pages/notes.tsx`.
 - Add data: export `loader` from a page and read it with `useLoaderData()`.
-- Add a form: export `action` and use `<Form>` from `jango.js/router`.
+- Add a form: export `action` and use `<Form>` from `jango-web/router`.
 
 ## Documentation
 

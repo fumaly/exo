@@ -42,7 +42,7 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            jango.js-*.tgz
+            jango-web-*.tgz
             create-jango-app-*.tgz
 
   # Publishes with npm Trusted Publishing (GitHub OIDC); no NPM_TOKEN secret is
@@ -82,7 +82,7 @@ jobs:
       - name: Verify package tarballs
         run: pnpm verify:packages
 
-      - name: Publish jango.js
+      - name: Publish jango-web
         run: npm publish --access public
 
       - name: Publish create-jango-app

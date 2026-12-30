@@ -1,4 +1,4 @@
-import { state } from 'jango.js';
+import { state } from 'jango-web';
 
 export const metadata = { title: 'Settings: Acme Console' };
 

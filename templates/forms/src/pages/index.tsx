@@ -1,5 +1,5 @@
-import { component, useActionData, useFormError, useNavigation } from 'jango.js';
-import { Form, SubmitButton } from 'jango.js/router';
+import { component, useActionData, useFormError, useNavigation } from 'jango-web';
+import { Form, SubmitButton } from 'jango-web/router';
 
 export const metadata = {
   title: 'Contact',

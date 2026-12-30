@@ -1,4 +1,4 @@
-import { useLoaderData } from 'jango.js';
+import { useLoaderData } from 'jango-web';
 
 interface DashboardData {
   widgets: Array<{ label: string; value: string }>;

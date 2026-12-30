@@ -1,4 +1,4 @@
-import { component, state } from 'jango.js';
+import { component, state } from 'jango-web';
 
 export default component(function Counter() {
   const count = state(5);

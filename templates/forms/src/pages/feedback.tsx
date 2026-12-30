@@ -1,5 +1,5 @@
-import { component, useActionData, useFormError, useFormStatus } from 'jango.js';
-import { Form, SubmitButton } from 'jango.js/router';
+import { component, useActionData, useFormError, useFormStatus } from 'jango-web';
+import { Form, SubmitButton } from 'jango-web/router';
 import { type FeedbackResult, submitFeedback } from '../actions/feedback';
 
 export const metadata = {

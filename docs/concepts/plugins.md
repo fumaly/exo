@@ -4,7 +4,7 @@ Jango has a small plugin API for extending configuration, source compilation, bu
 
 ```ts
 // jango.config.ts
-import { defineConfig, definePlugin } from 'jango.js';
+import { defineConfig, definePlugin } from 'jango-web';
 
 const example = definePlugin({
   name: 'example',

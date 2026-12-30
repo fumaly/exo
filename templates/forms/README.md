@@ -1,6 +1,6 @@
 # **JANGO_APP_TITLE**
 
-A forms template built with [jango](https://github.com/fumaly/jango): a server-validated route action,
+A forms template built with [Jango](https://github.com/fumaly/jango): a server-validated route action,
 a `use server` action, pending states and both field-level and form-level errors.
 
 ## Getting started
@@ -44,7 +44,7 @@ src/
 ## Next steps
 
 1. Persist submissions in `src/actions/feedback.ts`.
-2. Redirect after success with `redirect('/thanks')` (imported from `jango.js/router`).
+2. Redirect after success with `redirect('/thanks')` (imported from `jango-web/router`).
 3. Add a `src/pages/error.tsx` boundary for unexpected loader or action failures.
 
 ## Scripts

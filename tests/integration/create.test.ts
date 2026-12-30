@@ -22,7 +22,7 @@ const jangoTarball = process.env.JANGO_TARBALL;
 const createTarball = process.env.JANGO_CREATE_APP_TARBALL;
 
 if (jangoTarball === undefined) {
-  throw new Error('The jango.js tarball path was not set by the integration global setup.');
+  throw new Error('The jango-web tarball path was not set by the integration global setup.');
 }
 
 const expectedVersion = (
@@ -188,7 +188,7 @@ describe('create-jango-app from a tarball', () => {
     const pkg = JSON.parse(await readFile(path.join(appDir, 'package.json'), 'utf8')) as {
       dependencies: Record<string, string>;
     };
-    expect(pkg.dependencies['jango.js']).toBe(`^${expectedVersion}`);
+    expect(pkg.dependencies['jango-web']).toBe(`^${expectedVersion}`);
   }, 120_000);
 });
 
@@ -200,9 +200,9 @@ describe('jango create from a tarball', () => {
     expect(version.trim()).toBe(expectedVersion);
 
     const pkg = JSON.parse(
-      await readFile(path.join(workDir, 'node_modules', 'jango.js', 'package.json'), 'utf8'),
+      await readFile(path.join(workDir, 'node_modules', 'jango-web', 'package.json'), 'utf8'),
     ) as { name: string; version: string; license: string; bin: Record<string, string> };
-    expect(pkg.name).toBe('jango.js');
+    expect(pkg.name).toBe('jango-web');
     expect(pkg.version).toBe(expectedVersion);
     expect(pkg.license).toBe('MIT');
     expect(pkg.bin.jango).toBe('./dist/cli.js');
@@ -210,7 +210,7 @@ describe('jango create from a tarball', () => {
 
   it('prints help', async () => {
     const out = await run('npx', ['--no-install', 'jango', 'create', '--help'], workDir);
-    expect(out).toContain('npx jango.js create my-app');
+    expect(out).toContain('npx jango-web create my-app');
     expect(out).toContain('--package-manager');
   }, 120_000);
 
@@ -248,7 +248,7 @@ describe('jango create from a tarball', () => {
         dependencies: Record<string, string>;
       };
       expect(pkg.name).toBe(name);
-      expect(pkg.dependencies['jango.js']).toBe(`^${expectedVersion}`);
+      expect(pkg.dependencies['jango-web']).toBe(`^${expectedVersion}`);
 
       const config = await readFile(path.join(appDir, 'jango.config.ts'), 'utf8');
       expect(config).not.toContain('__JANGO_');
@@ -312,7 +312,7 @@ describe('generated projects build against the packed framework', () => {
         appDir,
       );
       const installed = JSON.parse(
-        await readFile(path.join(appDir, 'node_modules', 'jango.js', 'package.json'), 'utf8'),
+        await readFile(path.join(appDir, 'node_modules', 'jango-web', 'package.json'), 'utf8'),
       ) as { version: string };
       expect(installed.version).toBe(expectedVersion);
 

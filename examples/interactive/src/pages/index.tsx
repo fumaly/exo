@@ -1,4 +1,4 @@
-import { computed, state } from 'jango.js';
+import { computed, state } from 'jango-web';
 
 export const metadata = { description: 'Reactive state, memo and events.' };
 

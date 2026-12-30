@@ -81,7 +81,7 @@ Returning anything other than a `Response` is a 500 with a clear message in deve
 
 ## Server-only
 
-API route modules are excluded from the browser bundle. Importing an API route (or any Node builtin, or `jango.js/server`) from client-rendered code fails the build with an explanatory error. Keep shared logic in modules outside `src/pages/api/`.
+API route modules are excluded from the browser bundle. Importing an API route (or any Node builtin, or `jango-web/server`) from client-rendered code fails the build with an explanatory error. Keep shared logic in modules outside `src/pages/api/`.
 
 ## Notes
 

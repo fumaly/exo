@@ -89,7 +89,7 @@ export async function resolveTemplatesDir(explicit?: string): Promise<string> {
   if (found.length === 0) {
     throw new Error(
       `[jango] Project templates are missing. Looked in:\n  ${candidates.join('\n  ')}\n` +
-        'Reinstall jango.js, or set JANGO_TEMPLATES_DIR to a directory containing the template folders.',
+        'Reinstall jango-web, or set JANGO_TEMPLATES_DIR to a directory containing the template folders.',
     );
   }
   return found[0] as string;

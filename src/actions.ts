@@ -1,4 +1,4 @@
-/** jango.js/actions: browser-side server action invocation. */
+/** jango-web/actions: browser-side server action invocation. */
 export {
   invokeServerAction,
   type ServerActionEndpointOptions,

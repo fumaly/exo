@@ -26,7 +26,7 @@ Import the action into a page or component and pass it to `<Form>`:
 
 ```tsx
 // src/pages/users/new.tsx
-import { Form, SubmitButton, useActionData } from 'jango.js/router';
+import { Form, SubmitButton, useActionData } from 'jango-web/router';
 import { createUser } from '../../actions/user';
 
 export default function NewUser() {
@@ -63,7 +63,7 @@ const result = await createUser(formData);
 
 Server actions are security-sensitive. Jango enforces:
 
-- **Server-only code:** action modules are replaced by stubs for the client build; importing Node built-ins or `jango.js/server` from client code fails the build.
+- **Server-only code:** action modules are replaced by stubs for the client build; importing Node built-ins or `jango-web/server` from client code fails the build.
 - **CSRF:** action requests require a same-origin request (or an allowed `Origin`) and, for browser calls, a double-submit token from the readable `jango_csrf` cookie. Set `security.allowNoOrigin` only for controlled non-browser clients.
 - **Body limits:** requests larger than `server.bodyLimit` (default 1 MiB) receive `413` before parsing.
 - **Method restrictions:** actions only accept `POST`.
@@ -72,7 +72,7 @@ Server actions are security-sensitive. Jango enforces:
 
 ```ts
 'use server';
-import { getRequestContext, loadSession } from 'jango.js/server';
+import { getRequestContext, loadSession } from 'jango-web/server';
 
 export async function deletePost(id: string) {
   const { cookies } = getRequestContext();

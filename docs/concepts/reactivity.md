@@ -1,13 +1,13 @@
 # Reactivity
 
-jango.js ships its own dependency-tracking reactive system. It is small, understandable and independently testable.
+Jango ships its own dependency-tracking reactive system. It is small, understandable and independently testable.
 
 ## `state(initial)`
 
 A reactive value. Read and write it through `.value`:
 
 ```tsx
-import { state } from 'jango.js';
+import { state } from 'jango-web';
 
 const count = state(0);
 count.value++; // count.value === 1
@@ -47,7 +47,7 @@ Effects that write to state they also read are guarded: after 1,000 updates in a
 `signal()` is an alias of `state()` and returns the same `{ value }` handle:
 
 ```ts
-import { signal } from 'jango.js';
+import { signal } from 'jango-web';
 const selected = signal<string | null>(null);
 selected.value = 'inbox';
 ```
@@ -57,7 +57,7 @@ selected.value = 'inbox';
 Defers effect notifications until `fn` finishes. Reads inside the batch see new values immediately; subscribers run once afterward:
 
 ```ts
-import { batch, effect } from 'jango.js';
+import { batch, effect } from 'jango-web';
 batch(() => {
   first.value = 1;
   second.value = 2;

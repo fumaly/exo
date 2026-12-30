@@ -1,9 +1,9 @@
 # API reference: reactivity
 
-Import from `jango.js`:
+Import from `jango-web`:
 
 ```ts
-import { state, effect, memo, computed, cleanup, flushEffects } from 'jango.js';
+import { state, effect, memo, computed, cleanup, flushEffects } from 'jango-web';
 ```
 
 ## `state(initial): State<T>`

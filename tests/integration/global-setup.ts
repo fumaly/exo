@@ -48,7 +48,7 @@ export default async function setup(): Promise<void> {
   const packDir = path.join(root, '.jango-test');
   await mkdir(packDir, { recursive: true });
 
-  console.log('[integration] packing jango.js and create-jango-app tarballs...');
+  console.log('[integration] packing jango-web and create-jango-app tarballs...');
   const framework = pack(root, packDir);
   const createApp = pack(path.join(root, 'packages', 'create-jango-app'), packDir);
 

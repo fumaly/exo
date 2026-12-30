@@ -307,7 +307,7 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
   } catch {
     throw new ScaffoldError(
       'TEMPLATE_MISSING',
-      `Template "${templateName}" is missing from ${templatesDir}. Reinstall jango.js.`,
+      `Template "${templateName}" is missing from ${templatesDir}. Reinstall jango-web.`,
     );
   }
 

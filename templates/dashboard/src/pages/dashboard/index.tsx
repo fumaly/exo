@@ -1,5 +1,5 @@
-import { component } from 'jango.js';
-import { useLoaderData } from 'jango.js/router';
+import { component } from 'jango-web';
+import { useLoaderData } from 'jango-web/router';
 import { StatCard } from '../../components/StatCard';
 import { StatusPill } from '../../components/StatusPill';
 import { type Metric, metrics, type Project, projects } from '../../lib/dashboard-data';

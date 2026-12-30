@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** @jsxImportSource jango.js */
+/** @jsxImportSource jango-web */
 
 import {
   cleanup,
@@ -14,8 +14,8 @@ import {
   state,
   unmount,
   useContext,
-} from 'jango.js';
-import { renderToString } from 'jango.js/server';
+} from 'jango-web';
+import { renderToString } from 'jango-web/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 let container: HTMLElement;

@@ -192,7 +192,7 @@ describe('production server', () => {
     expect(response.headers.get('cache-control')).toContain('immutable');
     const js = await response.text();
     expect(js).toContain('hydrate');
-    expect(js).not.toContain('jango.js/server'); // server code must not leak
+    expect(js).not.toContain('jango-web/server'); // server code must not leak
     expect(js).not.toContain('node:fs');
   });
 

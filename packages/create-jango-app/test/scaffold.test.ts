@@ -264,7 +264,7 @@ describe('scaffoldProject', () => {
         await readFile(path.join(result.directory, 'package.json'), 'utf8'),
       ) as { name: string; dependencies: Record<string, string>; scripts: Record<string, string> };
       expect(pkg.name).toBe('my-fancy-app');
-      expect(pkg.dependencies['jango.js']).toBe(`^${VERSION}`);
+      expect(pkg.dependencies['jango-web']).toBe(`^${VERSION}`);
       expect(pkg.scripts.dev).toBe('jango dev');
       expect(pkg.scripts.build).toBe('jango build');
 
@@ -298,7 +298,7 @@ describe('scaffoldProject', () => {
       await readFile(path.join(result.directory, 'tsconfig.json'), 'utf8'),
     ) as { compilerOptions: Record<string, string> };
     expect(tsconfig.compilerOptions.jsx).toBe('react-jsx');
-    expect(tsconfig.compilerOptions.jsxImportSource).toBe('jango.js');
+    expect(tsconfig.compilerOptions.jsxImportSource).toBe('jango-web');
   });
 
   it('reuses an existing empty directory', async () => {

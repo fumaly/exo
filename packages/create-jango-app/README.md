@@ -15,7 +15,7 @@ npm run dev
 npx create-jango-app my-app --template dashboard --yes
 ```
 
-`jango create` runs the same scaffolder, so `npx jango.js create my-app` gives the same result.
+`jango create` runs the same scaffolder, so `npx jango-web create my-app` gives the same result.
 
 ## Options
 

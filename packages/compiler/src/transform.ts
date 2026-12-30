@@ -1,5 +1,5 @@
 /**
- * Source transformation built on esbuild. jango.js owns all framework
+ * Source transformation built on esbuild. Jango owns all framework
  * behavior; esbuild is used strictly as a low-level TS/TSX -> JS
  * transpiler and bundler engine.
  */
@@ -7,7 +7,7 @@
 import type { JangoMode } from '@fumaly/jango-shared';
 import * as esbuild from 'esbuild';
 
-export const JSX_IMPORT_SOURCE = 'jango.js';
+export const JSX_IMPORT_SOURCE = 'jango-web';
 
 export type EsbuildLoader = 'ts' | 'tsx' | 'js' | 'jsx' | 'css' | 'json';
 

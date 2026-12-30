@@ -19,7 +19,7 @@ jango dev --open         # open a browser
 
 ## Honest HMR statement
 
-**jango.js performs full page reloads, not in-place HMR.** Application state is not preserved across edits. The infrastructure (WebSocket, reload and error messages, module swapping on the server) is in place for finer-grained HMR later.
+**Jango performs full page reloads, not in-place HMR.** Application state is not preserved across edits. The infrastructure (WebSocket, reload and error messages, module swapping on the server) is in place for finer-grained HMR later.
 
 ## Changing routes
 

@@ -4,7 +4,7 @@ import {
   HttpError,
   loadSession,
   tryGetRequestContext,
-} from 'jango.js/server';
+} from 'jango-web/server';
 import { sessionOptions } from '../../lib/session';
 
 interface User {

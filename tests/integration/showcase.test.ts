@@ -177,7 +177,7 @@ describe('server rendering', () => {
 
     const traversal = await fetch(`${base}/..%2f..%2fpackage.json`);
     expect(traversal.status === 404 || traversal.status === 403).toBe(true);
-    expect(await traversal.text()).not.toContain('"name": "jango.js"');
+    expect(await traversal.text()).not.toContain('"name": "jango-web"');
   });
 
   it('sets security headers and a nonce-based CSP', async () => {

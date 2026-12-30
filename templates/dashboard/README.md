@@ -1,6 +1,6 @@
 # **JANGO_APP_TITLE**
 
-A dashboard built with [jango](https://github.com/fumaly/jango): a nested layout, a sidebar, server
+A dashboard built with [Jango](https://github.com/fumaly/jango): a nested layout, a sidebar, server
 loaders and route-level loading states.
 
 ## Getting started

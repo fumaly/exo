@@ -52,5 +52,5 @@ Invalid configuration values, unknown keys, or a config file without a default e
 - Static file serving resolves and confines paths to the static root (traversal attempts get 403s), null bytes are rejected.
 - Request bodies are capped at 1 MiB (413 beyond).
 - Responses get `X-Content-Type-Options: nosniff`.
-- Server-only modules (API routes, `jango.js/server`, Node builtins) cannot reach the browser bundle.
+- Server-only modules (API routes, `jango-web/server`, Node builtins) cannot reach the browser bundle.
 - Production error responses never include stack traces or internal messages.

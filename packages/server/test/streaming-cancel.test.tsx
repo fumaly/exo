@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** @jsxImportSource jango.js */
+/** @jsxImportSource jango-web */
 
 /**
  * Streaming SSR tests. Regression: a cancelled stream kept rendering the rest
@@ -7,8 +7,8 @@
  */
 
 import type { ComponentFunction } from '@fumaly/jango-shared';
-import { component } from 'jango.js';
-import { renderToStream, renderToString } from 'jango.js/server';
+import { component } from 'jango-web';
+import { renderToStream, renderToString } from 'jango-web/server';
 import { describe, expect, it } from 'vitest';
 
 const decoder = new TextDecoder();

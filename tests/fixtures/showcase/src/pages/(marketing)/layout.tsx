@@ -1,4 +1,4 @@
-import { component, type Props } from 'jango.js';
+import { component, type Props } from 'jango-web';
 
 export default component(function MarketingLayout({ children }: Props) {
   return (

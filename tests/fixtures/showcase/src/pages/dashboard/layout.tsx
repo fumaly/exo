@@ -1,4 +1,4 @@
-import { component, type Props, useLoaderData } from 'jango.js';
+import { component, type Props, useLoaderData } from 'jango-web';
 
 export async function loader() {
   return { user: 'Ada Lovelace' };

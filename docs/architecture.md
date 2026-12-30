@@ -1,6 +1,6 @@
 # Architecture
 
-jango.js is a pnpm monorepo. The published `jango.js` package is built from these workspace packages; internal names never leak into published metadata because the release build bundles everything.
+Jango is a pnpm monorepo. The published `jango-web` package is built from these workspace packages; internal names never leak into published metadata because the release build bundles everything.
 
 ```
 packages/
@@ -46,21 +46,21 @@ Response (standard web) → Node
 
 ## Build system (`compiler` + `bundler`)
 
-All compilation goes through esbuild with Jango's JSX configuration (`jsx: automatic`, `jsxImportSource: "jango.js"`, `jsxDev` in development). The bundler generates a virtual client entry per page (imports app + page, rebuilds route props from `location`, calls `hydrate`) and a virtual server entry (imports `createRequestHandler`, all route modules and the asset map).
+All compilation goes through esbuild with Jango's JSX configuration (`jsx: automatic`, `jsxImportSource: "jango-web"`, `jsxDev` in development). The bundler generates a virtual client entry per page (imports app + page, rebuilds route props from `location`, calls `hydrate`) and a virtual server entry (imports `createRequestHandler`, all route modules and the asset map).
 
 - **Production**: one split client build (shared runtime chunks, hashed names) plus a self-contained server bundle; public files are copied; manifests are written.
 - **Development**: the client build stays in memory and is served by the dev server; the SSR bundle is rebuilt into `.jango/dev/server-<n>.js` and hot-imported: the process never restarts on change. A dependency-free WebSocket pushes reload/error messages to a small injected dev client. Rebuilds are full page reloads (no in-place HMR), as the dev server documentation states.
 
-Guards ensure server-only modules (Node builtins, `jango.js/server`, API routes) can never enter the browser bundle.
+Guards ensure server-only modules (Node builtins, `jango-web/server`, API routes) can never enter the browser bundle.
 
 ## Release build (`scripts/build.mjs`)
 
 - bundles the public runtime entries (`index`, `server`, `jsx-runtime`, `jsx-dev-runtime`) in **one** esbuild invocation with code splitting, so all subpaths share one runtime instance (single VNode class identity);
 - bundles the CLI separately, with `esbuild` kept external as a runtime dependency, including the `jango create` scaffolder so project generation needs no extra dependency;
 - copies the official templates from `templates/` to `dist/scaffold-templates`, which is where `jango create` looks at runtime;
-- emits the declaration tree with `tsc`, then rewrites internal `@fumaly/jango-*` and `jango.js/<subpath>` specifiers (including `import("...")` type references) to paths inside `dist/types`, so the published types are self-contained and do not reference workspace files;
+- emits the declaration tree with `tsc`, then rewrites internal `@fumaly/jango-*` and `jango-web/<subpath>` specifiers (including `import("...")` type references) to paths inside `dist/types`, so the published types are self-contained and do not reference workspace files;
 - `scripts/build-create-app.mjs` bundles the scaffolder into `create-jango-app` and copies the same templates to `packages/create-jango-app/dist/scaffold-templates`;
-- the result is two publishable packages, `jango.js` with one runtime dependency (`esbuild`) and `create-jango-app` with none.
+- the result is two publishable packages, `jango-web` with one runtime dependency (`esbuild`) and `create-jango-app` with none.
 
 ## Tests
 

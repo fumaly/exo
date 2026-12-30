@@ -1,8 +1,8 @@
-import { Link } from 'jango.js/router';
+import { Link } from 'jango-web/router';
 
 export const metadata = {
   title: 'Acme Console',
-  description: 'Nested layouts and loaders with jango.js.',
+  description: 'Nested layouts and loaders with Jango.',
 };
 
 export default function Home() {

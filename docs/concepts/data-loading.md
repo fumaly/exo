@@ -4,7 +4,7 @@ Route modules export a `loader` to fetch data before rendering. Loaders run on t
 
 ```tsx
 // src/pages/blog/[slug].tsx
-import { useLoaderData, type LoaderContext } from 'jango.js/router';
+import { useLoaderData, type LoaderContext } from 'jango-web/router';
 
 export async function loader({ params, query }: LoaderContext) {
   const post = await db.posts.findBySlug(params.slug);
@@ -42,7 +42,7 @@ Every route level may export a loader, including layouts:
 
 ```tsx
 // src/pages/dashboard/layout.tsx
-import { useLoaderData } from 'jango.js/router';
+import { useLoaderData } from 'jango-web/router';
 
 export async function loader() {
   return { user: await currentUser() };

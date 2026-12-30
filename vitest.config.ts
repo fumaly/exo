@@ -9,13 +9,13 @@ export default defineConfig({
       // The published package resolves through package.json exports (dist/).
       // Inside this repository, tests and tooling resolve the same names to
       // source so the workspace works before a release bundle is built.
-      { find: 'jango.js/jsx-dev-runtime', replacement: r('./src/jsx-dev-runtime.ts') },
-      { find: 'jango.js/jsx-runtime', replacement: r('./src/jsx-runtime.ts') },
-      { find: 'jango.js/server', replacement: r('./src/server.ts') },
-      { find: 'jango.js/router', replacement: r('./src/router.ts') },
-      { find: 'jango.js/client', replacement: r('./src/client.ts') },
-      { find: 'jango.js/actions', replacement: r('./src/actions.ts') },
-      { find: 'jango.js', replacement: r('./src/index.ts') },
+      { find: 'jango-web/jsx-dev-runtime', replacement: r('./src/jsx-dev-runtime.ts') },
+      { find: 'jango-web/jsx-runtime', replacement: r('./src/jsx-runtime.ts') },
+      { find: 'jango-web/server', replacement: r('./src/server.ts') },
+      { find: 'jango-web/router', replacement: r('./src/router.ts') },
+      { find: 'jango-web/client', replacement: r('./src/client.ts') },
+      { find: 'jango-web/actions', replacement: r('./src/actions.ts') },
+      { find: 'jango-web', replacement: r('./src/index.ts') },
       { find: 'create-jango-app', replacement: r('./packages/create-jango-app/src/index.ts') },
       { find: '@fumaly/jango-router/node', replacement: r('./packages/router/src/node.ts') },
       {

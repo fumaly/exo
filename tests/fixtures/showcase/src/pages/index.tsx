@@ -6,8 +6,8 @@ import {
   useFormError,
   useLoaderData,
   useNavigation,
-} from 'jango.js';
-import { Form, SubmitButton } from 'jango.js/router';
+} from 'jango-web';
+import { Form, SubmitButton } from 'jango-web/router';
 import { increment, saveNote } from '../actions/counter';
 
 export const metadata = {

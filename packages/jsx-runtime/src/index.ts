@@ -1,9 +1,9 @@
 /**
- * jango.js automatic JSX runtime.
+ * Jango automatic JSX runtime.
  *
  * TypeScript/TSX compiled with `jsx: "react-jsx"` and
- * `jsxImportSource: "jango.js"` emits imports from `jango.js/jsx-runtime`
- * (production) or `jango.js/jsx-dev-runtime` (development).
+ * `jsxImportSource: "jango-web"` emits imports from `jango-web/jsx-runtime`
+ * (production) or `jango-web/jsx-dev-runtime` (development).
  */
 import { createJsxVNode } from '@fumaly/jango-core';
 import { Fragment, type Props, type RenderResult, type VNode } from '@fumaly/jango-shared';

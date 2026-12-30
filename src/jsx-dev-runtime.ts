@@ -1,5 +1,5 @@
 /**
- * jango.js/jsx-dev-runtime: the automatic JSX runtime used by development
+ * jango-web/jsx-dev-runtime: the automatic JSX runtime used by development
  * builds; adds source-aware validation warnings.
  */
 

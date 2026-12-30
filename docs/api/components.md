@@ -1,6 +1,6 @@
 # API reference: components and VNodes
 
-Import from `jango.js`:
+Import from `jango-web`:
 
 ```ts
 import {
@@ -11,7 +11,7 @@ import {
   isValidElement,
   isJangoComponent,
   getComponentName,
-} from 'jango.js';
+} from 'jango-web';
 ```
 
 ## `component(fn, options?)`

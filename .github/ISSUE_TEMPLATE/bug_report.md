@@ -27,7 +27,7 @@ assignees: ''
 
 **Environment**
 
-- jango.js version: `npx jango.js --version`
+- jango-web version: `npx jango-web --version`
 - Node version: `node --version`
 - Package manager: npm / pnpm / yarn
 - Command used: jango dev / jango build / jango start

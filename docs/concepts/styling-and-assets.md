@@ -1,6 +1,6 @@
 # Styling and assets
 
-jango.js ships a practical asset pipeline: plain CSS, a public directory, and hashed build output. It does not invent a CSS language.
+Jango ships a practical asset pipeline: plain CSS, a public directory, and hashed build output. It does not invent a CSS language.
 
 ## CSS
 
@@ -8,7 +8,7 @@ Import CSS files from your app or page modules:
 
 ```tsx
 // src/app.tsx
-import { component, type Props } from 'jango.js';
+import { component, type Props } from 'jango-web';
 import './app.css';
 ```
 

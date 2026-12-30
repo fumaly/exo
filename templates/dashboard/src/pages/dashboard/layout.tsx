@@ -1,5 +1,5 @@
-import { component, type Props } from 'jango.js';
-import { Link, useRoute } from 'jango.js/router';
+import { component, type Props } from 'jango-web';
+import { Link, useRoute } from 'jango-web/router';
 
 const links = [
   { href: '/dashboard', label: 'Overview' },

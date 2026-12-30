@@ -1,4 +1,4 @@
-import { state } from 'jango.js';
+import { state } from 'jango-web';
 import { findPost } from '../../posts';
 
 export default function BlogPost({ params }: { params: Record<string, string> }) {

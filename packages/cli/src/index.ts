@@ -162,7 +162,7 @@ tsconfig.json and local TypeScript installation are present.
   if (command === 'upgrade') {
     console.log(`jango upgrade [--dry-run] [--no-install]
 
-Update jango.js in package.json to the CLI's version and install it.
+Update jango-web in package.json to the CLI's version and install it.
 `);
     return;
   }
@@ -181,20 +181,20 @@ Requires a prior "jango build".
 `);
     return;
   }
-  console.log(`jango.js v${VERSION}, full-stack web framework
+  console.log(`Jango v${VERSION}, full-stack web framework
 
 Usage:
-  jango create <name>   Create a new jango.js project from a template
+  jango create <name>   Create a new Jango project from a template
   jango dev             Start the development server
   jango build           Build the project for production
   jango start           Start the production server
   jango routes          List the routes discovered for this project
   jango inspect         Show resolved configuration, routes and actions
   jango check           Validate configuration, routes and TypeScript types
-  jango upgrade         Update jango.js in package.json
+  jango upgrade         Update jango-web in package.json
 
 Options:
-  --version           Print the jango.js version
+  --version           Print the jango-web version
   --help              Show this help
 
 Learn more: ${HOMEPAGE}

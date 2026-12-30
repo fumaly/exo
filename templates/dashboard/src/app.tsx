@@ -1,5 +1,5 @@
-import { component, type Props } from 'jango.js';
-import { Link } from 'jango.js/router';
+import { component, type Props } from 'jango-web';
+import { Link } from 'jango-web/router';
 import './app.css';
 
 export default component(function App({ children }: Props) {
