@@ -83,8 +83,20 @@ jobs:
         run: pnpm verify:packages
 
       - name: Publish jango-web
-        run: npm publish --access public
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if npm view "jango-web@$version" version >/dev/null 2>&1; then
+            echo "jango-web@$version is already published; skipping"
+          else
+            npm publish --access public
+          fi
 
       - name: Publish create-jango-app
-        run: npm publish --access public
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if npm view "create-jango-app@$version" version >/dev/null 2>&1; then
+            echo "create-jango-app@$version is already published; skipping"
+          else
+            npm publish --access public
+          fi
         working-directory: packages/create-jango-app
