@@ -3,7 +3,7 @@
 Releases up to 0.3.0 were published as `@fumaly/exo`, with `exo` as the CLI command. The entries
 below use the current names.
 
-## 0.3.1
+## 0.4.0
 
 The Jango release. The previous names (`@fumaly/exo`, `exo`, `create-exo-app`) are gone; releases
 before this one were published under them.

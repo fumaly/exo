@@ -115,9 +115,9 @@ None to the runtime or public exports. The only user-visible break is the genera
 described above, which only affects projects created from the template (existing projects are not
 modified).
 
-## Migration from v0.3.0 to v0.3.1
+## Migration from v0.3.0 to v0.4.0
 
-v0.3.1 renames the framework to Jango. Runtime behavior does not change.
+v0.4.0 renames the framework to Jango. Runtime behavior does not change.
 
 ### Package and CLI
 

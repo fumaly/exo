@@ -87,7 +87,7 @@ describe('createProject', () => {
       const pkg = JSON.parse(await readFile(path.join(target, 'package.json'), 'utf8'));
       expect(pkg.name).toBe('my-test-app');
       expect(pkg.scripts.dev).toBe('jango dev');
-      expect(pkg.dependencies['jango-web']).toBe('^0.3.1');
+      expect(pkg.dependencies['jango-web']).toBe('^0.4.0');
 
       const expectedFiles = [
         'package.json',
