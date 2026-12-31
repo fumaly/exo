@@ -114,7 +114,19 @@ async function run(
   return stdout;
 }
 
-async function waitFor(url: string, attempts = 120): Promise<Response> {
+/** Buffers a child's output so a failed readiness wait can show why it never listened. */
+function collectOutput(child: ReturnType<typeof spawn>): () => string {
+  let output = '';
+  child.stdout?.on('data', (chunk: Buffer) => {
+    output += chunk.toString();
+  });
+  child.stderr?.on('data', (chunk: Buffer) => {
+    output += chunk.toString();
+  });
+  return () => output.trim();
+}
+
+async function waitFor(url: string, attempts = 120, output?: () => string): Promise<Response> {
   let lastError: unknown = null;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
@@ -124,7 +136,10 @@ async function waitFor(url: string, attempts = 120): Promise<Response> {
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  throw new Error(`Server did not respond at ${url}: ${String(lastError)}`);
+  const logs = output?.() ?? '';
+  throw new Error(
+    `Server did not respond at ${url}: ${String(lastError)}${logs === '' ? '' : `\n${logs}`}`,
+  );
 }
 
 beforeAll(async () => {
@@ -278,13 +293,20 @@ describe('jango build --target static', () => {
 
 describe('jango start', () => {
   it('serves SSR, dynamic routes, API routes, actions and public files', async () => {
-    server = spawn(process.execPath, [cli, 'start', '--port', String(PORT)], {
-      cwd: workDir,
-      env: { ...process.env, JANGO_DEPLOY_TEST: 'from-node' },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    // Bind explicitly: `localhost` can resolve to ::1 on some CI hosts, which
+    // would leave 127.0.0.1 unserved.
+    server = spawn(
+      process.execPath,
+      [cli, 'start', '--port', String(PORT), '--host', '127.0.0.1'],
+      {
+        cwd: workDir,
+        env: { ...process.env, JANGO_DEPLOY_TEST: 'from-node' },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      },
+    );
+    const output = collectOutput(server);
     const base = `http://127.0.0.1:${PORT}`;
-    const home = await waitFor(`${base}/`);
+    const home = await waitFor(`${base}/`, 120, output);
     expect(home.status).toBe(200);
     const homeHtml = await home.text();
     expect(homeHtml).toContain('home page');
@@ -333,12 +355,14 @@ describe('jango start', () => {
 
 describe('jango preview', () => {
   it('builds and serves the production output', async () => {
-    const preview = spawn(process.execPath, [cli, 'preview', '--port', String(PREVIEW_PORT)], {
-      cwd: workDir,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    const preview = spawn(
+      process.execPath,
+      [cli, 'preview', '--port', String(PREVIEW_PORT), '--host', '127.0.0.1'],
+      { cwd: workDir, stdio: ['ignore', 'pipe', 'pipe'] },
+    );
+    const output = collectOutput(preview);
     try {
-      const response = await waitFor(`http://127.0.0.1:${PREVIEW_PORT}/`);
+      const response = await waitFor(`http://127.0.0.1:${PREVIEW_PORT}/`, 120, output);
       expect(response.status).toBe(200);
       expect(await response.text()).toContain('home page');
     } finally {
