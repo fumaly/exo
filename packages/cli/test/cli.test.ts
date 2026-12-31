@@ -1,6 +1,7 @@
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { VERSION } from 'create-jango-app';
 import { afterAll, describe, expect, it } from 'vitest';
 import { booleanFlag, numericFlag, parseArgs } from '../src/args';
 import { createProject } from '../src/create';
@@ -87,7 +88,7 @@ describe('createProject', () => {
       const pkg = JSON.parse(await readFile(path.join(target, 'package.json'), 'utf8'));
       expect(pkg.name).toBe('my-test-app');
       expect(pkg.scripts.dev).toBe('jango dev');
-      expect(pkg.dependencies['jango-web']).toBe('^0.4.0');
+      expect(pkg.dependencies['jango-web']).toBe(`^${VERSION}`);
 
       const expectedFiles = [
         'package.json',

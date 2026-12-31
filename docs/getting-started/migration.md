@@ -140,3 +140,46 @@ v0.4.0 renames the framework to Jango. Runtime behavior does not change.
 - Public types named `Exo*` are now `Jango*`, for example `ExoComponent` becomes `JangoComponent`.
 
 There is no codemod. Searching the project for `@fumaly/exo`, `exo.config`, `exo_csrf`, `x-exo-` and `Exo` finds every occurrence.
+
+## Migration from v0.4.0 to v0.4.1
+
+v0.4.1 is additive. Existing v0.4.0 projects keep working without code changes.
+
+### Upgrade
+
+```bash
+npm install jango-web@0.4.1
+# or
+npx jango upgrade
+```
+
+### New capabilities
+
+- Deployment adapters: `jango build --target <platform>` emits Vercel Build Output API v3
+  (`.vercel/output`), Netlify Functions (`netlify/functions/ssr.mjs`, `netlify.toml`), Cloudflare
+  Workers (`dist/deploy/cloudflare/worker.js`, `wrangler.toml`), Cloudflare Pages
+  (`dist/deploy/cloudflare-pages`) or a prerendered static directory (`dist/deploy/static`).
+- `jango deploy [--target <platform>]` builds and emits in one step, with CI target detection from
+  `VERCEL`, `NETLIFY`, `CF_PAGES` and `WORKERS_CI`/`CLOUDFLARE_WORKERS`.
+- `jango preview` builds for production and serves the output on port 4173.
+- New configuration keys: `deploy.target`, `deploy.projectName`, `deploy.compatibilityDate`,
+  `server.streaming` and `server.trustProxy`.
+- `dist/server/handler.js` is a platform-neutral fetch handler that adapters wrap.
+- `createServer({ trustProxy })` and `close({ timeout })` for graceful shutdown with a grace period.
+
+### Behavior changes
+
+- `jango build` writes `dist/server/handler.js` in addition to `dist/server/entry.js`, and fails
+  when a required artifact (server entry, handler, client manifest, page chunk or page stylesheet)
+  is missing.
+- The production server handles SIGINT/SIGTERM itself: it stops accepting connections, lets
+  in-flight requests finish for up to 10 seconds, then exits.
+- `server.streaming: true` streams page HTML; the document head is then built from route metadata,
+  so `useHead()` values collected during render are not part of the streamed shell.
+- 4xx responses are no longer reported to `onError`/the console; only 5xx failures are.
+- The adapter notes and `wrangler.toml` are only generated when absent, so an existing Netlify or
+  Wrangler configuration is preserved.
+
+### Breaking changes
+
+None to public exports or the request pipeline.

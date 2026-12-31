@@ -13,8 +13,14 @@
  * All responses pass through the cookie jar so `Set-Cookie` headers written by
  * loaders, actions, API routes and middleware reach the browser.
  */
-import { randomBytes } from 'node:crypto';
-import { type ComponentFunction, createElement, type VNode } from '@fumaly/jango-core';
+import {
+  type ComponentFunction,
+  createElement,
+  createHeadCollector,
+  type HeadCollector,
+  mergeHead,
+  type VNode,
+} from '@fumaly/jango-core';
 import {
   type ApiRouteRecord,
   buildRouteErrorTree,
@@ -45,12 +51,12 @@ import {
 } from '@fumaly/jango-shared';
 import { type ActionRegistry, invokeActionById } from './actions';
 import { type ApiContext, type ApiModule, invokeApiModule } from './api';
+import { readRequestFormData } from './body';
 import { createRequestContext, type JangoRequestContext, runWithRequestContext } from './context';
-import { type DocumentState, renderDocument } from './document';
+import { type DocumentState, renderDocument, renderDocumentStream } from './document';
 import { apiErrorJson, errorPageHtml, HttpError, RequestBodyTooLargeError } from './errors';
 import { composeMiddleware, type Middleware, type MiddlewareContext } from './middleware';
-import { renderPageToString } from './render';
-import { readRequestFormData } from './request';
+import { renderPageToString, renderToStream } from './render';
 import {
   ensureCsrfToken,
   errorBody,
@@ -99,6 +105,8 @@ export interface HandlerOptions {
   allowNoOrigin?: boolean;
   /** Emit a nonce-based Content-Security-Policy header. Default false. */
   csp?: boolean;
+  /** Stream page HTML as it renders instead of buffering the document. */
+  streaming?: boolean;
   lang?: string;
 }
 
@@ -106,6 +114,17 @@ export type RequestHandler = (request: Request) => Promise<Response>;
 
 const PAGE_ALLOW = 'GET, HEAD, POST, OPTIONS';
 const DEFAULT_MAX_BODY_BYTES = 1024 * 1024;
+
+/** URL-safe random token using Web Crypto (available in Node and edge runtimes). */
+function randomToken(bytes: number): string {
+  const data = new Uint8Array(bytes);
+  globalThis.crypto.getRandomValues(data);
+  let binary = '';
+  for (const byte of data) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
 
 export function createRequestHandler(options: HandlerOptions): RequestHandler {
   const pageRoutes = options.routes.filter(
@@ -116,7 +135,15 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
   const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
 
   return async (request: Request): Promise<Response> => {
-    const url = new URL(request.url);
+    let url: URL;
+    try {
+      url = new URL(request.url);
+    } catch {
+      return new Response('Bad Request: invalid request URL.', {
+        status: 400,
+        headers: { 'content-type': 'text/plain; charset=utf-8' },
+      });
+    }
     const context = createRequestContext(request);
     try {
       const pipeline = composeMiddleware(middlewares, (middlewareContext) =>
@@ -394,13 +421,11 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
     },
   ): Promise<Response> {
     const metadata = pageOptions.metadata;
-    const rendered = await renderPageToString(tree, {
-      head: {
-        title: metadata?.title ?? options.appName,
-        description: metadata?.description ?? options.appDescription,
-      },
-    });
-    const _csrfToken = ensureCsrfToken(context.cookies, url.protocol === 'https:');
+    const head = {
+      title: metadata?.title ?? options.appName,
+      description: metadata?.description ?? options.appDescription,
+    };
+    ensureCsrfToken(context.cookies, url.protocol === 'https:');
     const assets = options.assets.pages[record.path] ?? { js: null, css: [] };
     const state: DocumentState = {
       path: normalizeUrlPath(url.pathname),
@@ -411,7 +436,51 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
       actionData: encodePayload(pageOptions.actionData) as unknown,
       metadata,
     };
-    const nonce = options.csp === true ? randomBytes(16).toString('base64url') : null;
+    const nonce = options.csp === true ? randomToken(16) : null;
+    const headers = htmlHeaders(options.mode, nonce);
+
+    if (options.streaming === true) {
+      // Streaming cannot wait for useHead() values collected during render, so
+      // the document head is built from the route metadata instead.
+      const parts = renderDocumentStream({
+        title: options.appName,
+        description: options.appDescription,
+        css: assets.css,
+        script: assets.js,
+        devScript: options.devScriptUrl ?? null,
+        head: metadataHeadCollector(head),
+        state,
+        nonce,
+        lang: options.lang,
+      });
+      const encoder = new TextEncoder();
+      const body = renderToStream(tree);
+      const stream = new ReadableStream<Uint8Array>({
+        async start(controller) {
+          controller.enqueue(encoder.encode(parts.prefix));
+          const reader = body.getReader();
+          try {
+            for (;;) {
+              const { done, value } = await reader.read();
+              if (done) {
+                break;
+              }
+              controller.enqueue(value);
+            }
+            controller.enqueue(encoder.encode(parts.suffix));
+            controller.close();
+          } catch (error) {
+            controller.error(error);
+          }
+        },
+        cancel(reason) {
+          void body.cancel(reason);
+        },
+      });
+      return new Response(stream, { status: pageOptions.status, headers });
+    }
+
+    const rendered = await renderPageToString(tree, { head });
     const html = renderDocument({
       title: options.appName,
       description: options.appDescription,
@@ -424,26 +493,6 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
       nonce,
       lang: options.lang,
     });
-    const headers: Record<string, string> = {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff',
-      'referrer-policy': 'strict-origin-when-cross-origin',
-      'x-frame-options': 'SAMEORIGIN',
-    };
-    if (nonce !== null) {
-      headers['content-security-policy'] = [
-        "default-src 'self'",
-        `script-src 'self' 'nonce-${nonce}'`,
-        "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data:",
-        "font-src 'self' data:",
-        `connect-src 'self'${options.mode === 'development' ? ' ws: wss:' : ''}`,
-        "object-src 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
-      ].join('; ');
-    }
     return new Response(html, { status: pageOptions.status, headers });
   }
 
@@ -708,6 +757,39 @@ export function createRequestHandler(options: HandlerOptions): RequestHandler {
 // ---------------------------------------------------------------------------
 // Response helpers
 // ---------------------------------------------------------------------------
+function htmlHeaders(mode: JangoMode, nonce: string | null): Record<string, string> {
+  const headers: Record<string, string> = {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'x-frame-options': 'SAMEORIGIN',
+  };
+  if (nonce !== null) {
+    headers['content-security-policy'] = [
+      "default-src 'self'",
+      `script-src 'self' 'nonce-${nonce}'`,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data:",
+      "font-src 'self' data:",
+      `connect-src 'self'${mode === 'development' ? ' ws: wss:' : ''}`,
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join('; ');
+  }
+  return headers;
+}
+
+function metadataHeadCollector(head: {
+  title?: string | undefined;
+  description?: string | undefined;
+}): HeadCollector {
+  const collector = createHeadCollector();
+  mergeHead(collector, head);
+  return collector;
+}
+
 function withCookies(response: Response, cookies: { setCookieHeaders(): string[] }): Response {
   const headers = cookies.setCookieHeaders();
   if (headers.length === 0) {
@@ -747,12 +829,6 @@ async function errorResponse(
   context: JangoRequestContext,
   options: HandlerOptions,
 ): Promise<Response> {
-  if (options.onError !== undefined) {
-    options.onError(error, request);
-  } else {
-    console.error('[jango] Request failed:', error);
-  }
-
   if (isRedirect(error)) {
     const wantsJson = wantsJsonResponse(request, url);
     if (wantsJson) {
@@ -761,6 +837,29 @@ async function errorResponse(
       });
     }
     return new Response(null, { status: error.status, headers: { location: error.location } });
+  }
+
+  const status =
+    error instanceof HttpError
+      ? error.status
+      : error instanceof NotFoundError || isNotFound(error)
+        ? 404
+        : error instanceof PayloadError
+          ? 400
+          : error instanceof RequestBodyTooLargeError
+            ? 413
+            : error instanceof PathTraversalError
+              ? 403
+              : 500;
+
+  // Client errors are part of normal operation; only server failures are
+  // reported to the configured error handler (or the console by default).
+  if (status >= 500) {
+    if (options.onError !== undefined) {
+      options.onError(error, request);
+    } else {
+      console.error('[jango] Request failed:', error);
+    }
   }
 
   if (error instanceof PathTraversalError) {
@@ -773,14 +872,6 @@ async function errorResponse(
   const isApi = url.pathname.startsWith('/api/') || url.pathname.startsWith(`${ACTION_ENDPOINT}/`);
   const isData = request.headers.get(DATA_HEADER) !== null;
   const isAction = request.headers.get(ACTION_HEADER) === '1';
-  const status =
-    error instanceof HttpError
-      ? error.status
-      : error instanceof NotFoundError
-        ? 404
-        : error instanceof PayloadError
-          ? 400
-          : 500;
   const message = publicErrorMessage(error, options.mode);
 
   if (isApi || isData || isAction) {

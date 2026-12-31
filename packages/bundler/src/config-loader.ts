@@ -8,6 +8,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   ConfigError,
+  type DeployTarget,
   type JangoMode,
   orderPlugins,
   pluginError,
@@ -30,6 +31,7 @@ export interface ConfigFlagOverrides {
   host?: string;
   open?: boolean;
   outDir?: string;
+  deployTarget?: DeployTarget;
 }
 
 export interface LoadedConfig {

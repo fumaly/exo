@@ -17,6 +17,32 @@ export interface ServerConfig {
   host?: string;
   /** Request body limit in bytes for JSON, action and API requests. */
   bodyLimit?: number;
+  /** Stream page HTML as it renders instead of buffering it. Default false. */
+  streaming?: boolean;
+  /** Honour `X-Forwarded-Host`/`X-Forwarded-Proto` behind a reverse proxy. */
+  trustProxy?: boolean;
+}
+
+/** Hosting targets supported by the deployment adapters. */
+export type DeployTarget =
+  'node' | 'static' | 'vercel' | 'netlify' | 'cloudflare-workers' | 'cloudflare-pages';
+
+export const DEPLOY_TARGETS: readonly DeployTarget[] = [
+  'node',
+  'static',
+  'vercel',
+  'netlify',
+  'cloudflare-workers',
+  'cloudflare-pages',
+];
+
+export interface DeployConfig {
+  /** Hosting target used by `jango build`/`jango deploy` when no flag is passed. */
+  target?: DeployTarget;
+  /** Project or worker name for platforms that require one. */
+  projectName?: string;
+  /** Cloudflare Workers/Pages compatibility date. */
+  compatibilityDate?: string;
 }
 
 export interface BuildConfig {
@@ -61,6 +87,7 @@ export interface UserConfig {
   routes?: RoutesConfig;
   data?: DataConfig;
   security?: SecurityConfig;
+  deploy?: DeployConfig;
   /** Framework plugins, run in declaration order. */
   plugins?: JangoPlugin[];
 }
@@ -76,11 +103,18 @@ export interface ResolvedConfig {
   appFile: string;
   notFoundFile: string;
   app: { name: string; description: string };
-  server: { port: number; host: string; bodyLimit: number };
+  server: {
+    port: number;
+    host: string;
+    bodyLimit: number;
+    streaming: boolean;
+    trustProxy: boolean;
+  };
   dev: { port: number; host: string; open: boolean };
   build: { outDir: string; minify: boolean; sourcemap: boolean; target: 'es2022' | 'esnext' };
   data: { staleTime: number };
   security: { csp: boolean; allowNoOrigin: boolean };
+  deploy: { target: DeployTarget | null; projectName: string | null; compatibilityDate: string };
   plugins: JangoPlugin[];
 }
 
@@ -169,6 +203,7 @@ export function validateUserConfig(raw: unknown, sourceLabel = 'jango.config.ts'
     'routes',
     'data',
     'security',
+    'deploy',
     'plugins',
   ];
   for (const key of Object.keys(raw)) {
@@ -204,8 +239,26 @@ export function validateUserConfig(raw: unknown, sourceLabel = 'jango.config.ts'
   }
   if (raw.server !== undefined) {
     if (!isRecord(raw.server)) throw new ConfigError('server must be an object.', 'server');
+    for (const key of Object.keys(raw.server)) {
+      if (
+        key !== 'port' &&
+        key !== 'host' &&
+        key !== 'bodyLimit' &&
+        key !== 'streaming' &&
+        key !== 'trustProxy'
+      ) {
+        throw new ConfigError(
+          `Unknown key "server.${key}". Valid keys: port, host, bodyLimit, streaming, trustProxy.`,
+          `server.${key}`,
+        );
+      }
+    }
     if (raw.server.port !== undefined) checkPort('server.port', raw.server.port);
     if (raw.server.host !== undefined) checkHost('server.host', raw.server.host);
+    if (raw.server.streaming !== undefined) checkBool('server.streaming', raw.server.streaming);
+    if (raw.server.trustProxy !== undefined) {
+      checkBool('server.trustProxy', raw.server.trustProxy);
+    }
     if (raw.server.bodyLimit !== undefined) {
       const limit = raw.server.bodyLimit;
       if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1024) {
@@ -219,6 +272,8 @@ export function validateUserConfig(raw: unknown, sourceLabel = 'jango.config.ts'
       port: raw.server.port as number | undefined,
       host: raw.server.host as string | undefined,
       bodyLimit: raw.server.bodyLimit as number | undefined,
+      streaming: raw.server.streaming as boolean | undefined,
+      trustProxy: raw.server.trustProxy as boolean | undefined,
     };
   }
   if (raw.build !== undefined) {
@@ -319,6 +374,35 @@ export function validateUserConfig(raw: unknown, sourceLabel = 'jango.config.ts'
     }
     config.security = raw.security as SecurityConfig;
   }
+  if (raw.deploy !== undefined) {
+    if (!isRecord(raw.deploy)) throw new ConfigError('deploy must be an object.', 'deploy');
+    for (const key of Object.keys(raw.deploy)) {
+      if (key !== 'target' && key !== 'projectName' && key !== 'compatibilityDate') {
+        throw new ConfigError(
+          `Unknown key "deploy.${key}". Valid keys: target, projectName, compatibilityDate.`,
+          `deploy.${key}`,
+        );
+      }
+    }
+    if (raw.deploy.target !== undefined) {
+      if (!DEPLOY_TARGETS.includes(raw.deploy.target as DeployTarget)) {
+        throw new ConfigError(
+          `deploy.target must be one of: ${DEPLOY_TARGETS.join(', ')}, received ${JSON.stringify(raw.deploy.target)}.`,
+          'deploy.target',
+        );
+      }
+    }
+    for (const key of ['projectName', 'compatibilityDate'] as const) {
+      if (raw.deploy[key] !== undefined && typeof raw.deploy[key] !== 'string') {
+        throw new ConfigError(`deploy.${key} must be a string.`, `deploy.${key}`);
+      }
+    }
+    config.deploy = {
+      target: raw.deploy.target as DeployTarget | undefined,
+      projectName: raw.deploy.projectName as string | undefined,
+      compatibilityDate: raw.deploy.compatibilityDate as string | undefined,
+    };
+  }
   return config;
 }
 
@@ -328,7 +412,13 @@ export interface ResolveConfigOptions {
   /** Environment overrides (JANGO_PORT / JANGO_HOST). */
   env?: { JANGO_PORT?: string; JANGO_HOST?: string };
   /** CLI flag overrides, applied last. */
-  overrides?: { port?: number; host?: string; open?: boolean; outDir?: string };
+  overrides?: {
+    port?: number;
+    host?: string;
+    open?: boolean;
+    outDir?: string;
+    deployTarget?: DeployTarget;
+  };
 }
 
 /**
@@ -373,6 +463,8 @@ export function resolveConfig(user: UserConfig, options: ResolveConfigOptions): 
       port: checkPort('server.port', serverPort),
       host: checkHost('server.host', host),
       bodyLimit: user.server?.bodyLimit ?? 1024 * 1024,
+      streaming: user.server?.streaming ?? false,
+      trustProxy: user.server?.trustProxy ?? false,
     },
     dev: {
       port: checkPort('dev.port', devPort),
@@ -389,6 +481,11 @@ export function resolveConfig(user: UserConfig, options: ResolveConfigOptions): 
     security: {
       csp: user.security?.csp ?? false,
       allowNoOrigin: user.security?.allowNoOrigin ?? false,
+    },
+    deploy: {
+      target: options.overrides?.deployTarget ?? user.deploy?.target ?? null,
+      projectName: user.deploy?.projectName ?? null,
+      compatibilityDate: user.deploy?.compatibilityDate ?? '2024-09-23',
     },
     plugins: user.plugins ?? [],
   };

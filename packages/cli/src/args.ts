@@ -84,6 +84,7 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     'outDir',
     'dir',
     'directory',
+    'target',
   ]);
   for (const key of flags.keys()) {
     if (!known.has(key)) {
@@ -100,7 +101,8 @@ function isValueFlag(name: string): boolean {
     name === 'host' ||
     name === 'template' ||
     name === 'dir' ||
-    name === 'directory'
+    name === 'directory' ||
+    name === 'target'
   );
 }
 

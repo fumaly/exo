@@ -10,6 +10,10 @@ dist/
 .jango/
 .jango-test/
 
+# deployment output
+.vercel/
+netlify/functions/
+
 # testing
 coverage/
 

@@ -79,6 +79,8 @@ export {
 export { jsx, jsxs } from '@fumaly/jango-jsx-runtime';
 export { jsxDEV } from '@fumaly/jango-jsx-runtime/dev';
 export {
+  type DeployConfig,
+  type DeployTarget,
   decodePayload,
   decodePayloadJson,
   defineConfig,

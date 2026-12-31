@@ -21,7 +21,7 @@ import {
   stripServerExportsPlugin,
   virtualEntryPlugin,
 } from '@fumaly/jango-compiler';
-import type { PageRouteInfo, RouteInfo } from '@fumaly/jango-router';
+import type { PageRouteInfo } from '@fumaly/jango-router';
 import { discoverRoutes } from '@fumaly/jango-router/node';
 import type { ResolvedConfig } from '@fumaly/jango-shared';
 import * as esbuild from 'esbuild';
@@ -45,15 +45,26 @@ export class BuildFailureError extends Error {
 export interface BuildOutput {
   path: string;
   bytes: number;
-  kind: 'js' | 'css' | 'asset' | 'copy' | 'manifest';
+  kind: 'js' | 'css' | 'asset' | 'sourcemap' | 'copy' | 'manifest';
+}
+
+/** Route summary included in the build report and used by the adapters. */
+export interface BuildRouteInfo {
+  kind: 'page' | 'api';
+  path: string;
+  file: string;
+  /** True when the route has dynamic parameters (`[id]`, `[...slug]`). */
+  dynamic: boolean;
 }
 
 export interface BuildReport {
   outDir: string;
   clientDir: string;
   serverDir: string;
+  /** Self-contained fetch handler bundle (dist/server/handler.js). */
+  handlerFile: string;
   outputs: BuildOutput[];
-  routes: RouteInfo[];
+  routes: BuildRouteInfo[];
   ms: number;
   warnings: string[];
 }
@@ -136,6 +147,8 @@ async function buildProjectInternal(config: ResolvedConfig): Promise<BuildReport
     csp: config.security.csp,
     allowNoOrigin: config.security.allowNoOrigin,
     maxBodyBytes: config.server.bodyLimit,
+    streaming: config.server.streaming,
+    trustProxy: config.server.trustProxy,
   };
 
   // ---- client build -------------------------------------------------------
@@ -231,28 +244,9 @@ async function buildProjectInternal(config: ResolvedConfig): Promise<BuildReport
 
   let serverResult: esbuild.BuildResult;
   try {
-    serverResult = await esbuild.build({
-      entryPoints: [serverEntry],
-      outdir: serverDir,
-      bundle: true,
-      format: 'esm',
-      platform: 'node',
-      entryNames: 'entry',
-      write: true,
-      metafile: true,
-      sourcemap: config.build.sourcemap ? 'external' : false,
-      minify: false,
-      target: 'node22',
-      logLevel: 'silent',
-      absWorkingDir: root,
-      define: { 'process.env.NODE_ENV': '"production"' },
-      loader: { '.css': 'empty', ...ASSET_LOADERS },
-      plugins: [
-        jangoRuntimePlugin(),
-        virtualEntryPlugin(serverVirtual),
-        frameworkTransformPlugin(config.plugins),
-      ],
-    });
+    serverResult = await esbuild.build(
+      serverBuildOptions(config, root, serverDir, serverEntry, 'entry', serverVirtual),
+    );
   } catch (error) {
     throw new BuildFailureError(collectEsbuildErrors(error));
   }
@@ -260,11 +254,37 @@ async function buildProjectInternal(config: ResolvedConfig): Promise<BuildReport
     throw new BuildFailureError(collectEsbuildErrors(null, serverResult));
   }
 
+  // The serverless handler is the same request pipeline without the Node HTTP
+  // listener. Deployment adapters wrap this bundle instead of rebuilding the
+  // application for every platform.
+  const handlerVirtual = new Map<
+    string,
+    { contents: string; loader: esbuild.Loader; resolveDir: string }
+  >();
+  const handlerEntry = 'jango-server-handler';
+  handlerVirtual.set(handlerEntry, {
+    contents: generateServerEntry(notFoundRoute, { ...entryOptions, pageAssets }, 'serverless'),
+    loader: 'ts',
+    resolveDir: root,
+  });
+  let handlerResult: esbuild.BuildResult;
+  try {
+    handlerResult = await esbuild.build(
+      serverBuildOptions(config, root, serverDir, handlerEntry, 'handler', handlerVirtual),
+    );
+  } catch (error) {
+    throw new BuildFailureError(collectEsbuildErrors(error));
+  }
+  if (handlerResult.errors.length > 0) {
+    throw new BuildFailureError(collectEsbuildErrors(null, handlerResult));
+  }
+  const handlerFile = path.join(serverDir, 'handler.js');
+
   // ---- public directory ----------------------------------------------------
   const publicDir = path.join(root, 'public');
   const copied: BuildOutput[] = [];
   if (await isDirectory(publicDir)) {
-    copied.push(...(await copyDir(publicDir, clientDir)));
+    copied.push(...(await copyDir(publicDir, clientDir, root)));
   }
 
   // ---- manifests ------------------------------------------------------------
@@ -342,7 +362,7 @@ async function buildProjectInternal(config: ResolvedConfig): Promise<BuildReport
     outputs2.push({
       path: relative,
       bytes: output.bytes,
-      kind: outPath.endsWith('.map') ? 'asset' : 'js',
+      kind: outPath.endsWith('.map') ? 'sourcemap' : 'js',
     });
   }
   outputs2.push({
@@ -357,15 +377,106 @@ async function buildProjectInternal(config: ResolvedConfig): Promise<BuildReport
   });
   outputs2.push(...copied);
 
-  return {
+  const routeInfos: BuildRouteInfo[] = routes.map((route) => ({
+    kind: route.kind,
+    path: route.path,
+    file: relativeFile(root, route.file),
+    dynamic: route.segments.some((segment) => segment.startsWith(':')),
+  }));
+  const report: BuildReport = {
     outDir,
     clientDir,
     serverDir,
+    handlerFile,
     outputs: outputs2,
-    routes,
+    routes: routeInfos,
     ms: Date.now() - started,
-    warnings: formatEsbuildMessages(clientResult.warnings, 'Build warning'),
+    warnings: [
+      ...formatEsbuildMessages(clientResult.warnings, 'Build warning'),
+      ...formatEsbuildMessages(serverResult.warnings, 'Server build warning'),
+      ...formatEsbuildMessages(handlerResult.warnings, 'Handler build warning'),
+    ],
   };
+  await verifyBuildArtifacts(report, pageAssets);
+  return report;
+}
+
+function serverBuildOptions(
+  config: ResolvedConfig,
+  root: string,
+  serverDir: string,
+  entryPoint: string,
+  entryName: string,
+  virtual: Map<string, { contents: string; loader: esbuild.Loader; resolveDir: string }>,
+): esbuild.BuildOptions {
+  return {
+    entryPoints: [entryPoint],
+    outdir: serverDir,
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    entryNames: entryName,
+    write: true,
+    metafile: true,
+    sourcemap: config.build.sourcemap ? 'external' : false,
+    minify: false,
+    target: 'node22',
+    logLevel: 'silent',
+    absWorkingDir: root,
+    define: { 'process.env.NODE_ENV': '"production"' },
+    loader: { '.css': 'empty', ...ASSET_LOADERS },
+    plugins: [
+      jangoRuntimePlugin(),
+      virtualEntryPlugin(virtual),
+      frameworkTransformPlugin(config.plugins),
+    ],
+  };
+}
+
+/**
+ * Fail the build when a required artifact is missing. A build that silently
+ * omits the server entry, a page chunk or a CSS file breaks production in ways
+ * that are hard to diagnose later, so these are hard errors.
+ */
+async function verifyBuildArtifacts(
+  report: BuildReport,
+  pageAssets: Record<string, PageAssets>,
+): Promise<void> {
+  const problems: string[] = [];
+  const requireFile = async (file: string, label: string): Promise<void> => {
+    try {
+      const stats = await stat(file);
+      if (stats.size === 0) {
+        problems.push(`${label} is empty (${file}).`);
+      }
+    } catch {
+      problems.push(`${label} is missing (${file}).`);
+    }
+  };
+
+  await requireFile(path.join(report.serverDir, 'entry.js'), 'Production server entry');
+  await requireFile(report.handlerFile, 'Serverless handler bundle');
+  await requireFile(path.join(report.clientDir, 'manifest.json'), 'Client manifest');
+
+  const hasClientJs = report.outputs.some(
+    (output) => output.kind === 'js' && output.path.includes('/client/'),
+  );
+  if (!hasClientJs) {
+    problems.push('No client JavaScript was emitted. Check that each page has a default export.');
+  }
+
+  for (const [routePath, assets] of Object.entries(pageAssets)) {
+    if (assets.js !== null) {
+      await requireFile(path.join(report.clientDir, assets.js), `Client entry for ${routePath}`);
+    }
+    for (const css of assets.css) {
+      await requireFile(path.join(report.clientDir, css), `Stylesheet for ${routePath}`);
+    }
+  }
+
+  if (problems.length > 0) {
+    throw new BuildFailureError(problems.map((problem) => `[jango] ${problem}`));
+  }
 }
 
 function urlForClientOutput(root: string, outPath: string, clientDir: string): string {
@@ -459,18 +570,18 @@ function enhanceErrorText(text: string): string {
   return text;
 }
 
-async function copyDir(from: string, to: string): Promise<BuildOutput[]> {
+async function copyDir(from: string, to: string, projectRoot: string): Promise<BuildOutput[]> {
   const copied: BuildOutput[] = [];
   await mkdir(to, { recursive: true });
   for (const entry of await readdir(from, { withFileTypes: true })) {
     const source = path.join(from, entry.name);
     const target = path.join(to, entry.name);
     if (entry.isDirectory()) {
-      copied.push(...(await copyDir(source, target)));
+      copied.push(...(await copyDir(source, target, projectRoot)));
     } else if (entry.isFile()) {
       await copyFile(source, target);
       const bytes = (await stat(source)).size;
-      copied.push({ path: target, bytes, kind: 'copy' });
+      copied.push({ path: relativeFile(projectRoot, target), bytes, kind: 'copy' });
     }
   }
   return copied;

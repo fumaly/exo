@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "jango dev",
     "build": "jango build",
+    "preview": "jango preview",
     "start": "jango start",
     "routes": "jango routes",
     "check": "jango check",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "deploy": "jango deploy"
   },
   "dependencies": {
     "jango-web": "^__JANGO_VERSION__"

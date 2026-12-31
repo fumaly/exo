@@ -49,6 +49,18 @@ export function serializeInlineJson(value: unknown): string {
 
 /** The page document. */
 export function renderDocument(options: DocumentOptions): string {
+  const parts = renderDocumentStream(options);
+  return `${parts.prefix}${options.body}${parts.suffix}`;
+}
+
+/**
+ * Split the document into the markup before and after the app body. Used by
+ * streaming SSR, where the body is written while it renders.
+ */
+export function renderDocumentStream(options: Omit<DocumentOptions, 'body'>): {
+  prefix: string;
+  suffix: string;
+} {
   const cssLinks = options.css
     .map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}" data-jango-css>`)
     .join('');
@@ -77,7 +89,7 @@ export function renderDocument(options: DocumentOptions): string {
         })};window.${ACTION_GLOBAL}=${serializeInlineJson(options.state.actionData)};</script>`
       : '';
 
-  return `<!DOCTYPE html>
+  const prefix = `<!DOCTYPE html>
 <html lang="${escapeAttr(options.lang ?? 'en')}"${head.htmlAttributes}>
 <head>
 <meta charset="utf-8">
@@ -88,8 +100,10 @@ ${head.linkHtml}
 ${cssLinks}
 </head>
 <body${head.bodyAttributes}>
-<div id="jango-app">${options.body}</div>
+<div id="jango-app">`;
+  const suffix = `</div>
 ${stateScript}${script}${devScript}
 </body>
 </html>`;
+  return { prefix, suffix };
 }

@@ -9,9 +9,14 @@ export function setWarningsSilenced(silenced: boolean): void {
 
 /**
  * Development warning. Duplicated messages are emitted only once per process
- * so render loops cannot flood the console.
+ * so render loops cannot flood the console. Production bundles replace
+ * `process.env.NODE_ENV`, so the call and its arguments are dropped by the
+ * bundler.
  */
 export function devWarn(message: string): void {
+  if (process.env.NODE_ENV === 'production') {
+    return;
+  }
   if (warningsSilenced || warned.has(message)) {
     return;
   }

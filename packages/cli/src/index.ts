@@ -54,6 +54,23 @@ export async function main(argv: string[]): Promise<void> {
         const { runBuild } = await import('./build');
         await runBuild({
           outDir: typeof flags.get('outDir') === 'string' ? String(flags.get('outDir')) : undefined,
+          target: typeof flags.get('target') === 'string' ? String(flags.get('target')) : undefined,
+        });
+        return;
+      }
+      case 'preview': {
+        const { runPreview } = await import('./preview');
+        const { numericFlag } = await import('./args');
+        await runPreview({
+          port: numericFlag(flags, 'port'),
+          host: typeof flags.get('host') === 'string' ? String(flags.get('host')) : undefined,
+        });
+        return;
+      }
+      case 'deploy': {
+        const { runDeploy } = await import('./deploy');
+        await runDeploy({
+          target: typeof flags.get('target') === 'string' ? String(flags.get('target')) : undefined,
         });
         return;
       }
@@ -167,9 +184,30 @@ Update jango-web in package.json to the CLI's version and install it.
     return;
   }
   if (command === 'build') {
-    console.log(`jango build [--outDir <dir>]
+    console.log(`jango build [--outDir <dir>] [--target <platform>]
 
 Build the project for production into the configured output directory.
+With --target, also emit the deployment artifacts for that platform.
+
+Targets: node, static, vercel, netlify, cloudflare-workers, cloudflare-pages
+`);
+    return;
+  }
+  if (command === 'preview') {
+    console.log(`jango preview [--port <number>] [--host <host>]
+
+Build the project for production and serve it locally (default port 4173).
+`);
+    return;
+  }
+  if (command === 'deploy') {
+    console.log(`jango deploy [--target <platform>]
+
+Build the project and emit deployment artifacts for a hosting platform.
+The target comes from --target, deploy.target in jango.config.ts, or the CI
+environment (VERCEL, NETLIFY, CF_PAGES, CLOUDFLARE_WORKERS).
+
+Targets: node, static, vercel, netlify, cloudflare-workers, cloudflare-pages
 `);
     return;
   }
@@ -187,7 +225,9 @@ Usage:
   jango create <name>   Create a new Jango project from a template
   jango dev             Start the development server
   jango build           Build the project for production
+  jango preview         Build and serve the production output locally
   jango start           Start the production server
+  jango deploy          Build and emit deployment artifacts for a platform
   jango routes          List the routes discovered for this project
   jango inspect         Show resolved configuration, routes and actions
   jango check           Validate configuration, routes and TypeScript types

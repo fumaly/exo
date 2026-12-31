@@ -1,4 +1,4 @@
-import { h } from '@fumaly/jango-core';
+import { component, h } from '@fumaly/jango-core';
 import type { ApiRouteRecord, PageRouteRecord, RouteRecord } from '@fumaly/jango-router';
 import {
   type ApiModule,
@@ -379,5 +379,150 @@ describe('createServer', () => {
     await server.listen();
     servers.push(() => server.close());
     await expect(server.listen()).rejects.toThrowError(/already listening/);
+  });
+
+  it('finishes in-flight requests before close resolves', async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const server = createServer({
+      port: 0,
+      handler: async () => {
+        await gate;
+        return new Response('done');
+      },
+    });
+    const info = await server.listen();
+    servers.push(() => server.close());
+
+    const pending = fetch(`http://localhost:${info.port}/slow`);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const closing = server.close({ timeout: 2_000 });
+    release();
+
+    const response = await pending;
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('done');
+    await closing;
+    expect(server.listening).toBe(false);
+    await expect(fetch(`http://localhost:${info.port}/after`)).rejects.toThrow();
+  });
+});
+
+describe('request handler: streaming', () => {
+  it('streams the document with assets, state and a CSP nonce', async () => {
+    const handler = createRequestHandler(
+      handlerOptions([page('/', [], Hello, { title: 'Streamed' })], {
+        streaming: true,
+        csp: true,
+        assets: {
+          pages: { '/': { js: '/chunks/page.js', css: ['/chunks/page.css'] } },
+        },
+      }),
+    );
+    const response = await handler(request('/'));
+    expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    const csp = response.headers.get('content-security-policy') ?? '';
+    expect(csp).toMatch(/script-src 'self' 'nonce-[^']+'/);
+    const html = await response.text();
+    expect(html).toContain('<!DOCTYPE html>');
+    expect(html).toContain('<title>Streamed</title>');
+    expect(html).toContain('<link rel="stylesheet" href="/chunks/page.css"');
+    expect(html).toContain('<script type="module" src="/chunks/page.js">');
+    expect(html).toContain('window.__JANGO_DATA__');
+    expect(html).toContain('<div><h1>Hello</h1></div>');
+    const nonce = /nonce="([^"]+)"/.exec(html)?.[1];
+    expect(nonce).toBeDefined();
+    expect(csp).toContain(`'nonce-${nonce}'`);
+  });
+
+  it('streams the shell before async component markup resolves', async () => {
+    const Slow = component((async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      return h('p', null, 'slow');
+    }) as unknown as ComponentFunction<Props>);
+    const handler = createRequestHandler(
+      handlerOptions(
+        [page('/', [], (() => h('div', null, h('p', null, 'fast'), h(Slow, null))) as never)],
+        { streaming: true },
+      ),
+    );
+    const response = await handler(request('/'));
+    const reader = response.body!.getReader();
+    const decoder = new TextDecoder();
+    let html = '';
+    let firstChunk = '';
+    for (let index = 0; index < 10; index += 1) {
+      const { done, value } = await reader.read();
+      if (done) {
+        break;
+      }
+      const text = decoder.decode(value);
+      if (index === 0) {
+        firstChunk = text;
+      }
+      html += text;
+      if (html.includes('<p>slow</p>')) {
+        break;
+      }
+    }
+    expect(firstChunk).toContain('<!DOCTYPE html>');
+    expect(firstChunk).not.toContain('<p>slow</p>');
+    expect(html).toContain('<p>fast</p>');
+    expect(html).toContain('<p>slow</p>');
+  });
+});
+
+describe('request handler: concurrency', () => {
+  it('keeps params and query isolated between concurrent requests', async () => {
+    const Echo: ComponentFunction<{ params: Record<string, string> }> = (props) =>
+      h('p', null, `slug:${props.params.slug}`);
+    const handler = createRequestHandler(
+      handlerOptions([page('/p/:slug', ['p', ':slug'], Echo as never)]),
+    );
+    const responses = await Promise.all(
+      Array.from({ length: 20 }, (_, index) => handler(request(`/p/item-${index}?n=${index}`))),
+    );
+    const bodies = await Promise.all(responses.map((response) => response.text()));
+    bodies.forEach((body, index) => {
+      expect(body).toContain(`slug:item-${index}`);
+      expect(body).toContain(`"n":"${index}"`);
+    });
+  });
+});
+
+describe('toNodeHandler', () => {
+  it('answers HEAD without a body and keeps concurrent requests apart', async () => {
+    const handler = createRequestHandler(
+      handlerOptions([
+        page('/', [], Hello),
+        page(
+          '/slow/:slug',
+          ['slow', ':slug'],
+          ((props: { params: Record<string, string> }) =>
+            new Promise((resolve) =>
+              setTimeout(() => resolve(h('p', null, props.params.slug)), 5),
+            )) as never,
+        ),
+      ]),
+    );
+    const server = createServer({ port: 0, handler });
+    const info = await server.listen();
+    servers.push(() => server.close());
+
+    const head = await fetch(`${info.url}/`, { method: 'HEAD' });
+    expect(head.status).toBe(200);
+    expect(await head.text()).toBe('');
+
+    const bodies = await Promise.all(
+      Array.from({ length: 10 }, async (_, index) => {
+        const response = await fetch(`${info.url}/slow/item-${index}`);
+        return response.text();
+      }),
+    );
+    bodies.forEach((body, index) => {
+      expect(body).toContain(`item-${index}`);
+    });
   });
 });
