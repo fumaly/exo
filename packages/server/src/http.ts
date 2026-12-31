@@ -3,16 +3,17 @@
  * servers are both built on top of this.
  */
 
-import type { ServerResponse } from 'node:http';
 import * as http from 'node:http';
-import { RequestBodyTooLargeError } from './errors';
-import { DEFAULT_MAX_BODY_BYTES, nodeToWebRequest, sendWebResponse } from './request';
+import { DEFAULT_MAX_BODY_BYTES } from './body';
+import { toNodeHandler } from './request';
 
 export interface CreateServerOptions {
   port?: number;
   host?: string;
   handler: (request: Request) => Promise<Response>;
   maxBodyBytes?: number;
+  /** Honour `X-Forwarded-Host`/`X-Forwarded-Proto` from a reverse proxy. */
+  trustProxy?: boolean;
 }
 
 export interface ListenInfo {
@@ -24,8 +25,11 @@ export interface ListenInfo {
 export interface JangoServer {
   /** Start listening. Resolves once the socket is bound. */
   listen(options?: { port?: number; host?: string }): Promise<ListenInfo>;
-  /** Stop accepting connections and close open sockets. */
-  close(): Promise<void>;
+  /**
+   * Stop accepting connections and close open sockets. In-flight requests get
+   * `timeout` milliseconds to finish before their sockets are destroyed.
+   */
+  close(options?: { timeout?: number }): Promise<void>;
   readonly listening: boolean;
   readonly port: number;
 }
@@ -42,9 +46,13 @@ export interface JangoServer {
  */
 export function createServer(options: CreateServerOptions): JangoServer {
   const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
+  const nodeHandler = toNodeHandler(options.handler, {
+    maxBodyBytes,
+    trustProxy: options.trustProxy === true,
+  });
 
   const httpServer = http.createServer((req, res): void => {
-    void handle(httpServer, req, res, options.handler, maxBodyBytes);
+    void nodeHandler(req, res);
   });
   // Long-running SSR pages should not be killed by the default 5min timeout.
   httpServer.requestTimeout = 0;
@@ -83,11 +91,26 @@ export function createServer(options: CreateServerOptions): JangoServer {
       return listeningInfo;
     },
 
-    async close() {
+    async close(closeOptions) {
+      const timeout = closeOptions?.timeout ?? 0;
       await new Promise<void>((resolve) => {
-        httpServer.close(() => resolve());
-        // Also terminate keep-alive sockets so shutdown is prompt.
-        httpServer.closeAllConnections();
+        let finished = false;
+        let timer: NodeJS.Timeout | undefined;
+        const finish = (): void => {
+          if (finished) {
+            return;
+          }
+          finished = true;
+          if (timer !== undefined) {
+            clearTimeout(timer);
+          }
+          resolve();
+        };
+        httpServer.close(finish);
+        // Idle keep-alive sockets never finish on their own.
+        httpServer.closeIdleConnections();
+        timer = setTimeout(() => httpServer.closeAllConnections(), timeout);
+        timer.unref();
       });
       listeningInfo = null;
     },
@@ -100,33 +123,4 @@ export function createServer(options: CreateServerOptions): JangoServer {
       return listeningInfo?.port ?? 0;
     },
   };
-}
-
-async function handle(
-  _server: http.Server,
-  req: http.IncomingMessage,
-  res: ServerResponse,
-  handler: (request: Request) => Promise<Response>,
-  maxBodyBytes: number,
-): Promise<void> {
-  try {
-    const request = await nodeToWebRequest(req, maxBodyBytes);
-    const response = await handler(request);
-    await sendWebResponse(res, response, req.method === 'HEAD');
-  } catch (error) {
-    if (!res.headersSent) {
-      if (error instanceof RequestBodyTooLargeError) {
-        res.statusCode = 413;
-        res.setHeader('content-type', 'application/json; charset=utf-8');
-        res.end(JSON.stringify({ error: error.message, status: 413 }));
-        return;
-      }
-      console.error('[jango] Unhandled server error:', error);
-      res.statusCode = 500;
-      res.setHeader('content-type', 'text/plain; charset=utf-8');
-      res.end('Internal Server Error');
-    } else {
-      res.destroy();
-    }
-  }
 }

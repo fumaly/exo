@@ -24,9 +24,11 @@ pnpm verify:packages  # checks the contents of both release tarballs
 - `templates/`: project templates used by both `jango create` and `create-jango-app`; the builds copy them into each package
 - `examples/`: workspace apps used by the integration suite
 - `tests/integration`: external-consumer tests that install the packed tarballs
+- `packages/bundler/src/deploy/`: deployment adapters (vercel, netlify, cloudflare workers/pages, static, node); they consume the build report and `dist/server/handler.js` instead of rebuilding
 
 ## Conventions
 
 - Public names use the `jango` prefix: `JangoComponent`, `jango.config.ts`, `JANGO_*` environment variables, `jango_csrf`, `/_jango/*` endpoints.
 - Prose uses the package name `jango-web` and the framework name `Jango`. The CLI command stays lowercase: `jango dev`.
 - Documentation must match implemented behavior. Undocumented features and placeholder subsystems are not accepted.
+- Deployment artifacts are only "supported" when a real app builds and runs: `packages/bundler/test/deploy.test.ts` and `tests/integration/deploy.test.ts` execute the emitted function/worker bundles, and Cloudflare output is validated with `wrangler deploy --dry-run` / `wrangler dev`.

@@ -8,6 +8,7 @@ export {
   BuildFailureError,
   type BuildOutput,
   type BuildReport,
+  type BuildRouteInfo,
   buildProject,
 } from './build';
 export {
@@ -15,6 +16,18 @@ export {
   type LoadedConfig,
   loadProjectConfig,
 } from './config-loader';
+export {
+  type DeployArtifact,
+  type DeploymentAdapter,
+  type DeployResult,
+  type DetectedPlatform,
+  deployProject,
+  detectPlatform,
+  getAdapter,
+  listAdapters,
+  pageOutputPath,
+  pagesRoutes,
+} from './deploy';
 export {
   createDevEngine,
   DevCompileError,
@@ -31,5 +44,5 @@ export {
   routeEntryName,
 } from './entries';
 export { frameworkTransformPlugin, runPluginHook } from './plugins';
-export { printBuildReport } from './report';
+export { printBuildReport, printDeployResult } from './report';
 export { jangoRuntimePlugin, type RuntimeLocations, resolveRuntime } from './runtime';

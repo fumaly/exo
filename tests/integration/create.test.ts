@@ -79,12 +79,31 @@ async function waitForServer(url: string, attempts = 160): Promise<void> {
   throw new Error(`Server never started at ${url}: ${String(lastError)}`);
 }
 
+/**
+ * `npx jango start` runs the server as a grandchild process, so signalling the
+ * `npx` process alone leaves it listening. Servers are spawned detached and the
+ * whole process group is signalled instead.
+ */
 async function stopServer(child: ReturnType<typeof spawn> | null): Promise<void> {
   if (child === null) {
     return;
   }
-  child.kill('SIGTERM');
-  await new Promise((resolve) => setTimeout(resolve, 200));
+  const pid = child.pid;
+  if (pid === undefined) {
+    return;
+  }
+  try {
+    process.kill(-pid, 'SIGTERM');
+  } catch {
+    child.kill('SIGTERM');
+  }
+  await new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, 5_000);
+    child.once('exit', () => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
 }
 
 /** Extract the CSRF cookie value the server sets on its first response. */
@@ -336,6 +355,7 @@ describe('generated applications serve and hydrate', () => {
     const server = spawn('npx', ['jango', 'start', '--port', String(port)], {
       cwd: appDir,
       env: { ...process.env, NO_COLOR: '1' },
+      detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     try {
@@ -396,6 +416,7 @@ describe('generated applications serve and hydrate', () => {
     const server = spawn('npx', ['jango', 'start', '--port', String(port)], {
       cwd: appDir,
       env: { ...process.env, NO_COLOR: '1' },
+      detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     try {
@@ -421,6 +442,7 @@ describe('generated applications serve and hydrate', () => {
     const server = spawn('npx', ['jango', 'start', '--port', String(port)], {
       cwd: appDir,
       env: { ...process.env, NO_COLOR: '1' },
+      detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     try {
@@ -449,6 +471,7 @@ describe('generated applications serve and hydrate', () => {
     const server = spawn('npx', ['jango', 'start', '--port', String(port)], {
       cwd: appDir,
       env: { ...process.env, NO_COLOR: '1' },
+      detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     try {

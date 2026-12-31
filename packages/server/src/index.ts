@@ -36,6 +36,7 @@ export {
   type DocumentOptions,
   type DocumentState,
   renderDocument,
+  renderDocumentStream,
   serializeInlineJson,
 } from './document';
 export { errorPageHtml, HttpError, RequestBodyTooLargeError } from './errors';
@@ -61,7 +62,16 @@ export {
   renderToStream,
   renderToString,
 } from './render';
-export { DEFAULT_MAX_BODY_BYTES, nodeToWebRequest, sendWebResponse } from './request';
+export {
+  DEFAULT_MAX_BODY_BYTES,
+  type NodeRequestOptions,
+  nodeToWebRequest,
+  readRequestBodyBytes,
+  readRequestBodyText,
+  readRequestFormData,
+  sendWebResponse,
+  toNodeHandler,
+} from './request';
 export {
   createCsrfToken,
   ensureCsrfToken,

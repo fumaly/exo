@@ -56,6 +56,7 @@ See [Create a project](./docs/getting-started/create.md) for every option.
 - API routes: modules under `src/pages/api/` export a handler for each HTTP method
 - A dev server with file watching, incremental rebuilds, server-side module swapping, an error overlay and full-page reload
 - A production build with code splitting, content hashing, CSS bundling, minification, source maps and server/client separation
+- Deployment adapters for Vercel (Build Output API), Netlify Functions, Cloudflare Workers, Cloudflare Pages, Node.js servers and static hosting, all reusing the same build and request handler
 - A small plugin API for configuration, source transforms, builds, dev startup and server startup
 
 ## Commands
@@ -64,7 +65,9 @@ See [Create a project](./docs/getting-started/create.md) for every option.
 | --------------------------------- | --------------------------------------------------------------------- |
 | `jango create <name>`             | Create a project from a template (`--template`, `--dir`, `--install`) |
 | `jango dev`                       | Start the dev server (`--port`, `--host`, `--open`)                   |
-| `jango build`                     | Build for production into `dist/`                                     |
+| `jango build`                     | Build for production into `dist/` (`--target <platform>`)             |
+| `jango preview`                   | Build and serve the production output locally (`--port`, `--host`)    |
+| `jango deploy`                    | Build and emit deployment artifacts (`--target <platform>`)           |
 | `jango start`                     | Start the production server (`--port`, `--host`)                      |
 | `jango routes`                    | List routes                                                           |
 | `jango inspect`                   | Show resolved config, routes and actions (`--json`)                   |
@@ -170,11 +173,32 @@ export async function createUser(formData: FormData) {
 }
 ```
 
+## Deploy
+
+```bash
+npm run build                 # dist/ (Node server + client assets)
+npx jango build --target vercel
+vercel deploy --prebuilt
+```
+
+| Platform           | Command                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| Vercel             | `jango build --target vercel` then `vercel deploy --prebuilt`                                     |
+| Netlify            | `jango build --target netlify` then `netlify deploy --prod`                                       |
+| Cloudflare Workers | `jango build --target cloudflare-workers` then `wrangler deploy`                                  |
+| Cloudflare Pages   | `jango build --target cloudflare-pages` then `wrangler pages deploy dist/deploy/cloudflare-pages` |
+| Node.js            | `jango build` then `node dist/server/entry.js`                                                    |
+| Static hosting     | `jango build --target static`, upload `dist/deploy/static`                                        |
+
+`jango deploy --target <platform>` builds and emits in one step, and detects Vercel, Netlify and
+Cloudflare from their CI environment variables. See the [deployment guides](./docs/deployment/adapters.md).
+
 ## Known limitations
 
 - Streaming sends a shell and async-component boundaries, without progressive hydration of streamed subtrees.
 - HMR performs a full page reload, so component state is not preserved across edits.
-- No server components in the React sense, no edge runtime target, no CSS preprocessor.
+- No server components in the React sense and no CSS preprocessor. Edge deployments run the Node
+  handler through `nodejs_compat`; there is no separate edge-only runtime.
 - `dangerouslySetInnerHTML` is intentionally unsupported.
 
 The [documentation](./docs/getting-started/introduction.md#limitations) describes each one in detail.
@@ -195,7 +219,8 @@ The templates in `templates/` are the canonical starting points. The examples sh
 - [Getting started](./docs/getting-started/introduction.md)
 - [Concepts](./docs/concepts/jsx.md)
 - [API reference](./docs/api/components.md)
-- [Deployment](./docs/deployment/production-builds.md)
+- [Production builds](./docs/deployment/production-builds.md)
+- [Deployment adapters](./docs/deployment/adapters.md)
 - [Architecture](./docs/architecture.md)
 - [Testing](./docs/development/testing.md)
 - [Benchmarks](./docs/development/benchmarks.md)

@@ -3,6 +3,54 @@
 Releases up to 0.3.0 were published as `@fumaly/exo`, with `exo` as the CLI command. The entries
 below use the current names.
 
+## 0.4.1
+
+The deployment and reliability release. One production build now targets Vercel, Netlify,
+Cloudflare Workers, Cloudflare Pages, Node.js servers and static hosting, and the build fails
+instead of reporting success when a required artifact is missing.
+
+### Deployment adapters
+
+- `jango build --target <platform>` and `jango deploy [--target <platform>]` emit platform
+  artifacts without re-running the compiler or bundler: Vercel Build Output API v3
+  (`.vercel/output`), Netlify Functions 2.0 (`netlify/functions/ssr.mjs` plus `netlify.toml`),
+  Cloudflare Workers (`dist/deploy/cloudflare/worker.js` plus `wrangler.toml`), Cloudflare Pages
+  (`dist/deploy/cloudflare-pages` with `_worker.js` and `_routes.json`), a prerendered static
+  directory (`dist/deploy/static`) and the existing Node.js server.
+- Targets resolve from `--target`, then `deploy.target`, then CI environment variables
+  (`VERCEL`, `NETLIFY`, `CF_PAGES`, `CLOUDFLARE_WORKERS`/`WORKERS_CI`).
+- Adapters reuse `dist/client` and a new platform-neutral `dist/server/handler.js` bundle.
+- Existing `netlify.toml` and `wrangler.toml` files are preserved; the adapter prints the settings
+  to add instead of overwriting them.
+- `.vercel/project.json` survives rebuilds, so `vercel deploy --prebuilt` keeps its project link.
+- `jango preview` builds and serves the production output on port 4173.
+
+### Build
+
+- The build writes `dist/server/handler.js` (serverless handler) next to `dist/server/entry.js`.
+- Required artifacts are verified after every build: server entry, handler bundle, client manifest,
+  every page chunk and every page stylesheet. Missing or empty files fail the build.
+- Server and handler build warnings are reported with the client warnings.
+- Source maps are reported as `sourcemap` outputs instead of `asset` outputs.
+
+### Runtime
+
+- `server.streaming` streams page HTML through the request pipeline; the streaming path shares the
+  document shell, CSP nonce, inline state and asset tags with the buffered path.
+- `server.trustProxy` honours `X-Forwarded-Host`/`X-Forwarded-Proto` for absolute URLs and cookies.
+- The generated production entry handles SIGINT/SIGTERM, and `close({ timeout })` lets in-flight
+  requests finish before sockets are destroyed.
+- 4xx responses (bad payloads, oversized bodies, traversal attempts, not-found) no longer go through
+  `onError` or the console; only 5xx failures do.
+- CSP nonces use Web Crypto instead of `node:crypto`, so the handler runs on edge runtimes.
+- Malformed request URLs return `400` instead of throwing.
+
+### Documentation
+
+- New deployment guides for Vercel, Netlify, Cloudflare Workers, Cloudflare Pages, Node.js hosting
+  and static hosting, plus an adapter overview with platform differences and troubleshooting.
+- CLI, configuration, server API and production-build references cover the new commands and options.
+
 ## 0.4.0
 
 The Jango release. The previous names (`@fumaly/exo`, `exo`, `create-exo-app`) are gone; releases

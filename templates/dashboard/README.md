@@ -50,10 +50,12 @@ jango.config.ts
 
 ## Scripts
 
-| Script         | Description                       |
-| -------------- | --------------------------------- |
-| `jango dev`    | Development server                |
-| `jango build`  | Production build                  |
-| `jango start`  | Serve the production build        |
-| `jango routes` | Show the route table              |
-| `jango check`  | Diagnose configuration and routes |
+| Script          | Description                       |
+| --------------- | --------------------------------- |
+| `jango dev`     | Development server                |
+| `jango build`   | Production build                  |
+| `jango preview` | Build and serve the build on 4173 |
+| `jango deploy`  | Build and emit deploy artifacts   |
+| `jango start`   | Serve the production build        |
+| `jango routes`  | Show the route table              |
+| `jango check`   | Diagnose configuration and routes |

@@ -40,6 +40,7 @@ export {
   type Middleware,
   type MiddlewareContext,
   type NextFunction,
+  type NodeRequestOptions,
   nodeToWebRequest,
   type PageAssets,
   parseCookieHeader,
@@ -48,7 +49,11 @@ export {
   type RenderPageOptions,
   type RequestHandler,
   type ResolvedConfig,
+  readRequestBodyBytes,
+  readRequestBodyText,
+  readRequestFormData,
   renderDocument,
+  renderDocumentStream,
   renderPageToString,
   renderToStream,
   renderToString,
@@ -59,9 +64,10 @@ export {
   serializeCookie,
   serializeInlineJson,
   signSessionPayload,
+  toNodeHandler,
   tryGetRequestContext,
   type UserConfig,
   validateCsrf,
   verifySessionPayload,
 } from '@fumaly/jango-server';
-export { defineConfig } from '@fumaly/jango-shared';
+export { type DeployConfig, type DeployTarget, defineConfig } from '@fumaly/jango-shared';
