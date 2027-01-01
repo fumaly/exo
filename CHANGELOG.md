@@ -3,7 +3,9 @@
 Releases up to 0.3.0 were published as `@fumaly/exo`, with `exo` as the CLI command. The entries
 below use the current names.
 
-## Unreleased
+## 0.4.2
+
+The Vercel deployment fix. A project connected to Vercel now deploys without extra configuration.
 
 ### Deployment
 

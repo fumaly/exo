@@ -26,6 +26,19 @@ Next: vercel deploy --prebuilt
 No dashboard configuration is required. If the project settings have a Framework Preset, keep
 "Other"; the Output Directory setting is ignored when `.vercel/output` exists.
 
+### Projects on jango-web 0.4.1 or earlier
+
+Older versions only emit `.vercel/output` for an explicit target, so a plain `jango build` leaves the
+deployment without routing. Either upgrade to 0.4.2 or point the build command at the adapter:
+
+```json
+{
+  "buildCommand": "npx jango build --target vercel"
+}
+```
+
+The emitted output is identical; the upgrade only removes the extra flag.
+
 ## Deploy prebuilt output
 
 Build locally or in CI, then upload the emitted directory:
@@ -132,10 +145,10 @@ are missing:
 
 | Cause                                                  | Fix                                                                                         |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| The build command does not run `jango build`           | Use `npm run build` or set `buildCommand` to `npx jango build --target vercel`.             |
+| The build command does not run `jango build`           | Use `npm run build`, or set `buildCommand` to `npx jango build --target vercel`.            |
 | `deploy.target` or `--target` selects another platform | Remove it, or set it to `vercel`. Jango warns when a Vercel build targets another platform. |
-| An older `jango-web` without Vercel build detection    | Upgrade `jango-web`, then redeploy.                                                         |
-| `vercel.json` sets a `framework` or `builds`           | Remove them; the Build Output API replaces both. Jango warns about these keys.              |
+| An older `jango-web` (0.4.1 or earlier)                | Upgrade to 0.4.2, or set `buildCommand` to `npx jango build --target vercel`.               |
+| `vercel.json` sets `framework` or `builds`             | Remove them; the Build Output API replaces both. Jango warns about these keys.              |
 
 Confirm the build produced the function before deploying:
 
