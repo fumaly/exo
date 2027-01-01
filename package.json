@@ -1,6 +1,6 @@
 {
   "name": "jango-web",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "A full-stack JavaScript web framework: JSX components, fine-grained reactivity, file-based routing, SSR, hydration, API routes and a production build system.",
   "type": "module",
   "license": "MIT",

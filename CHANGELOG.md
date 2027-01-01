@@ -3,6 +3,25 @@
 Releases up to 0.3.0 were published as `@fumaly/exo`, with `exo` as the CLI command. The entries
 below use the current names.
 
+## 0.4.2
+
+The Vercel deployment fix. A project connected to Vercel now deploys without extra configuration.
+
+### Deployment
+
+- `jango build` now emits the Vercel Build Output API directory (`.vercel/output`) whenever
+  `VERCEL=1` is set, so a Git-connected Vercel project deploys without a framework preset, a
+  `vercel.json` or a custom build command. Previously only `--target vercel` or `deploy.target` ran
+  the adapter; a plain `npm run build` wrote `dist/` only and Vercel served the `public/` directory
+  (no `index.html`), which returned `404: NOT_FOUND` for every route.
+- `jango build` warns when it runs on Vercel with another deploy target, because Vercel only serves
+  `.vercel/output`.
+- The Vercel adapter fails with a clear error when the emitted function or static manifest is
+  missing, reports `vercel.json` keys that bypass the Build Output API (`builds`, `framework`,
+  `outputDirectory`), and rejects an unparsable `vercel.json`.
+- Vercel deployment guide and the full-stack example cover the zero-config Git flow and the
+  `404: NOT_FOUND` troubleshooting path.
+
 ## 0.4.1
 
 The deployment and reliability release. One production build now targets Vercel, Netlify,

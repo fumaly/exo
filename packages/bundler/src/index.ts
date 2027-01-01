@@ -22,6 +22,7 @@ export {
   type DeployResult,
   type DetectedPlatform,
   deployProject,
+  detectBuildTarget,
   detectPlatform,
   getAdapter,
   listAdapters,

@@ -7,7 +7,7 @@
  * artifact exists but cannot serve requests.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
@@ -116,6 +116,77 @@ async function withFetchHandler(
   await run((target) => handler(new Request(`https://example.com${target}`)));
 }
 
+interface VercelRoute {
+  src?: string;
+  dest?: string;
+  handle?: string;
+}
+
+const CONTENT_TYPES: Record<string, string> = {
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+};
+
+/**
+ * Serve a Build Output API directory the way Vercel does: `handle: filesystem`
+ * answers from `static/`, the catch-all route runs the function.
+ */
+async function withVercelServer(
+  outputDir: string,
+  run: (request: (path: string, init?: RequestInit) => Promise<Response>) => Promise<void>,
+): Promise<void> {
+  const outputConfig = JSON.parse(await readFile(path.join(outputDir, 'config.json'), 'utf8')) as {
+    routes: VercelRoute[];
+  };
+  const module = await loadBundle<{ default: http.RequestListener }>(
+    path.join(outputDir, 'functions', 'index.func', 'index.mjs'),
+  );
+  const staticRoot = path.join(outputDir, 'static');
+
+  const listener = (req: http.IncomingMessage, res: http.ServerResponse): void => {
+    const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+    for (const route of outputConfig.routes) {
+      if (route.handle === 'filesystem') {
+        const file = path.resolve(staticRoot, `.${pathname}`);
+        if (
+          file.startsWith(`${staticRoot}${path.sep}`) &&
+          existsSync(file) &&
+          statSync(file).isFile()
+        ) {
+          res.statusCode = 200;
+          res.setHeader(
+            'content-type',
+            CONTENT_TYPES[path.extname(file)] ?? 'application/octet-stream',
+          );
+          res.end(readFileSync(file));
+          return;
+        }
+        continue;
+      }
+      if (route.src === undefined || !new RegExp(`^${route.src}$`).test(pathname)) {
+        continue;
+      }
+      if (route.dest === '/index') {
+        void module.default(req, res);
+        return;
+      }
+    }
+    res.statusCode = 404;
+    res.setHeader('content-type', 'text/plain; charset=utf-8');
+    res.end('404: NOT_FOUND');
+  };
+
+  await withNodeServer(listener, async (baseUrl) => {
+    await run((target, init) => fetch(`${baseUrl}${target}`, init));
+  });
+}
+
 describe('vercel adapter', () => {
   it('emits a valid Build Output API directory that serves SSR and API routes', async () => {
     const linkFile = path.join(projectDir, '.vercel', 'project.json');
@@ -169,6 +240,100 @@ describe('vercel adapter', () => {
     });
     delete process.env.JANGO_DEPLOY_TEST;
     expect(result.deployCommand).toBe('vercel deploy --prebuilt');
+  }, 120_000);
+
+  it('serves static assets, nested routes, dynamic routes and 404s through the emitted routing', async () => {
+    await deployProject(config, report, 'vercel');
+    const output = path.join(projectDir, '.vercel', 'output');
+    const outputConfig = JSON.parse(await readFile(path.join(output, 'config.json'), 'utf8')) as {
+      routes: Array<Record<string, unknown>>;
+    };
+    expect(outputConfig.routes).toContainEqual({
+      src: '/chunks/(.*)',
+      headers: { 'cache-control': 'public, max-age=31536000, immutable' },
+    });
+    expect(outputConfig.routes).toContainEqual({
+      src: '/assets/(.*)',
+      headers: { 'cache-control': 'public, max-age=31536000, immutable' },
+    });
+
+    await withVercelServer(output, async (request) => {
+      const home = await request('/');
+      expect(home.status).toBe(200);
+      const html = await home.text();
+      expect(html).toContain('Mini App');
+      const script = /src="(\/chunks\/[^"]+\.js)"/.exec(html)?.[1];
+      const style = /href="(\/chunks\/[^"]+\.css)"/.exec(html)?.[1];
+      expect(script).toBeDefined();
+      expect(style).toBeDefined();
+
+      const scriptResponse = await request(script!);
+      expect(scriptResponse.status).toBe(200);
+      expect(scriptResponse.headers.get('content-type')).toContain('javascript');
+
+      const styleResponse = await request(style!);
+      expect(styleResponse.status).toBe(200);
+      expect(styleResponse.headers.get('content-type')).toContain('text/css');
+
+      const publicFile = await request('/hello.txt');
+      expect(publicFile.status).toBe(200);
+      expect((await publicFile.text()).trim()).toBe('fixture public file');
+
+      const about = await request('/about');
+      expect(about.status).toBe(200);
+      expect(await about.text()).toContain('About page');
+
+      const post = await request('/blog/from-vercel');
+      expect(post.status).toBe(200);
+      expect(await post.text()).toContain('Post from-vercel');
+
+      expect(await (await request('/api/hello')).json()).toEqual({ hello: 'world' });
+
+      const missingChunk = await request('/chunks/missing.js');
+      expect(missingChunk.status).toBe(404);
+
+      const missing = await request('/does-not-exist');
+      expect(missing.status).toBe(404);
+      expect(await missing.text()).toContain('custom not found');
+
+      const head = await request('/', { method: 'HEAD' });
+      expect(head.status).toBe(200);
+      expect(await head.text()).toBe('');
+    });
+  }, 120_000);
+
+  it('warns about vercel.json settings that bypass the Build Output API', async () => {
+    const vercelJson = path.join(projectDir, 'vercel.json');
+    await writeFile(
+      vercelJson,
+      JSON.stringify({
+        framework: 'nextjs',
+        outputDirectory: 'public',
+        builds: [{ src: '*', use: '@vercel/static' }],
+      }),
+      'utf8',
+    );
+    try {
+      const result = await deployProject(config, report, 'vercel');
+      const warnings = result.warnings.join('\n');
+      expect(warnings).toContain('"builds"');
+      expect(warnings).toContain('framework "nextjs"');
+      expect(warnings).toContain('outputDirectory "public"');
+    } finally {
+      await rm(vercelJson, { force: true });
+    }
+  }, 120_000);
+
+  it('fails with a clear error when vercel.json is not valid JSON', async () => {
+    const vercelJson = path.join(projectDir, 'vercel.json');
+    await writeFile(vercelJson, '{ not json', 'utf8');
+    try {
+      await expect(deployProject(config, report, 'vercel')).rejects.toThrowError(
+        /vercel\.json is not valid JSON/,
+      );
+    } finally {
+      await rm(vercelJson, { force: true });
+    }
   }, 120_000);
 });
 

@@ -3,6 +3,7 @@ import {
   BuildFailureError,
   buildProject,
   deployProject,
+  detectBuildTarget,
   getAdapter,
   loadProjectConfig,
   printBuildReport,
@@ -32,10 +33,32 @@ export async function runBuild(options: { outDir?: string; target?: string }): P
   try {
     const report = await buildProject(config);
     printBuildReport(report);
-    if (config.deploy.target !== null) {
-      console.log(`[jango] Preparing ${getAdapter(config.deploy.target).label} output...`);
-      const result = await deployProject(config, report, config.deploy.target);
-      printDeployResult(result);
+
+    let target = config.deploy.target;
+    if (target === null) {
+      const detected = detectBuildTarget();
+      if (detected !== null) {
+        console.log(`[jango] Detected ${detected.target} from ${detected.reason}.`);
+        target = detected.target;
+      }
+    }
+
+    if (target !== null) {
+      if (process.env.VERCEL === '1' && target !== 'vercel') {
+        console.warn(
+          `[jango] warning: this build runs on Vercel but the deploy target is "${target}". ` +
+            'Vercel only serves .vercel/output, so every route will return 404. ' +
+            'Remove deploy.target/--target or set it to "vercel".',
+        );
+      }
+      console.log(`[jango] Preparing ${getAdapter(target).label} output...`);
+      const result = await deployProject(config, report, target);
+      // On Vercel the platform uploads the output itself once the build command exits.
+      printDeployResult(
+        process.env.VERCEL === '1' && result.target === 'vercel'
+          ? { ...result, deployCommand: null }
+          : result,
+      );
     }
   } catch (error) {
     if (error instanceof BuildFailureError) {

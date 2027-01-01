@@ -32,3 +32,5 @@ pnpm verify:packages  # checks the contents of both release tarballs
 - Prose uses the package name `jango-web` and the framework name `Jango`. The CLI command stays lowercase: `jango dev`.
 - Documentation must match implemented behavior. Undocumented features and placeholder subsystems are not accepted.
 - Deployment artifacts are only "supported" when a real app builds and runs: `packages/bundler/test/deploy.test.ts` and `tests/integration/deploy.test.ts` execute the emitted function/worker bundles, and Cloudflare output is validated with `wrangler deploy --dry-run` / `wrangler dev`.
+- Vercel is the only platform whose adapter also runs during a plain `jango build` (`VERCEL=1`), because Vercel runs the build command itself and then reads `.vercel/output`. Never gate that emission behind a flag Vercel cannot pass.
+- `tests/integration/vercel.test.ts` serves `.vercel/output` with a Build Output API router and hydrates the emitted client bundle, so a change to the Vercel `config.json` routes or the function entry fails there instead of on a deployment.

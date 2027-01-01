@@ -181,17 +181,20 @@ npx jango build --target vercel
 vercel deploy --prebuilt
 ```
 
-| Platform           | Command                                                                                           |
-| ------------------ | ------------------------------------------------------------------------------------------------- |
-| Vercel             | `jango build --target vercel` then `vercel deploy --prebuilt`                                     |
-| Netlify            | `jango build --target netlify` then `netlify deploy --prod`                                       |
-| Cloudflare Workers | `jango build --target cloudflare-workers` then `wrangler deploy`                                  |
-| Cloudflare Pages   | `jango build --target cloudflare-pages` then `wrangler pages deploy dist/deploy/cloudflare-pages` |
-| Node.js            | `jango build` then `node dist/server/entry.js`                                                    |
-| Static hosting     | `jango build --target static`, upload `dist/deploy/static`                                        |
+| Platform           | Command                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Vercel             | connect the repo (builds and emits `.vercel/output`) or `jango build --target vercel` then `vercel deploy --prebuilt` |
+| Netlify            | `jango build --target netlify` then `netlify deploy --prod`                                                           |
+| Cloudflare Workers | `jango build --target cloudflare-workers` then `wrangler deploy`                                                      |
+| Cloudflare Pages   | `jango build --target cloudflare-pages` then `wrangler pages deploy dist/deploy/cloudflare-pages`                     |
+| Node.js            | `jango build` then `node dist/server/entry.js`                                                                        |
+| Static hosting     | `jango build --target static`, upload `dist/deploy/static`                                                            |
 
-`jango deploy --target <platform>` builds and emits in one step, and detects Vercel, Netlify and
-Cloudflare from their CI environment variables. See the [deployment guides](./docs/deployment/adapters.md).
+Vercel sets `VERCEL=1` during its build, so `jango build` emits `.vercel/output` without a flag; no
+framework preset or output directory is needed. `jango deploy --target <platform>` builds and emits
+in one step, and detects Vercel, Netlify and Cloudflare from their CI environment variables. See the
+[deployment guides](./docs/deployment/adapters.md) and the
+[Vercel-ready full-stack example](./examples/fullstack).
 
 ## Known limitations
 
