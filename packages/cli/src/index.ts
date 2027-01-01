@@ -188,6 +188,7 @@ Update jango-web in package.json to the CLI's version and install it.
 
 Build the project for production into the configured output directory.
 With --target, also emit the deployment artifacts for that platform.
+On Vercel (VERCEL=1) the Vercel artifacts are emitted automatically.
 
 Targets: node, static, vercel, netlify, cloudflare-workers, cloudflare-pages
 `);

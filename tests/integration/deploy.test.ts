@@ -171,6 +171,42 @@ afterAll(async () => {
   }
 });
 
+describe('jango build without --target', () => {
+  it('writes dist/ only when no platform is detected', async () => {
+    await rm(path.join(workDir, '.vercel', 'output'), { recursive: true, force: true });
+    const stdout = await run(process.execPath, [cli, 'build']);
+    expect(stdout).not.toContain('Preparing Vercel output');
+    expect(existsSync(path.join(workDir, '.vercel', 'output'))).toBe(false);
+    expect(existsSync(path.join(workDir, 'dist', 'client', 'manifest.json'))).toBe(true);
+  }, 180_000);
+
+  it('emits .vercel/output when the Vercel build environment is detected', async () => {
+    const stdout = await run(process.execPath, [cli, 'build'], {
+      env: { ...process.env, VERCEL: '1' },
+    });
+    expect(stdout).toContain('Detected vercel from VERCEL=1');
+    expect(stdout).toContain('Preparing Vercel output');
+    expect(stdout).not.toContain('Next: vercel deploy --prebuilt');
+
+    const output = path.join(workDir, '.vercel', 'output');
+    expect(existsSync(path.join(output, 'config.json'))).toBe(true);
+    expect(existsSync(path.join(output, 'functions', 'index.func', 'index.mjs'))).toBe(true);
+    expect(existsSync(path.join(output, 'functions', 'index.func', '.vc-config.json'))).toBe(true);
+    expect(existsSync(path.join(output, 'static', 'hello.txt'))).toBe(true);
+    expect(existsSync(path.join(output, 'static', 'manifest.json'))).toBe(true);
+  }, 180_000);
+
+  it('warns when a Vercel build targets another platform', async () => {
+    const { stdout, stderr } = await execFileAsync(
+      process.execPath,
+      [cli, 'build', '--target', 'static'],
+      { cwd: workDir, env: { ...process.env, VERCEL: '1' }, encoding: 'utf8' },
+    );
+    expect(stdout).toContain('Static hosting');
+    expect(stderr).toContain('Vercel only serves .vercel/output');
+  }, 180_000);
+});
+
 describe('jango build --target vercel', () => {
   it('produces a Build Output API directory with a runnable function', async () => {
     const stdout = await run(process.execPath, [cli, 'build', '--target', 'vercel']);
